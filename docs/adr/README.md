@@ -1,0 +1,11 @@
+# Rejestr decyzji architektonicznych (ADR)
+
+Statusy: Proponowana, Przyjęta, Odrzucona, Zastąpiona przez ADR-XXXX.
+Każdy ADR zawiera status, datę, kontekst, decyzję, odrzucone opcje i konsekwencje.
+
+| ID | Decyzja | Status |
+|---|---|---|
+| [0001](0001-proces-i-rejestry.md) | Praca przez PR-y, rejestry w repozytorium | Przyjęta |
+| [0002](0002-silnik-godot.md) | Silnik Godot 4.8 | Przyjęta |
+| [0003](0003-jezyk-gdscript.md) | Język GDScript z typowaniem statycznym | Przyjęta |
+| [0004](0004-sandbox-bez-przebudowy-terenu.md) | Sandbox: budowanie bez przebudowy terenu | Przyjęta |

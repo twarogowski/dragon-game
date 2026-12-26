@@ -1,0 +1,19 @@
+# Rejestr zadań
+
+Statusy: Do zrobienia, W toku, W review, Zrobione, Porzucone. Numerów nie używamy ponownie.
+Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po scaleniu.
+
+| ID | Zadanie | Etap | Zależy od | Status |
+|---|---|---|---|---|
+| T-001 | Zasady pracy, rejestry i roadmapa | 0 | – | Zrobione |
+| T-002 | Wybór silnika, języka i rodzaju sandboxa (ADR-0002–0004) | 0 | – | Zrobione |
+| T-003 | Zatwierdzony plan etapu 1 | 0 | T-002 | Zrobione |
+| T-004 | Szkielet projektu Godota, sterowanie, testy bez okna | 0 | T-001, T-003 | Do zrobienia |
+| T-005 | Eksport i sprawdzenie na Linuksie i Windowsie | 0 | T-004 | Do zrobienia |
+| T-006 | Wyspa: teren, woda, drzewa, niebo | 1 | T-004 | Do zrobienia |
+| T-007 | Jeździec: ruch i podnoszenie ryb | 1 | T-004 | Do zrobienia |
+| T-008 | Smok: latanie, lądowanie, ogień | 1 | T-004 | Do zrobienia |
+| T-009 | Oswajanie, wsiadanie i zsiadanie | 1 | T-007, T-008 | Do zrobienia |
+| T-010 | System questów i quest „pięć pochodni” | 1 | T-008 | Do zrobienia |
+| T-011 | Rozwój: doświadczenie i poziomy jeźdźca oraz smoka | 1 | T-007, T-008, T-010 | Do zrobienia |
+| T-012 | Podzielony ekran i złożenie całości | 1 | T-006, T-009, T-010, T-011 | Do zrobienia |
