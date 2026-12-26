@@ -17,3 +17,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-010 | System questów i quest „pięć pochodni” | 1 | T-008 | Do zrobienia |
 | T-011 | Rozwój: doświadczenie i poziomy jeźdźca oraz smoka | 1 | T-007, T-008, T-010 | Do zrobienia |
 | T-012 | Podzielony ekran i złożenie całości | 1 | T-006, T-009, T-010, T-011 | Do zrobienia |
+| T-013 | Tekstury świata i smoków oraz ich generator | 1 | – | Zrobione |
