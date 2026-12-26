@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/test_pawn.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/grass_albedo.webp" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/grass_normal.webp" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/dragon_red_albedo.webp" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/dragon_red_normal.webp" id="6"]
+[ext_resource type="Texture2D" path="res://assets/textures/dragon_blue_albedo.webp" id="7"]
+[ext_resource type="Texture2D" path="res://assets/textures/dragon_blue_normal.webp" id="8"]
+[ext_resource type="Texture2D" path="res://assets/textures/water_albedo.webp" id="9"]
+[ext_resource type="Texture2D" path="res://assets/textures/water_normal.webp" id="10"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.2, 0.45, 0.85, 1)
+sky_horizon_color = Color(0.75, 0.87, 0.95, 1)
+ground_horizon_color = Color(0.75, 0.87, 0.95, 1)
+ground_bottom_color = Color(0.2, 0.55, 0.7, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.97, 0.9, 1)
+ambient_light_energy = 0.45
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+albedo_texture = ExtResource("3")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("4")
+uv1_scale = Vector3(7, 7, 7)
+
+[sub_resource type="PlaneMesh" id="ground"]
+material = SubResource("grass")
+size = Vector2(44, 44)
+
+[sub_resource type="StandardMaterial3D" id="water"]
+albedo_texture = ExtResource("9")
+roughness = 0.25
+normal_enabled = true
+normal_texture = ExtResource("10")
+uv1_scale = Vector3(40, 40, 40)
+
+[sub_resource type="PlaneMesh" id="sea"]
+material = SubResource("water")
+size = Vector2(600, 600)
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_texture = ExtResource("5")
+roughness = 0.35
+normal_enabled = true
+normal_texture = ExtResource("6")
+
+[sub_resource type="StandardMaterial3D" id="blue"]
+albedo_texture = ExtResource("7")
+roughness = 0.35
+normal_enabled = true
+normal_texture = ExtResource("8")
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -35, 0)
+light_energy = 0.7
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 11, 21)
+rotation_degrees = Vector3(-26, 0, 0)
+fov = 60.0
+current = true
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("ground")
+
+[node name="Sea" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.6, 0)
+mesh = SubResource("sea")
+
+[node name="Player1" parent="." instance=ExtResource("2")]
+position = Vector3(-4, 0, 0)
+
+[node name="Body" parent="Player1" index="0"]
+surface_material_override/0 = SubResource("red")
+
+[node name="Name" parent="Player1" index="3"]
+text = "Gracz 1"
+
+[node name="Player2" parent="." instance=ExtResource("2")]
+position = Vector3(4, 0, 0)
+player_id = 2
+
+[node name="Body" parent="Player2" index="0"]
+surface_material_override/0 = SubResource("blue")
+
+[node name="Name" parent="Player2" index="3"]
+text = "Gracz 2"
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Help1" type="Label" parent="Hud"]
+offset_left = 24.0
+offset_top = 20.0
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_font_sizes/font_size = 20
+text = "GRACZ 1
+W A S D  ruch
+Spacja / C  góra / dół
+F  ogień
+E  akcja"
+
+[node name="Help2" type="Label" parent="Hud"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -224.0
+offset_top = 20.0
+offset_right = -24.0
+grow_horizontal = 0
+horizontal_alignment = 2
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_font_sizes/font_size = 20
+text = "GRACZ 2
+Strzałki  ruch
+L / K  góra / dół
+P  ogień
+O  akcja"

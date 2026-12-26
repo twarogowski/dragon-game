@@ -1,0 +1,20 @@
+class_name TestCase
+extends RefCounted
+## Baza testów. Każda metoda "test_*" w pliku tests/test_*.gd uruchamia się osobno.
+
+var tree: SceneTree
+var failures: Array[String] = []
+
+
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
+
+
+## Udaje wciśnięcie lub puszczenie klawisza (położenie jak na klawiaturze QWERTY).
+func set_key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
