@@ -8,3 +8,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Zasady pracy dla ludzi (`CONTRIBUTING.md`) i agentów AI (`AGENTS.md`).
 - Roadmapa, rejestr zadań i rejestr decyzji architektonicznych.
 - Zatwierdzony plan etapu 1.
+- Osiem bezszwowych tekstur (trawa, skała, piasek, woda, kora, liście, czerwone i niebieskie łuski) oraz ich generator.
