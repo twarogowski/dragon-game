@@ -1,0 +1,6 @@
+# Stan narzędzi lokalnych
+.superlite/
+
+# Godot: pliki generowane
+.godot/
+/build/
