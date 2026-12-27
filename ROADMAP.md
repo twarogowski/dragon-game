@@ -12,6 +12,24 @@ Założenia przyjęte 2026-12-27:
 - **Dzikie zwierzęta.**
 - **Różne waluty.**
 
+### Smoki
+Smoki są różnych typów. Typ wyznacza główną moc:
+
+| Moc | Działanie |
+|---|---|
+| Ogień | zieje płomieniem |
+| Elektryczność | strzela z paszczy iskrami |
+| Trujący gaz | wydmuchuje chmurę trucizny |
+| Hipnoza | hipnotyzuje ofiary |
+| Przywoływanie żywiołów | wzywa siły natury |
+
+Każdego smoka można dostosować:
+
+- **Budowa ciała** i ogólny wygląd.
+- **Skóra:** łuski, pióra albo gładkie ciało.
+- **Kolory.**
+- **Moce.**
+
 ## Etapy
 
 Etapy nie mają dat. Kolejność etapów 2–5 potwierdzamy po zagraniu w poprzedni. Statusy prac są w [rejestrze zadań](docs/tasks/README.md).
@@ -20,10 +38,10 @@ Etapy nie mają dat. Kolejność etapów 2–5 potwierdzamy po zagraniu w poprze
 |---|---|---|
 | 0. Fundamenty | zasady, decyzje techniczne, szkielet projektu | pusta scena uruchamia się na Linuksie i Windowsie |
 | 1. Pierwszy lot (`0.1.0`) | wyspa, oswajanie, latanie, pierwszy quest, po trzy poziomy jeźdźca i smoka | dwie osoby kończą quest na podzielonym ekranie |
-| 2. Przygoda | postacie z questami, wybór rasy, pierwsza waluta, zapis gry, drzewko umiejętności | do ustalenia |
+| 2. Przygoda | postacie z questami, wybór rasy, kreator smoka (budowa, skóra, kolory), moce: elektryczność i trujący gaz, pierwsza waluta, zapis gry, drzewko umiejętności | do ustalenia |
 | 3. Sandbox | surowce, wytwarzanie, budowanie, dzikie zwierzęta, handel i kolejne waluty | do ustalenia |
-| 4. Wielki świat | strefy klimatyczne, latające wyspy z dzikimi smokami, sekrety, przeciwnicy | do ustalenia |
-| 5. Magia | czarodzieje, czary i magiczne questy | do ustalenia |
+| 4. Wielki świat | strefy klimatyczne, latające wyspy z dzikimi smokami, sekrety, przeciwnicy, moc hipnozy | do ustalenia |
+| 5. Magia | czarodzieje, czary, magiczne questy, przywoływanie żywiołów przez smoki | do ustalenia |
 
 **Teraz: etap 0.** Szczegóły etapu 1: [plan](docs/plans/2026-12-26-smocza-wyspa.review.md).
 
@@ -33,15 +51,21 @@ Etapy nie mają dat. Kolejność etapów 2–5 potwierdzamy po zagraniu w poprze
 - **Jeździec (T-007):** wygląd, wzrost i cechy w osobnym pliku ustawień, tak jak skórki smoków. Nowa rasa to nowy plik.
 - **Wyspa (T-006):** kolory, roślinność, niebo i światło w ustawieniach strefy, a nie na stałe w scenie.
 - **Smok (T-008):** osobno lot i osobno sterowanie gracza, zanim pojawią się dzikie smoki, którymi kieruje komputer.
+- **Moce smoków (T-008, T-010):** ogień jest jedną z wymiennych mocy, a nie częścią smoka na stałe. Cel sam decyduje, jak reaguje na daną moc, na przykład pochodnia tylko na ogień.
+- **Wygląd smoka:** typ, moc, skóra i budowa ciała są od siebie niezależne, żeby dało się je dowolnie łączyć.
 
 ## Do ustalenia
 - Czym różnią się rasy: tylko wyglądem czy też umiejętnościami?
 - Czy każda rasa ma własną walutę, czy waluty zależą od krainy?
 - Czy magii uczy się każdy, czy tylko czarodzieje?
+- Ile mocy może mieć jeden smok i czy da się je zmieniać w trakcie gry?
+- Które żywioły przywołują smoki, na przykład burzę, falę, trzęsienie ziemi?
+- Czy budowa ciała wpływa na lot, na przykład duży smok jest silniejszy, ale wolniejszy?
+- Czy mocy można używać przeciw drugiemu graczowi?
 - Czy zwierzęta są tylko do oglądania, czy można je oswajać?
 
 ## Pomysły
 Niezobowiązująca lista. Do gry dokładamy po jednym.
 
-- Żywioły smoków i bossowie
+- Bossowie
 - Hodowla smoków z jaj
