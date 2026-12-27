@@ -15,3 +15,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Testy uruchamiane bez okna.
 - Rozwój: jeździec i smok mają po cztery cechy, zdobywają doświadczenie i poziomy (do 10), a punkty rozdaje się na karcie postaci.
 - Świecące obręcze, które dają doświadczenie.
+- Jeździec: człowiek, który chodzi, biega, skacze, zbiera ryby oraz wsiada na smoka i z niego zsiada.
+- Siła, zręczność i wytrzymałość jeźdźca zmieniają skok, tempo i długość biegu.

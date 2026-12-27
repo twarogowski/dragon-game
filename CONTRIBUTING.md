@@ -27,12 +27,12 @@ gdformat scripts tests && gdlint scripts tests       # formatowanie i kontrola k
 |---|---|
 | `scenes/` | sceny; gra startuje od `main.tscn` |
 | `scripts/` | kod gry |
-| `resources/` | ustawienia i wygląd do zmiany w edytorze, np. `dragon_flight.tres`, `skin_*.tres` i `rpg/` (cechy, tempo rozwoju) |
+| `resources/` | ustawienia i wygląd do zmiany w edytorze, np. `dragon_flight.tres`, `rider_movement.tres`, `riders/`, `skin_*.tres` i `rpg/` (cechy, tempo rozwoju) |
 | `tests/` | testy: plik `test_*.gd`, który rozszerza `TestCase`, z metodami `test_*` |
 | `assets/` | tekstury i modele |
 | `tools/` | generatory uruchamiane poza grą |
 
-Model smoka powstaje ze skryptu: `blender --background --factory-startup --python tools/models/generate_dragon.py`.
+Modele powstają ze skryptów w `tools/models/`, np. `blender --background --factory-startup --python tools/models/generate_dragon.py`. Jeźdźca i rybę tworzy `generate_rider.py`.
 
 Klawisze zmieniamy w edytorze: Projekt > Ustawienia projektu > Mapa wejść. Kod gry pyta o czynności przez `PlayerInput`, a nie o konkretne klawisze.
 

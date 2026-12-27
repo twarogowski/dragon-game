@@ -1,0 +1,133 @@
+class_name Rider
+extends CharacterBody3D
+## Jeździec: chodzi, biega, skacze, zbiera ryby i wsiada na swojego smoka.
+
+signal mounted
+signal dismounted
+
+const ATTRIBUTE_BONUS := 0.06  # za każdy dołożony punkt cechy
+const STAMINA_BONUS := 0.2
+const REST_TIME := 3.0  # tyle sekund trwa pełny odpoczynek
+const TIRED_UNTIL := 0.3  # zmęczony jeździec pobiegnie dopiero od tego poziomu sił
+
+@export_range(1, 2) var player_id: int = 1
+@export var settings: RiderSettings
+@export var look: RiderLook
+@export var profile: PlayerProfile
+@export var dragon: Dragon
+
+var controls: PlayerInput
+## Smok, na którym siedzi jeździec, albo null.
+var mount: Dragon
+## Jeździec stoi, gdy gracz ogląda kartę postaci.
+var resting: bool = false
+## Siły do biegu, od 0 do 1.
+var stamina: float = 1.0
+var is_sprinting: bool = false
+
+var _tired: bool = false
+
+@onready var model: RiderModel = $Model
+@onready var _shape: CollisionShape3D = $Shape
+
+
+func _ready() -> void:
+	controls = PlayerInput.new(player_id)
+	if look:
+		look.apply_to(model)
+
+
+func _process(_delta: float) -> void:
+	if mount:
+		global_transform = mount.seat.global_transform
+
+
+func _physics_process(delta: float) -> void:
+	if controls.just_pressed(&"interact") and not resting:
+		if can_dismount():
+			dismount()
+		elif can_mount():
+			mount_up()
+	if mount == null:
+		_move(delta)
+	model.sitting = mount != null
+	model.speed = 0.0 if mount else Vector2(velocity.x, velocity.z).length()
+	model.airborne = mount == null and not is_on_floor()
+
+
+func can_mount() -> bool:
+	if mount or dragon == null or dragon.pilot or dragon.is_flying():
+		return false
+	return global_position.distance_to(dragon.global_position) <= settings.mount_distance
+
+
+func can_dismount() -> bool:
+	return mount != null and not mount.is_flying()
+
+
+func mount_up() -> void:
+	mount = dragon
+	mount.pilot = self
+	velocity = Vector3.ZERO
+	is_sprinting = false
+	_shape.disabled = true
+	mounted.emit()
+
+
+func dismount() -> void:
+	var side := mount.global_basis.x * 2.4 + Vector3.UP * 0.2
+	global_transform = Transform3D(
+		Basis(Vector3.UP, mount.global_rotation.y), mount.global_position + side
+	)
+	mount.pilot = null
+	mount = null
+	velocity = Vector3.ZERO
+	_shape.disabled = false
+	reset_physics_interpolation()
+	dismounted.emit()
+
+
+func walk_speed() -> float:
+	return settings.walk_speed * _bonus(&"dexterity", ATTRIBUTE_BONUS)
+
+
+func sprint_speed() -> float:
+	return settings.sprint_speed * _bonus(&"dexterity", ATTRIBUTE_BONUS)
+
+
+func jump_height() -> float:
+	return settings.jump_height * _bonus(&"strength", 0.12)
+
+
+func sprint_time() -> float:
+	return settings.stamina * _bonus(&"endurance", STAMINA_BONUS)
+
+
+func _move(delta: float) -> void:
+	var move := Vector2.ZERO if resting else controls.move()
+	rotate_y(-move.x * deg_to_rad(settings.turn_speed) * delta)
+
+	var wants_sprint := not resting and controls.is_held(&"fire") and move.y < 0.0
+	is_sprinting = wants_sprint and not _tired
+	if is_sprinting:
+		stamina = maxf(stamina - delta / sprint_time(), 0.0)
+		_tired = stamina == 0.0
+	else:
+		stamina = minf(stamina + delta / REST_TIME, 1.0)
+		_tired = _tired and stamina < TIRED_UNTIL
+
+	var target := -move.y * (sprint_speed() if is_sprinting else walk_speed())
+	if move.y > 0.0:
+		target *= 0.6  # tyłem idzie się wolniej
+	var flat := -global_basis.z * target
+	var grip := 40.0 if is_on_floor() else 12.0
+	velocity.x = move_toward(velocity.x, flat.x, grip * delta)
+	velocity.z = move_toward(velocity.z, flat.z, grip * delta)
+	velocity.y -= settings.gravity * delta
+	if is_on_floor() and not resting and controls.just_pressed(&"up"):
+		velocity.y = sqrt(2.0 * settings.gravity * jump_height())
+	move_and_slide()
+
+
+func _bonus(id: StringName, per_point: float) -> float:
+	return profile.rider.bonus(id, per_point) if profile else 1.0
