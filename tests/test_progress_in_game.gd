@@ -8,8 +8,11 @@ var two: Dragon
 func _start() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	tree.root.add_child(main)
-	one = main.get_node("World/Player1")
-	two = main.get_node("World/Player2")
+	one = main.get_node("World/Dragon1")
+	two = main.get_node("World/Dragon2")
+	for id in [1, 2]:
+		var rider: Rider = main.get_node("World/Rider%d" % id)
+		rider.mount_up()
 	await steps(30)
 
 
@@ -74,8 +77,8 @@ func test_character_sheet_spends_points_and_dragon_waits() -> void:
 	await steps(60)
 	set_key(KEY_SPACE, false)
 	await _tap(KEY_Q)
-	check(hud.is_sheet_open and one.resting, "karta się nie otworzyła")
-	check(not two.resting, "karta zatrzymała drugiego smoka")
+	check(hud.is_sheet_open and one.pilot.resting, "karta się nie otworzyła")
+	check(not two.pilot.resting, "karta zatrzymała drugiego smoka")
 	await _tap(KEY_S)
 	await _tap(KEY_F)
 	check(one.profile.dragon.gained(&"speed") == 1, "punkt nie trafił w szybkość")
@@ -83,5 +86,5 @@ func test_character_sheet_spends_points_and_dragon_waits() -> void:
 	await steps(120)
 	check(one.is_flying() and is_zero_approx(one.speed), "smok nie zawisł")
 	await _tap(KEY_Q)
-	check(not hud.is_sheet_open and not one.resting, "karta się nie zamknęła")
+	check(not hud.is_sheet_open and not one.pilot.resting, "karta się nie zamknęła")
 	await _stop()

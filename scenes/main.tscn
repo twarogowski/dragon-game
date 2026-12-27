@@ -14,6 +14,9 @@
 [ext_resource type="Resource" path="res://resources/rpg/growth_rules.tres" id="23"]
 [ext_resource type="PackedScene" path="res://scenes/xp_ring.tscn" id="24"]
 [ext_resource type="PackedScene" path="res://scenes/player_hud.tscn" id="25"]
+[ext_resource type="PackedScene" path="res://scenes/rider.tscn" id="26"]
+[ext_resource type="Resource" path="res://resources/riders/human_blue.tres" id="27"]
+[ext_resource type="PackedScene" path="res://scenes/fish.tscn" id="28"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.2, 0.45, 0.85, 1)
@@ -171,15 +174,51 @@ rotation_degrees = Vector3(0, 0, 0)
 position = Vector3(-60, 18, -40)
 rotation_degrees = Vector3(0, -30, 0)
 
-[node name="Player1" parent="World" node_paths=PackedStringArray("profile") instance=ExtResource("2")]
+[node name="Dragon1" parent="World" node_paths=PackedStringArray("profile") instance=ExtResource("2")]
 profile = NodePath("../../Profile1")
 position = Vector3(-7, 0.1, 30)
 
-[node name="Player2" parent="World" node_paths=PackedStringArray("profile") instance=ExtResource("2")]
+[node name="Dragon2" parent="World" node_paths=PackedStringArray("profile") instance=ExtResource("2")]
 profile = NodePath("../../Profile2")
 position = Vector3(7, 0.1, 30)
 player_id = 2
 skin = ExtResource("3")
+
+[node name="Rider1" parent="World" node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("26")]
+position = Vector3(-4.2, 0.1, 31)
+profile = NodePath("../../Profile1")
+dragon = NodePath("../Dragon1")
+
+[node name="Rider2" parent="World" node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("26")]
+position = Vector3(9.8, 0.1, 31)
+player_id = 2
+look = ExtResource("27")
+profile = NodePath("../../Profile2")
+dragon = NodePath("../Dragon2")
+
+[node name="Fish1" parent="World" instance=ExtResource("28")]
+position = Vector3(-6, 0, 18)
+
+[node name="Fish2" parent="World" instance=ExtResource("28")]
+position = Vector3(7, 0, 16)
+
+[node name="Fish3" parent="World" instance=ExtResource("28")]
+position = Vector3(-18, 0, 30)
+
+[node name="Fish4" parent="World" instance=ExtResource("28")]
+position = Vector3(20, 0, 34)
+
+[node name="Fish5" parent="World" instance=ExtResource("28")]
+position = Vector3(0, 0, 45)
+
+[node name="Fish6" parent="World" instance=ExtResource("28")]
+position = Vector3(-30, 0, 10)
+
+[node name="Fish7" parent="World" instance=ExtResource("28")]
+position = Vector3(32, 0, 8)
+
+[node name="Fish8" parent="World" instance=ExtResource("28")]
+position = Vector3(2, 0, -8)
 
 [node name="Screen" type="HBoxContainer" parent="."]
 anchors_preset = 15
@@ -197,11 +236,11 @@ handle_input_locally = false
 size = Vector2i(638, 720)
 render_target_update_mode = 4
 
-[node name="Camera" type="Camera3D" parent="Screen/View1/Viewport" node_paths=PackedStringArray("target")]
+[node name="Camera" type="Camera3D" parent="Screen/View1/Viewport" node_paths=PackedStringArray("rider")]
 current = true
 far = 600.0
 script = ExtResource("4")
-target = NodePath("../../../../World/Player1")
+rider = NodePath("../../../../World/Rider1")
 
 [node name="View2" type="SubViewportContainer" parent="Screen"]
 layout_mode = 2
@@ -213,36 +252,46 @@ handle_input_locally = false
 size = Vector2i(638, 720)
 render_target_update_mode = 4
 
-[node name="Camera" type="Camera3D" parent="Screen/View2/Viewport" node_paths=PackedStringArray("target")]
+[node name="Camera" type="Camera3D" parent="Screen/View2/Viewport" node_paths=PackedStringArray("rider")]
 current = true
 far = 600.0
 script = ExtResource("4")
-target = NodePath("../../../../World/Player2")
+rider = NodePath("../../../../World/Rider2")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("25")]
+[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "rider") instance=ExtResource("25")]
 anchor_left = 0.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 profile = NodePath("../../Profile1")
-dragon = NodePath("../../World/Player1")
-help = "W S  szybciej / wolniej
+rider = NodePath("../../World/Rider1")
+help_on_foot = "W S  do przodu / do tyłu
+A D  obrót
+Spacja  skok
+F  bieg"
+help_on_dragon = "W S  szybciej / wolniej
 A D  skręt
 Spacja / C  w górę / w dół
 F  ogień"
+interact_key = "E"
 sheet_key = "Q"
 sheet_help = "W S wybiera cechę, D dodaje punkt, Q zamyka."
 
-[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("25")]
+[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "rider") instance=ExtResource("25")]
 anchor_left = 0.5
 anchor_right = 1.0
 anchor_bottom = 1.0
 profile = NodePath("../../Profile2")
-dragon = NodePath("../../World/Player2")
-help = "↑ ↓  szybciej / wolniej
+rider = NodePath("../../World/Rider2")
+help_on_foot = "↑ ↓  do przodu / do tyłu
+← →  obrót
+L  skok
+P  bieg"
+help_on_dragon = "↑ ↓  szybciej / wolniej
 ← →  skręt
 L / K  w górę / w dół
 P  ogień"
+interact_key = "O"
 sheet_key = "U"
 sheet_help = "↑ ↓ wybiera cechę, → dodaje punkt, U zamyka."

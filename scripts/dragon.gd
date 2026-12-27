@@ -24,14 +24,18 @@ var controls: PlayerInput
 var state := State.GROUNDED
 var speed: float = 0.0
 var is_firing: bool = false
-## Smok odpoczywa, gdy gracz ogląda kartę postaci: w powietrzu zawisa, na ziemi stoi.
-var resting: bool = false
+## Jeździec, który kieruje smokiem, albo null.
+var pilot: Rider
 
 var _base_flight: FlightSettings
+var _move: Vector2 = Vector2.ZERO
+var _climb: float = 0.0
+var _wants_fire: bool = false
 var _turn: float = 0.0
 var _air_time: float = 0.0
 
 @onready var model: DragonModel = $Model
+@onready var seat: Marker3D = $Model/Dragon/Seat
 @onready var fire: FireBreath = $Model/Dragon/Head/FireBreath
 
 
@@ -46,11 +50,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var move := controls.move()
-	var climb := controls.climb()
-	if resting:
-		move = Vector2(0.0, 1.0 if is_flying() else 0.0)
-		climb = 0.0
+	_decide()
+	var move := _move
+	var climb := _climb
 	_turn = move_toward(_turn, move.x, 4.0 * delta)
 	rotate_y(-_turn * deg_to_rad(flight.turn_speed) * delta)
 
@@ -59,9 +61,22 @@ func _physics_process(delta: float) -> void:
 	else:
 		_walk(move, climb, delta)
 
-	is_firing = controls.is_held(&"fire") and not resting
+	is_firing = _wants_fire
 	fire.active = is_firing
 	_update_model(delta)
+
+
+## Ustala, co smok chce zrobić. Lot nie wie, kto o tym decyduje: gracz czy sam smok.
+func _decide() -> void:
+	_move = Vector2(0.0, 1.0 if is_flying() else 0.0)
+	_climb = 0.0
+	_wants_fire = false
+	if pilot == null:
+		_climb = -0.5 if is_flying() else 0.0  # bez jeźdźca spokojnie ląduje
+	elif not pilot.resting:
+		_move = controls.move()
+		_climb = controls.climb()
+		_wants_fire = controls.is_held(&"fire")
 
 
 func is_flying() -> bool:

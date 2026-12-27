@@ -1,0 +1,30 @@
+class_name RiderLook
+extends Resource
+## Wygląd jeźdźca: proporcje i kolory. Nowa postać to nowy plik w resources/riders/.
+
+## Wzrost względem modelu (1,75 m), np. 0.75 dla krasnoluda.
+@export_range(0.5, 1.5) var height: float = 1.0
+## Szerokość względem modelu, np. 1.2 dla kogoś krępego.
+@export_range(0.5, 2.0) var width: float = 1.0
+@export var skin: Color = Color("f0c19b")
+@export var hair: Color = Color("5b3a22")
+@export var tunic: Color = Color("b8322f")
+@export var trousers: Color = Color("4a4038")
+@export var leather: Color = Color("6b4426")
+@export var cape: Color = Color("7d1d24")
+@export var eye: Color = Color("22222c")
+
+
+func apply_to(model: Node3D) -> void:
+	model.scale = Vector3(width, height, width)
+	var materials: Dictionary[String, StandardMaterial3D] = {}
+	for slot: String in ["skin", "hair", "tunic", "trousers", "leather", "cape", "eye"]:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = get(slot)
+		material.roughness = 0.75
+		materials[slot] = material
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var part: MeshInstance3D = node
+		for i in part.mesh.get_surface_count():
+			var slot := part.mesh.surface_get_material(i).resource_name
+			part.set_surface_override_material(i, materials[slot])

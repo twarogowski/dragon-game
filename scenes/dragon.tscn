@@ -25,5 +25,8 @@ shape = SubResource("shape")
 [node name="Model" parent="." instance=ExtResource("3")]
 script = ExtResource("2")
 
+[node name="Seat" type="Marker3D" parent="Model/Dragon"]
+position = Vector3(0, 1.47, -0.95)
+
 [node name="FireBreath" parent="Model/Dragon/Head" instance=ExtResource("4")]
 position = Vector3(0, -0.05, -1.35)

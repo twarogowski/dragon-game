@@ -7,19 +7,19 @@
 script = ExtResource("1")
 id = &"strength"
 label = "Siła"
-hint = "Zadziała, gdy jeździec pojawi się w grze."
+hint = "Wyższy skok."
 
 [sub_resource type="Resource" id="dexterity"]
 script = ExtResource("1")
 id = &"dexterity"
 label = "Zręczność"
-hint = "Zadziała, gdy jeździec pojawi się w grze."
+hint = "Szybszy chód i bieg."
 
 [sub_resource type="Resource" id="endurance"]
 script = ExtResource("1")
 id = &"endurance"
 label = "Wytrzymałość"
-hint = "Zadziała, gdy jeździec pojawi się w grze."
+hint = "Dłuższy bieg bez zmęczenia."
 
 [sub_resource type="Resource" id="wisdom"]
 script = ExtResource("1")

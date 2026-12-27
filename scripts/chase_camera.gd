@@ -1,36 +1,55 @@
 class_name ChaseCamera
 extends Camera3D
-## Kamera lecąca za smokiem. Przy dużej prędkości poszerza widok.
+## Kamera podążająca za graczem: blisko jeźdźca, a dalej, gdy leci na smoku.
 
-@export var target: Dragon
-@export_range(3, 40) var distance: float = 11.5
-@export_range(0, 20) var height: float = 4.2
+@export var rider: Rider
+@export_group("W locie")
+@export_range(3, 40) var dragon_distance: float = 11.5
+@export_range(0, 20) var dragon_height: float = 4.2
+@export_group("Pieszo")
+@export_range(1, 20) var rider_distance: float = 5.0
+@export_range(0, 10) var rider_height: float = 2.5
+@export_group("Ruch")
 ## Większa wartość oznacza, że kamera szybciej nadąża.
 @export_range(0.5, 20) var follow_speed: float = 5.0
 @export_range(40, 100) var base_fov: float = 65.0
 @export_range(0, 40) var speed_fov: float = 16.0
 
+var _zoom: float = 0.0  # 0 widok jeźdźca, 1 widok smoka
+
 
 func _ready() -> void:
-	if target:
+	if rider:
+		_zoom = 1.0 if rider.mount else 0.0
 		global_position = _wanted_position()
 		look_at(_look_point())
 
 
 func _physics_process(delta: float) -> void:
-	if target == null:
+	if rider == null:
 		return
-	var follow := 1.0 - exp(-follow_speed * delta)
+	_zoom = move_toward(_zoom, 1.0 if rider.mount else 0.0, delta * 1.8)
+	var follow := 1.0 - exp(-lerpf(follow_speed * 1.6, follow_speed, _zoom) * delta)
 	global_position = global_position.lerp(_wanted_position(), follow)
 	global_position.y = maxf(global_position.y, 0.8)
 	look_at(_look_point())
-	var rush := clampf(target.velocity.length() / target.flight.max_speed, 0.0, 1.4)
+	var rush := 0.0
+	if rider.mount:
+		rush = clampf(rider.mount.velocity.length() / rider.mount.flight.max_speed, 0.0, 1.4)
 	fov = lerpf(fov, base_fov + speed_fov * rush, 1.0 - exp(-3.0 * delta))
 
 
+func subject() -> CharacterBody3D:
+	return rider.mount if rider.mount else rider
+
+
 func _wanted_position() -> Vector3:
-	return target.global_position - target.forward() * distance + Vector3.UP * height
+	var distance := lerpf(rider_distance, dragon_distance, _zoom)
+	var height := lerpf(rider_height, dragon_height, _zoom)
+	return subject().global_position + subject().global_basis.z * distance + Vector3.UP * height
 
 
 func _look_point() -> Vector3:
-	return target.global_position + target.forward() * 5.0 + Vector3.UP * 1.8
+	var ahead := lerpf(2.0, 5.0, _zoom)
+	var up := lerpf(1.3, 1.8, _zoom)
+	return subject().global_position - subject().global_basis.z * ahead + Vector3.UP * up

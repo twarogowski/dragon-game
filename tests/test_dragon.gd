@@ -9,8 +9,11 @@ func _start() -> void:
 	var path: String = ProjectSettings.get_setting("application/run/main_scene")
 	main = load(path).instantiate()
 	tree.root.add_child(main)
-	one = main.get_node("World/Player1")
-	two = main.get_node("World/Player2")
+	one = main.get_node("World/Dragon1")
+	two = main.get_node("World/Dragon2")
+	for id in [1, 2]:
+		var rider: Rider = main.get_node("World/Rider%d" % id)
+		rider.mount_up()
 	await steps(30)
 
 
@@ -110,8 +113,8 @@ func test_cameras_follow_their_dragons() -> void:
 	set_key(KEY_W, false)
 	for id in [1, 2]:
 		var camera: ChaseCamera = main.get_node("Screen/View%d/Viewport/Camera" % id)
-		var dragon: Dragon = main.get_node("World/Player%d" % id)
-		check(camera.target == dragon, "kamera %d patrzy na złego smoka" % id)
+		var dragon: Dragon = main.get_node("World/Dragon%d" % id)
+		check(camera.subject() == dragon, "kamera %d patrzy na złego smoka" % id)
 		var gap := camera.global_position.distance_to(dragon.global_position)
 		check(gap > 5.0 and gap < 22.0, "kamera %d w odległości %s" % [id, gap])
 	await _stop()
