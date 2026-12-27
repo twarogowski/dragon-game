@@ -19,4 +19,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-012 | Podzielony ekran (podstawa gotowa w T-008) i złożenie całości | 1 | T-006, T-009, T-010, T-011 | Do zrobienia |
 | T-013 | Tekstury świata i smoków oraz ich generator | 1 | – | Zrobione |
 | T-014 | Wymienne moce smoków: ogień i iskry elektryczne | 1 | T-008 | Zrobione |
-| T-015 | Niebo i pory dnia: gwiazdy, księżyc, meteory | 1 | T-006 | Do zrobienia |
+| T-015 | Niebo i pory dnia: gwiazdy, księżyc, meteory | 1 | T-006 | Zrobione |
