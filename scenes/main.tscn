@@ -445,7 +445,8 @@ camera = NodePath("../../Screen/View1/Viewport/Camera")
 help_on_foot = "W S  do przodu / do tyłu
 A D  obrót
 Spacja  skok
-F  bieg"
+F  bieg
+R  przywołaj smoka"
 help_on_dragon = "W S  szybciej / wolniej
 A D  skręt
 Spacja / C  w górę / w dół
@@ -467,7 +468,8 @@ camera = NodePath("../../Screen/View2/Viewport/Camera")
 help_on_foot = "↑ ↓  do przodu / do tyłu
 ← →  obrót
 L  skok
-P  bieg"
+P  bieg
+I  przywołaj smoka"
 help_on_dragon = "↑ ↓  szybciej / wolniej
 ← →  skręt
 L / K  w górę / w dół

@@ -55,6 +55,8 @@ func _ready() -> void:
 	profile.fish_changed.connect(func(_count: int) -> void: _refresh())
 	rider.dragon.taming.changed.connect(_refresh)
 	traveller.arrived.connect(func(isle: Island) -> void: _show_toast(isle.title, 3.0))
+	rider.whistled.connect(_on_whistled)
+	rider.dragon.autopilot.arrived.connect(_show_toast.bind("Smok jest przy tobie!"))
 	rider.was_hit.connect(
 		func(stolen: bool) -> void: _show_toast("Wiking ukradł ci rybę!" if stolen else "Auć!")
 	)
@@ -107,6 +109,10 @@ func _nearest_torch() -> int:
 	return 0 if best == INF else int(best)
 
 
+func _on_whistled(heard: bool) -> void:
+	_show_toast("Fiu, fiuuu!" if heard else "Smok ci jeszcze nie ufa i nie słucha.", 2.0)
+
+
 func _on_wrong_power(torch: Torch) -> void:
 	if torch.global_position.distance_to(rider.global_position) < 40.0:
 		_show_toast("Znicz zapali tylko ogień!", 2.5)
@@ -122,6 +128,10 @@ func _prompt_text() -> String:
 		text = "%s  daj smokowi rybę" % interact_key
 	elif rider.talk_partner():
 		text = "%s  porozmawiaj" % interact_key
+	elif rider.mount == null and rider.dragon.autopilot.is_active:
+		text = "Smok leci do ciebie: %d m" % int(rider.dragon.autopilot.distance())
+	elif rider.can_call_dragon() and rider.dragon.taming.is_tame():
+		text = "%s  przywołaj smoka" % power_key
 	elif rider.dragon.taming.is_scared():
 		text = "Smok się spłoszył. Podejdź spokojnie, bez biegania."
 	elif rider.is_near_dragon():

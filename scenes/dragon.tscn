@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/taming.gd" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/lightning_breath.tscn" id="8"]
 [ext_resource type="Script" path="res://scripts/powers/power_effects.gd" id="9"]
+[ext_resource type="Script" path="res://scripts/dragon_autopilot.gd" id="10"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.95
@@ -22,6 +23,9 @@ floor_snap_length = 0.3
 
 [node name="Taming" type="Node" parent="."]
 script = ExtResource("7")
+
+[node name="Autopilot" type="Node" parent="."]
+script = ExtResource("10")
 
 [node name="Shape" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.97, 0)
