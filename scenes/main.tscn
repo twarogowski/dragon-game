@@ -8,6 +8,12 @@
 [ext_resource type="Texture2D" path="res://assets/textures/grass_albedo.webp" id="6"]
 [ext_resource type="Texture2D" path="res://assets/textures/grass_normal.webp" id="7"]
 [ext_resource type="Texture2D" path="res://assets/textures/water_albedo.webp" id="8"]
+[ext_resource type="Script" path="res://scripts/rpg/player_profile.gd" id="20"]
+[ext_resource type="Resource" path="res://resources/rpg/human.tres" id="21"]
+[ext_resource type="Resource" path="res://resources/rpg/dragon.tres" id="22"]
+[ext_resource type="Resource" path="res://resources/rpg/growth_rules.tres" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/xp_ring.tscn" id="24"]
+[ext_resource type="PackedScene" path="res://scenes/player_hud.tscn" id="25"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.2, 0.45, 0.85, 1)
@@ -56,6 +62,20 @@ size = Vector2(1400, 1400)
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
+
+[node name="Profile1" type="Node" parent="."]
+script = ExtResource("20")
+player_id = 1
+rider_sheet = ExtResource("21")
+dragon_sheet = ExtResource("22")
+rules = ExtResource("23")
+
+[node name="Profile2" type="Node" parent="."]
+script = ExtResource("20")
+player_id = 2
+rider_sheet = ExtResource("21")
+dragon_sheet = ExtResource("22")
+rules = ExtResource("23")
 
 [node name="World" type="Node3D" parent="."]
 
@@ -111,10 +131,52 @@ position = Vector3(-40, 8, 46)
 [node name="Pillar8" parent="World" instance=ExtResource("5")]
 position = Vector3(14, 14, 62)
 
-[node name="Player1" parent="World" instance=ExtResource("2")]
+[node name="Ring1" parent="World" instance=ExtResource("24")]
+position = Vector3(-7, 9, 2)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Ring2" parent="World" instance=ExtResource("24")]
+position = Vector3(7, 9, 2)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Ring3" parent="World" instance=ExtResource("24")]
+position = Vector3(-2, 16, -40)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Ring4" parent="World" instance=ExtResource("24")]
+position = Vector3(-28, 20, -66)
+rotation_degrees = Vector3(0, 35, 0)
+
+[node name="Ring5" parent="World" instance=ExtResource("24")]
+position = Vector3(20, 30, -58)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Ring6" parent="World" instance=ExtResource("24")]
+position = Vector3(52, 22, -8)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Ring7" parent="World" instance=ExtResource("24")]
+position = Vector3(36, 14, 48)
+rotation_degrees = Vector3(0, 45, 0)
+
+[node name="Ring8" parent="World" instance=ExtResource("24")]
+position = Vector3(-10, 24, 62)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Ring9" parent="World" instance=ExtResource("24")]
+position = Vector3(-46, 28, 18)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Ring10" parent="World" instance=ExtResource("24")]
+position = Vector3(-60, 18, -40)
+rotation_degrees = Vector3(0, -30, 0)
+
+[node name="Player1" parent="World" node_paths=PackedStringArray("profile") instance=ExtResource("2")]
+profile = NodePath("../../Profile1")
 position = Vector3(-7, 0.1, 30)
 
-[node name="Player2" parent="World" instance=ExtResource("2")]
+[node name="Player2" parent="World" node_paths=PackedStringArray("profile") instance=ExtResource("2")]
+profile = NodePath("../../Profile2")
 position = Vector3(7, 0.1, 30)
 player_id = 2
 skin = ExtResource("3")
@@ -159,26 +221,28 @@ target = NodePath("../../../../World/Player2")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="Help1" type="Label" parent="Hud"]
-offset_left = 20.0
-offset_top = 16.0
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
-theme_override_font_sizes/font_size = 17
-text = "W S  szybciej / wolniej
+[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("25")]
+anchor_left = 0.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+profile = NodePath("../../Profile1")
+dragon = NodePath("../../World/Player1")
+help = "W S  szybciej / wolniej
 A D  skręt
 Spacja / C  w górę / w dół
 F  ogień"
+sheet_key = "Q"
+sheet_help = "W S wybiera cechę, D dodaje punkt, Q zamyka."
 
-[node name="Help2" type="Label" parent="Hud"]
+[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("25")]
 anchor_left = 0.5
-anchor_right = 0.5
-offset_left = 22.0
-offset_top = 16.0
-theme_override_constants/outline_size = 8
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
-theme_override_font_sizes/font_size = 17
-text = "↑ ↓  szybciej / wolniej
+anchor_right = 1.0
+anchor_bottom = 1.0
+profile = NodePath("../../Profile2")
+dragon = NodePath("../../World/Player2")
+help = "↑ ↓  szybciej / wolniej
 ← →  skręt
 L / K  w górę / w dół
 P  ogień"
+sheet_key = "U"
+sheet_help = "↑ ↓ wybiera cechę, → dodaje punkt, U zamyka."
