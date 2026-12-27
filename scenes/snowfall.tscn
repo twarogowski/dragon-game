@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[sub_resource type="Gradient" id="dot"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="dot_texture"]
+gradient = SubResource("dot")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="flake"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("dot_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="flake_quad"]
+material = SubResource("flake")
+
+[sub_resource type="ParticleProcessMaterial" id="process"]
+emission_shape = 3
+emission_box_extents = Vector3(22, 1, 22)
+direction = Vector3(0.3, -1, 0.1)
+spread = 14.0
+initial_velocity_min = 2.5
+initial_velocity_max = 4.5
+gravity = Vector3(0, -0.3, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+scale_min = 0.07
+scale_max = 0.16
+
+[node name="Snowfall" type="GPUParticles3D"]
+emitting = false
+amount = 700
+lifetime = 5.0
+preprocess = 2.0
+visibility_aabb = AABB(-30, -26, -30, 60, 32, 60)
+process_material = SubResource("process")
+draw_pass_1 = SubResource("flake_quad")

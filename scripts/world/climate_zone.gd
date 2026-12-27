@@ -7,8 +7,13 @@ extends Resource
 @export var grass_tint: Color = Color.WHITE
 @export var sand_tint: Color = Color.WHITE
 @export var rock_tint: Color = Color.WHITE
+## 0 to skała porośnięta mchem, 1 to zupełnie naga.
+@export_range(0, 1) var bare_rock: float = 0.0
 @export var leaf_tint: Color = Color.WHITE
 @export var pine_tint: Color = Color("5f8f6a")
+
+## Kolor kwiatów i owoców.
+@export var flower_tint: Color = Color("ff5d7a")
 
 @export_group("Wysokości w metrach")
 @export_range(0, 20) var beach_height: float = 2.6
@@ -17,7 +22,18 @@ extends Resource
 @export_range(0, 300) var pine_height: float = 20.0
 @export_range(0, 300) var tree_limit: float = 55.0
 
+## Od jakiej wysokości nad plażą rosną drzewa; ujemna wpuszcza palmy na plażę.
+@export_range(-3, 10) var tree_from: float = 0.6
+
 @export_group("Roślinność")
+## Nazwy modeli z assets/models/: drzewo na nizinach i krzak.
+@export var tree_model: String = "tree"
+@export var bush_model: String = "bush"
 @export_range(0, 3000) var tree_count: int = 620
 @export_range(0, 3000) var bush_count: int = 420
 @export_range(0, 2000) var boulder_count: int = 170
+
+@export_group("Zima")
+## Ile gór lodowych pływa wokół wyspy.
+@export_range(0, 300) var iceberg_count: int = 0
+@export var snowfall: bool = false

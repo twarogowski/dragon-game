@@ -18,7 +18,8 @@ Uruchamiaj je w głównym folderze repozytorium.
 godot --headless --path . --import                   # raz po pobraniu i po dodaniu plików
 godot --path .                                       # gra
 godot --path . --editor                              # edytor
-godot --headless --fixed-fps 60 --path . -s tests/run_tests.gd  # testy bez okna
+tests/run_all.sh                                     # wszystkie testy, równolegle (Linux)
+godot --headless --fixed-fps 60 --path . -s tests/run_tests.gd -- test_rider.gd  # jeden plik
 gdformat scripts tests && gdlint scripts tests       # formatowanie i kontrola kodu
 ```
 

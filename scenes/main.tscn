@@ -25,6 +25,16 @@
 [ext_resource type="Script" path="res://scripts/quests/quest.gd" id="38"]
 [ext_resource type="Resource" path="res://resources/quests/taming.tres" id="39"]
 [ext_resource type="Resource" path="res://resources/quests/torches.tres" id="40"]
+[ext_resource type="Resource" path="res://resources/quests/explorers.tres" id="41"]
+[ext_resource type="Resource" path="res://resources/world/volcano_island.tres" id="42"]
+[ext_resource type="Resource" path="res://resources/world/ice_island.tres" id="43"]
+[ext_resource type="Resource" path="res://resources/world/tropical.tres" id="44"]
+[ext_resource type="Resource" path="res://resources/world/arctic.tres" id="45"]
+[ext_resource type="Resource" path="res://resources/world/tropical_sea.tres" id="46"]
+[ext_resource type="Resource" path="res://resources/world/arctic_sea.tres" id="47"]
+[ext_resource type="PackedScene" path="res://scenes/volcano.tscn" id="48"]
+[ext_resource type="Script" path="res://scripts/world/ocean.gd" id="49"]
+[ext_resource type="Script" path="res://scripts/world/traveller.gd" id="50"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -76,16 +86,40 @@ rules = ExtResource("23")
 
 [node name="Quests" type="Node" parent="." node_paths=PackedStringArray("profiles")]
 script = ExtResource("37")
-quests = Array[ExtResource("38")]([ExtResource("39"), ExtResource("40")])
+quests = Array[ExtResource("38")]([ExtResource("39"), ExtResource("40"), ExtResource("41")])
 profiles = [NodePath("../Profile1"), NodePath("../Profile2")]
 
 [node name="World" type="Node3D" parent="."]
 
-[node name="Island" type="Node3D" parent="World"]
+[node name="Island" type="Node3D" parent="World" groups=["island"]]
 script = ExtResource("30")
+title = "Smocza Wyspa"
 shape = ExtResource("31")
 climate = ExtResource("32")
 sea = ExtResource("35")
+
+[node name="VolcanoIsland" type="Node3D" parent="World" groups=["island"]]
+position = Vector3(640, 0, 320)
+script = ExtResource("30")
+title = "Wyspa Wulkanu"
+shape = ExtResource("42")
+climate = ExtResource("44")
+sea = ExtResource("46")
+
+[node name="IceIsland" type="Node3D" parent="World" groups=["island"]]
+position = Vector3(-320, 0, -640)
+script = ExtResource("30")
+title = "Lodowa Wyspa"
+shape = ExtResource("43")
+climate = ExtResource("45")
+sea = ExtResource("47")
+
+[node name="Ocean" type="MeshInstance3D" parent="World"]
+script = ExtResource("49")
+sea = ExtResource("35")
+
+[node name="Volcano" parent="World" instance=ExtResource("48")]
+position = Vector3(610, 0, 250)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
 environment = SubResource("env")
@@ -220,6 +254,14 @@ position = Vector3(32, 0, 8)
 [node name="Fish8" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(2, 0, -8)
 
+[node name="Traveller1" type="Node" parent="World" node_paths=PackedStringArray("rider")]
+script = ExtResource("50")
+rider = NodePath("../Rider1")
+
+[node name="Traveller2" type="Node" parent="World" node_paths=PackedStringArray("rider")]
+script = ExtResource("50")
+rider = NodePath("../Rider2")
+
 [node name="Screen" type="HBoxContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
@@ -260,13 +302,14 @@ rider = NodePath("../../../../World/Rider2")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests") instance=ExtResource("25")]
+[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller") instance=ExtResource("25")]
 quests = NodePath("../../Quests")
 anchor_left = 0.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 profile = NodePath("../../Profile1")
 rider = NodePath("../../World/Rider1")
+traveller = NodePath("../../World/Traveller1")
 help_on_foot = "W S  do przodu / do tyłu
 A D  obrót
 Spacja  skok
@@ -280,13 +323,14 @@ power_key = "R"
 sheet_key = "Q"
 sheet_help = "W S wybiera cechę, D dodaje punkt, Q zamyka."
 
-[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests") instance=ExtResource("25")]
+[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller") instance=ExtResource("25")]
 quests = NodePath("../../Quests")
 anchor_left = 0.5
 anchor_right = 1.0
 anchor_bottom = 1.0
 profile = NodePath("../../Profile2")
 rider = NodePath("../../World/Rider2")
+traveller = NodePath("../../World/Traveller2")
 help_on_foot = "↑ ↓  do przodu / do tyłu
 ← →  obrót
 L  skok

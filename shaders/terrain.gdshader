@@ -7,6 +7,7 @@ uniform sampler2D rock : source_color, repeat_enable, filter_linear_mipmap;
 uniform vec4 grass_tint : source_color = vec4(1.0);
 uniform vec4 sand_tint : source_color = vec4(1.0);
 uniform vec4 rock_tint : source_color = vec4(1.0);
+uniform float bare_rock = 0.0;
 uniform float beach_height = 2.6;
 uniform float snow_height = 68.0;
 
@@ -35,14 +36,17 @@ void fragment() {
 	vec3 side = abs(up_normal);
 	vec3 cliff = texture(rock, place.xy * 0.07).rgb * side.z + texture(rock, place.zy * 0.07).rgb * side.x
 			+ texture(rock, place.xz * 0.07).rgb * side.y;
-	cliff = cliff / (side.x + side.y + side.z) * rock_tint.rgb * mix(0.75, 1.1, patches);
+	cliff /= side.x + side.y + side.z;
+	cliff = mix(cliff, vec3(dot(cliff, vec3(0.4, 0.35, 0.25))), bare_rock);
+	cliff = cliff * rock_tint.rgb * mix(0.75, 1.1, patches);
 
 	float steep = 1.0 - normalize(up_normal).y;
 	vec3 color = mix(beach, meadow, smoothstep(beach_height - 0.5, beach_height + 0.9, place.y + wobble * 2.0));
 	color = mix(color, cliff, smoothstep(0.17, 0.30, steep + wobble * 0.12));
 	float snow = smoothstep(snow_height - 7.0, snow_height + 6.0, place.y + wobble * 16.0)
 			* smoothstep(0.62, 0.36, steep);
-	color = mix(color, vec3(0.93, 0.96, 1.0), snow);
+	float drifts = texture(sand, place.xz * 0.045).g * 0.6 + texture(sand, place.zx * 0.013).g * 0.4;
+	color = mix(color, vec3(0.80, 0.88, 0.98) * mix(0.80, 1.12, drifts), snow);
 	// Mokry piasek tuż przy wodzie.
 	color *= mix(0.62, 1.0, smoothstep(-0.2, 0.9, place.y));
 

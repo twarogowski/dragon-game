@@ -20,6 +20,10 @@ extends Resource
 ## Promień płaskiego miejsca na szczycie, gdzie stoi znicz i ląduje smok.
 @export_range(0, 30) var summit_radius: float = 7.0
 
+## Promień krateru na pierwszej górze; 0 oznacza zwykły szczyt.
+@export_range(0, 60) var crater_radius: float = 0.0
+@export_range(0, 60) var crater_depth: float = 12.0
+
 var _summits := PackedFloat32Array()
 var _coast := FastNoiseLite.new()
 var _hills := FastNoiseLite.new()
@@ -45,12 +49,21 @@ func prepare() -> void:
 func height(x: float, z: float) -> float:
 	var ground := _rough_height(x, z)
 	for i in _summits.size():
+		if i == 0 and crater_radius > 0.0:
+			ground = _with_crater(ground, x, z)
+			continue
 		var away := Vector2(x - peaks[i].x, z - peaks[i].y).length()
 		if away < summit_radius * 2.0:
 			ground = lerpf(
 				_summits[i], ground, smoothstep(summit_radius, summit_radius * 2.0, away)
 			)
 	return ground
+
+
+func _with_crater(ground: float, x: float, z: float) -> float:
+	var away := Vector2(x - peaks[0].x, z - peaks[0].y).length() / crater_radius
+	var bowl := _summits[0] - crater_depth * (1.0 - smoothstep(0.35, 1.0, away))
+	return lerpf(bowl, ground, smoothstep(1.0, 1.5, away))
 
 
 func _rough_height(x: float, z: float) -> float:
@@ -69,6 +82,7 @@ func _rough_height(x: float, z: float) -> float:
 
 func is_summit(x: float, z: float) -> bool:
 	for peak in peaks:
-		if Vector2(x - peak.x, z - peak.y).length() < summit_radius * 1.6:
+		var free := maxf(summit_radius, crater_radius)
+		if Vector2(x - peak.x, z - peak.y).length() < free * 1.6:
 			return true
 	return false

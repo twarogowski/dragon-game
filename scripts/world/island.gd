@@ -9,16 +9,20 @@ const CELL_SIZE := 2.5
 const SIZE := CELLS * CELL_SIZE
 const CHUNKS := 8
 const TREE_LAYER := 2  # z drzewami zderzają się tylko jeźdźcy
-const SEA_SIZE := 3000.0
 const SEA_TILES := 8
 const SEA_CELL := 2.5
+const SEA_DETAIL := 230.0
 const PLANT_DISTANCE := 260.0
 
+static var _known_heights: Dictionary[String, PackedFloat32Array] = {}
+
+## Nazwa, którą gracz widzi po dotarciu na wyspę.
+@export var title: String = "Wyspa"
 @export var shape: IslandShape
 @export var climate: ClimateZone
 @export var sea: SeaSettings
 ## Kliknij w edytorze, żeby przebudować wyspę po zmianie ustawień.
-@export_tool_button("Przebuduj wyspę") var rebuild_button: Callable = rebuild
+@export_tool_button("Przebuduj wyspę") var rebuild_button: Callable = rebuild_from_scratch
 
 var _heights := PackedFloat32Array()
 var _parts: Node3D
@@ -28,13 +32,25 @@ func _ready() -> void:
 	rebuild()
 	if not Engine.is_editor_hint():
 		for node: Node3D in get_tree().get_nodes_in_group("on_ground"):
-			node.global_position.y += height_at(node.global_position)
+			if contains(node.global_position):
+				node.global_position.y += height_at(node.global_position)
 
 
 ## Wysokość terenu pod punktem, taka sama jak w siatce i kolizji.
 func height_at(point: Vector3) -> float:
-	var x := clampf((point.x + SIZE / 2) / CELL_SIZE, 0.0, CELLS - 0.001)
-	var z := clampf((point.z + SIZE / 2) / CELL_SIZE, 0.0, CELLS - 0.001)
+	var local := point - global_position if is_inside_tree() else point - position
+	return _local_height(local.x, local.z)
+
+
+## Czy punkt leży na kwadracie mapy tej wyspy.
+func contains(point: Vector3) -> bool:
+	var local := point - global_position
+	return absf(local.x) <= SIZE / 2 and absf(local.z) <= SIZE / 2
+
+
+func _local_height(at_x: float, at_z: float) -> float:
+	var x := clampf((at_x + SIZE / 2) / CELL_SIZE, 0.0, CELLS - 0.001)
+	var z := clampf((at_z + SIZE / 2) / CELL_SIZE, 0.0, CELLS - 0.001)
 	var ix := int(x)
 	var iz := int(z)
 	var top := lerpf(_height(ix, iz), _height(ix + 1, iz), x - ix)
@@ -50,16 +66,32 @@ func rebuild() -> void:
 	_parts = Node3D.new()
 	add_child(_parts)
 	shape.prepare()
+	_measure_heights()
+	_build_terrain()
+	_build_collision()
+	_build_sea()
+	_scatter_plants()
+
+
+func rebuild_from_scratch() -> void:
+	_known_heights.clear()
+	rebuild()
+
+
+func _measure_heights() -> void:
+	var key := shape.resource_path
+	if key != "" and _known_heights.has(key):
+		_heights = _known_heights[key]
+		return
+	_heights = PackedFloat32Array()
 	_heights.resize((CELLS + 1) * (CELLS + 1))
 	for iz in CELLS + 1:
 		for ix in CELLS + 1:
 			var x := ix * CELL_SIZE - SIZE / 2
 			var z := iz * CELL_SIZE - SIZE / 2
 			_heights[iz * (CELLS + 1) + ix] = shape.height(x, z)
-	_build_terrain()
-	_build_collision()
-	_build_sea()
-	_scatter_plants()
+	if key != "":
+		_known_heights[key] = _heights
 
 
 func _height(ix: int, iz: int) -> float:
@@ -81,6 +113,7 @@ func _build_terrain() -> void:
 		material.set_shader_parameter(slot, load("res://assets/textures/%s_albedo.webp" % slot))
 		material.set_shader_parameter(slot + "_tint", climate.get(slot + "_tint"))
 	material.set_shader_parameter("beach_height", climate.beach_height)
+	material.set_shader_parameter("bare_rock", climate.bare_rock)
 	material.set_shader_parameter("snow_height", climate.snow_height)
 	# Osobne kawałki, żeby karta graficzna pomijała te poza kadrem.
 	var step := CELLS / CHUNKS
@@ -163,25 +196,18 @@ func _build_sea() -> void:
 	material.set_shader_parameter("deep_color", sea.deep_color)
 	material.set_shader_parameter("shallow_color", sea.shallow_color)
 
-	# Gęsta siatka, która faluje, tylko wokół wyspy. Dalej wystarczą cztery płaskie pasy.
+	# Gęsta siatka z bliska, rzadka z daleka. Otwarte morze między wyspami rysuje Ocean.
 	var tile := SIZE / SEA_TILES
 	for tz in SEA_TILES:
 		for tx in SEA_TILES:
 			var from := Vector2(tx, tz) * tile - Vector2.ONE * SIZE / 2
 			if not _is_all_land(Rect2(from, Vector2.ONE * tile)):
-				_add_sea(Rect2(from, Vector2.ONE * tile), int(tile / SEA_CELL), material)
-	var far := SEA_SIZE / 2
-	var near := SIZE / 2
-	for strip: Rect2 in [
-		Rect2(-far, -far, SEA_SIZE, far - near),
-		Rect2(-far, near, SEA_SIZE, far - near),
-		Rect2(-far, -near, far - near, SIZE),
-		Rect2(near, -near, far - near, SIZE),
-	]:
-		_add_sea(strip, 1, material)
+				var area := Rect2(from, Vector2.ONE * tile)
+				_add_sea(area, int(tile / SEA_CELL), material).visibility_range_end = SEA_DETAIL
+				_add_sea(area, 8, material).visibility_range_begin = SEA_DETAIL
 
 
-func _add_sea(area: Rect2, cells: int, material: Material) -> void:
+func _add_sea(area: Rect2, cells: int, material: Material) -> MeshInstance3D:
 	var plane := PlaneMesh.new()
 	plane.size = area.size
 	plane.subdivide_width = cells - 1
@@ -194,6 +220,7 @@ func _add_sea(area: Rect2, cells: int, material: Material) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node.extra_cull_margin = 3.0
 	_parts.add_child(node)
+	return node
 
 
 ## Kawałka morza, który leży cały pod lądem, nie trzeba rysować.
@@ -201,7 +228,7 @@ func _is_all_land(area: Rect2) -> bool:
 	var step := CELL_SIZE * 2
 	for z in range(int(area.position.y), int(area.end.y) + 1, int(step)):
 		for x in range(int(area.position.x), int(area.end.x) + 1, int(step)):
-			if height_at(Vector3(x, 0, z)) < 1.2:
+			if _local_height(x, z) < 1.2:
 				return false
 	return true
 
@@ -216,7 +243,7 @@ func _scatter_plants() -> void:
 
 	var broad: Array[Transform3D] = []
 	var pines: Array[Transform3D] = []
-	for spot in _find_spots(rng, climate.tree_count, 0.80, climate.tree_limit):
+	for spot in _find_spots(rng, climate.tree_count, 0.80, climate.tree_limit, climate.tree_from):
 		var big := rng.randf_range(0.95, 1.7)
 		var where := _plant_transform(rng, spot, big)
 		var is_pine := spot.y > climate.pine_height + rng.randf_range(-8.0, 8.0)
@@ -228,23 +255,34 @@ func _scatter_plants() -> void:
 		trunk.shape = cylinder
 		trunk.position = spot + Vector3.UP * 2.0
 		trunks.add_child(trunk)
-	_plant("tree", broad, climate.leaf_tint)
+	_plant(climate.tree_model, broad, climate.leaf_tint)
 	_plant("pine", pines, climate.pine_tint)
 
 	var bushes: Array[Transform3D] = []
 	for spot in _find_spots(rng, climate.bush_count, 0.80, climate.tree_limit):
 		bushes.append(_plant_transform(rng, spot, rng.randf_range(0.6, 1.5)))
-	_plant("bush", bushes, climate.leaf_tint)
+	_plant(climate.bush_model, bushes, climate.leaf_tint)
 
 	var boulders: Array[Transform3D] = []
 	for spot in _find_spots(rng, climate.boulder_count, 0.55, 200.0):
 		boulders.append(_plant_transform(rng, spot, rng.randf_range(0.5, 2.6)))
 	_plant("boulder", boulders, climate.rock_tint)
 
+	var icebergs: Array[Transform3D] = []
+	for attempt in climate.iceberg_count * 20:
+		if icebergs.size() >= climate.iceberg_count:
+			break
+		var x := rng.randf_range(-0.47, 0.47) * SIZE
+		var z := rng.randf_range(-0.47, 0.47) * SIZE
+		if _local_height(x, z) < -3.0:
+			var big := rng.randf_range(1.5, 7.0) * rng.randf_range(0.6, 1.2)
+			icebergs.append(_plant_transform(rng, Vector3(x, -0.35 * big, z), big))
+	_plant("boulder", icebergs, Color(0.82, 0.95, 1.15), "snow")
+
 
 ## Losuje miejsca na lądzie: nie na plaży, nie na stromiźnie i nie na łące startowej.
 func _find_spots(
-	rng: RandomNumberGenerator, count: int, flatness: float, limit: float
+	rng: RandomNumberGenerator, count: int, flatness: float, limit: float, from: float = 0.6
 ) -> Array[Vector3]:
 	var forest := FastNoiseLite.new()
 	forest.seed = shape.noise_seed + 5
@@ -257,9 +295,9 @@ func _find_spots(
 		var iz := rng.randi_range(2, CELLS - 2)
 		var x := (ix + rng.randf()) * CELL_SIZE - SIZE / 2
 		var z := (iz + rng.randf()) * CELL_SIZE - SIZE / 2
-		var y := height_at(Vector3(x, 0, z))
+		var y := _local_height(x, z)
 		var meadow := Vector2(x - shape.meadow.x, z - shape.meadow.y).length()
-		if y < climate.beach_height + 0.6 or y > limit or _normal(ix, iz).y < flatness:
+		if y < climate.beach_height + from or y > limit or _normal(ix, iz).y < flatness:
 			continue
 		if (
 			meadow < shape.meadow.w * 0.72
@@ -279,17 +317,22 @@ func _plant_transform(rng: RandomNumberGenerator, spot: Vector3, big: float) -> 
 
 
 ## Rysuje wiele kopii jednej rośliny naraz, w kawałkach mapy.
-func _plant(model: String, places: Array[Transform3D], tint: Color) -> void:
+func _plant(model: String, places: Array[Transform3D], tint: Color, only_slot := "") -> void:
 	var scene: Node = load("res://assets/models/%s.glb" % model).instantiate()
 	var source: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
 	var mesh: Mesh = source.mesh.duplicate()
 	scene.free()
 	for i in mesh.get_surface_count():
-		var slot := mesh.surface_get_material(i).resource_name
+		var slot := only_slot if only_slot else mesh.surface_get_material(i).resource_name
 		var material := StandardMaterial3D.new()
-		material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % slot)
-		material.albedo_color = tint if slot != "bark" else Color.WHITE
-		material.roughness = 0.9
+		if slot in ["leaves", "bark", "rock"]:
+			material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % slot)
+		material.albedo_color = Color.WHITE if slot == "bark" else tint
+		if slot in ["flower", "fruit"]:
+			material.albedo_color = climate.flower_tint
+		material.roughness = 0.35 if slot == "snow" else 0.9
+		if model == "palm":
+			material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mesh.surface_set_material(i, material)
 	var groups: Dictionary[Vector2i, Array] = {}
 	var cell := SIZE / 5.0
@@ -308,7 +351,9 @@ func _plant(model: String, places: Array[Transform3D], tint: Color) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = multi
 		node.position = middle
-		if model in ["bush", "boulder"]:
+		if model in ["bush", "flowers", "boulder"]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.visibility_range_end = PLANT_DISTANCE + (120.0 if model in ["tree", "pine"] else 0.0)
+		node.visibility_range_end = (
+			PLANT_DISTANCE + (120.0 if model in ["tree", "pine", "palm"] or only_slot else 0.0)
+		)
 		_parts.add_child(node)

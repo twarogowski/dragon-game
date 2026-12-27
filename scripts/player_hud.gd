@@ -8,6 +8,7 @@ const DIM := Color("9fb0c8")
 @export var profile: PlayerProfile
 @export var rider: Rider
 @export var quests: QuestLog
+@export var traveller: Traveller
 @export_multiline var help_on_foot: String
 @export_multiline var help_on_dragon: String
 @export var interact_key: String
@@ -51,8 +52,9 @@ func _ready() -> void:
 		growth.leveled_up.connect(_on_leveled_up.bind(growth))
 	profile.fish_changed.connect(func(_count: int) -> void: _refresh())
 	rider.dragon.taming.changed.connect(_refresh)
+	traveller.arrived.connect(func(isle: Island) -> void: _show_toast(isle.title, 3.0))
 	quests.quest_finished.connect(func(quest: Quest) -> void: _show_toast(quest.finish_text, 4.0))
-	quests.all_finished.connect(_show_toast.bind("Zwycięstwo! Wyspa znów świeci.", 9.0))
+	quests.all_finished.connect(_show_toast.bind("Zwycięstwo! Jesteście bohaterami wysp!", 9.0))
 	for torch: Torch in get_tree().get_nodes_in_group("torch"):
 		torch.wrong_power.connect(_on_wrong_power.bind(torch))
 	rider.dragon.taming.tamed.connect(_show_toast.bind("Smok ci zaufał!"))

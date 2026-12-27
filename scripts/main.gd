@@ -4,6 +4,8 @@ extends Node
 ## Czy moce smoków działają na drugiego gracza. Wyłącz, gdy ktoś się obrazi.
 @export var powers_hit_players: bool = true
 
+var _visited: Array[Island] = []
+
 @onready var _quests: QuestLog = $Quests
 
 
@@ -21,6 +23,17 @@ func _connect_quests() -> void:
 	for torch: Torch in get_tree().get_nodes_in_group("torch"):
 		torch.lit.connect(_quests.advance.bind(&"torches"))
 		_quests.all_finished.connect(torch.celebrate)
+	for id in [1, 2]:
+		var traveller: Traveller = get_node("World/Traveller%d" % id)
+		traveller.arrived.connect(_on_island_reached)
+
+
+## Wyspa liczy się raz, nieważne który gracz dotarł pierwszy. Startowa się nie liczy.
+func _on_island_reached(island: Island) -> void:
+	if island in _visited or island == $World/Island:
+		return
+	_visited.append(island)
+	_quests.advance(&"explorers")
 
 
 func _exit_tree() -> void:
