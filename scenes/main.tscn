@@ -20,6 +20,11 @@
 [ext_resource type="Shader" path="res://shaders/sky.gdshader" id="33"]
 [ext_resource type="Script" path="res://scripts/world/day_cycle.gd" id="34"]
 [ext_resource type="Resource" path="res://resources/world/calm_sea.tres" id="35"]
+[ext_resource type="PackedScene" path="res://scenes/torch.tscn" id="36"]
+[ext_resource type="Script" path="res://scripts/quests/quest_log.gd" id="37"]
+[ext_resource type="Script" path="res://scripts/quests/quest.gd" id="38"]
+[ext_resource type="Resource" path="res://resources/quests/taming.tres" id="39"]
+[ext_resource type="Resource" path="res://resources/quests/torches.tres" id="40"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -69,6 +74,11 @@ rider_sheet = ExtResource("21")
 dragon_sheet = ExtResource("22")
 rules = ExtResource("23")
 
+[node name="Quests" type="Node" parent="." node_paths=PackedStringArray("profiles")]
+script = ExtResource("37")
+quests = Array[ExtResource("38")]([ExtResource("39"), ExtResource("40")])
+profiles = [NodePath("../Profile1"), NodePath("../Profile2")]
+
 [node name="World" type="Node3D" parent="."]
 
 [node name="Island" type="Node3D" parent="World"]
@@ -91,6 +101,21 @@ directional_shadow_max_distance = 90.0
 script = ExtResource("34")
 environment = NodePath("../WorldEnvironment")
 light = NodePath("../Sun")
+
+[node name="Torch1" parent="World" instance=ExtResource("36")]
+position = Vector3(-20, 0, -120)
+
+[node name="Torch2" parent="World" instance=ExtResource("36")]
+position = Vector3(-150, 0, -20)
+
+[node name="Torch3" parent="World" instance=ExtResource("36")]
+position = Vector3(120, 0, -90)
+
+[node name="Torch4" parent="World" instance=ExtResource("36")]
+position = Vector3(140, 0, 75)
+
+[node name="Torch5" parent="World" instance=ExtResource("36")]
+position = Vector3(-85, 0, 120)
 
 [node name="Ring1" parent="World" groups=["on_ground"] instance=ExtResource("24")]
 position = Vector3(-7, 9, 2)
@@ -235,7 +260,8 @@ rider = NodePath("../../../../World/Rider2")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "rider") instance=ExtResource("25")]
+[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests") instance=ExtResource("25")]
+quests = NodePath("../../Quests")
 anchor_left = 0.0
 anchor_right = 0.5
 anchor_bottom = 1.0
@@ -254,7 +280,8 @@ power_key = "R"
 sheet_key = "Q"
 sheet_help = "W S wybiera cechę, D dodaje punkt, Q zamyka."
 
-[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "rider") instance=ExtResource("25")]
+[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests") instance=ExtResource("25")]
+quests = NodePath("../../Quests")
 anchor_left = 0.5
 anchor_right = 1.0
 anchor_bottom = 1.0

@@ -89,6 +89,8 @@ func _build_terrain() -> void:
 			var chunk := MeshInstance3D.new()
 			chunk.mesh = _terrain_chunk(cx * step, cz * step, step)
 			chunk.material_override = material
+			# Cienie to najdroższa część obrazu, a cień samego terenu prawie nie jest widoczny.
+			chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_parts.add_child(chunk)
 
 
@@ -264,6 +266,8 @@ func _find_spots(
 			or forest.get_noise_2d(x, z) < rng.randf_range(-0.45, 0.25)
 		):
 			continue
+		if shape.is_summit(x, z):
+			continue
 		spots.append(Vector3(x, y, z))
 	return spots
 
@@ -304,5 +308,7 @@ func _plant(model: String, places: Array[Transform3D], tint: Color) -> void:
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = multi
 		node.position = middle
+		if model in ["bush", "boulder"]:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.visibility_range_end = PLANT_DISTANCE + (120.0 if model in ["tree", "pine"] else 0.0)
 		_parts.add_child(node)

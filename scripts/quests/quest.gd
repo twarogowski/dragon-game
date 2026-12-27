@@ -1,0 +1,13 @@
+class_name Quest
+extends Resource
+## Opis jednego questa. Nowy quest to nowy plik w resources/quests/.
+
+@export var id: StringName
+@export var title: String
+@export_multiline var description: String
+## Ile razy trzeba coś zrobić, np. zapalić pięć zniczy.
+@export_range(1, 100) var goal: int = 1
+## Doświadczenie za każdy krok i za ukończenie, dla obu graczy.
+@export_range(0, 1000) var step_xp: int = 0
+@export_range(0, 5000) var reward_xp: int = 50
+@export var finish_text: String = "Quest ukończony!"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Quest" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"torches"
+title = "Pięć zniczy"
+description = "Zapalcie ogniem smoka znicze na szczytach wyspy."
+goal = 5
+step_xp = 40
+reward_xp = 200
+finish_text = "Wszystkie znicze płoną!"
