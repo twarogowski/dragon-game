@@ -28,3 +28,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Mieszkańcy: przyjaźni wyspiarze, którzy tańczą i dają ryby, oraz wikingowie, którzy atakują, kradną ryby, boją się smoków i biją się między sobą.
 - Rozbudowane wioski: świątynia heiau, szopa na czółna, bębny i pochodnie; kuźnia, palisada z wieżami, kamienie runiczne i stoły biesiadne.
 - Zwierzęta: żółwie, papugi, foki, niedźwiedzie polarne i mewy. Na lodowej wyspie są też gejzery i kryształy lodu.
+- Wojownicy wyspiarzy bronią wioski przed wikingami i oddają graczowi, który ją zaatakuje.
+- Dymki na ekranie: mieszkańcy rozmawiają ze sobą, a wyspiarza można zagadnąć klawiszem akcji.

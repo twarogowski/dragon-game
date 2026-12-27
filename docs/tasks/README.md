@@ -24,3 +24,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-017 | Wyspa wulkanu i lodowa wyspa, ocean między nimi, quest odkrywców | 1 | T-006, T-010 | Zrobione |
 | T-018 | Mieszkańcy wysp: wyspiarze, wikingowie i ich wioski | 1 | T-017 | Zrobione |
 | T-019 | Bogatsze wioski, zwierzęta, gejzery i nowe tekstury | 1 | T-018 | Zrobione |
+| T-020 | Wojownicy wyspiarzy, rozmowy i dymki na ekranie | 1 | T-019 | Zrobione |

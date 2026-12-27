@@ -17,11 +17,16 @@ const LEASH := 75.0  # dalej od ogniska wikingowie nie gonią
 ## Co ile sekund wrogi lud bije się między sobą (najkrócej i najdłużej).
 @export var brawl_pause: Vector2 = Vector2(50, 75)
 
+## Jak długo wioska jest zła na gracza, który ją zaatakował.
+@export_range(1, 300) var grudge: float = 30.0
+
 var villagers: Array[Villager] = []
 
 var _blocks: Array[Vector3] = []  # x i y to miejsce, z to promień
 var _next_brawl: float = 0.0
 var _check: float = 0.0
+var _next_talk: float = 3.0
+var _angry: Dictionary[Rider, float] = {}
 var _boat_place := Vector3.INF
 var _rng := RandomNumberGenerator.new()
 
@@ -56,7 +61,17 @@ func _physics_process(delta: float) -> void:
 		var near := near_rider(global_position, WAKE_DISTANCE, true) != null
 		for person in villagers:
 			person.awake = near
-	if not culture.hostile or villagers.is_empty() or not villagers[0].awake:
+	if villagers.is_empty() or not villagers[0].awake:
+		return
+	for rider: Rider in _angry.keys():
+		_angry[rider] -= delta
+		if _angry[rider] <= 0.0:
+			_angry.erase(rider)
+	_next_talk -= delta
+	if _next_talk <= 0.0:
+		_next_talk = randf_range(5.0, 9.0)
+		start_talk()
+	if not culture.hostile:
 		return
 	_next_brawl -= delta
 	if _next_brawl <= 0.0:
@@ -66,8 +81,56 @@ func _physics_process(delta: float) -> void:
 
 ## Dwóch najbliższych sobie, wolnych wikingów zaczyna bójkę.
 func start_brawl() -> bool:
+	var pair := _closest_pair(INF)
+	if pair.is_empty():
+		return false
+	pair[0].start_brawl(pair[1])
+	pair[1].start_brawl(pair[0])
+	pair[0].say("Oddawaj mój miód!")
+	pair[1].say("Sam oddawaj!")
+	brawl_started.emit(pair[0], pair[1])
+	return true
+
+
+## Dwoje sąsiadów zamienia kilka słów, jeśli ktoś może je usłyszeć.
+func start_talk() -> bool:
+	if culture.talks.is_empty() or near_rider(global_position, 60.0, true) == null:
+		return false
+	var pair := _closest_pair(9.0)
+	if pair.is_empty():
+		return false
+	var lines := culture.talks[randi() % culture.talks.size()].split("|")
+	pair[0].chat(pair[1], lines[0], 0.0)
+	pair[1].chat(pair[0], lines[1], 2.8)
+	return true
+
+
+func anger(rider: Rider) -> void:
+	_angry[rider] = grudge
+
+
+func forgive(rider: Rider) -> void:
+	_angry.erase(rider)
+
+
+func is_angry_at(rider: Rider) -> bool:
+	return _angry.has(rider)
+
+
+## Kogo ma przegonić wojownik: wikinga w pobliżu albo gracza, który zaatakował wioskę.
+func find_intruder(person: Villager) -> Node3D:
+	for rider: Rider in _angry:
+		if rider.can_be_hit() and rider.global_position.distance_to(global_position) < LEASH:
+			return rider
+	var foe := near_enemy(person, Villager.SIGHT + 6.0)
+	if foe and foe.can_be_hit() and foe.global_position.distance_to(global_position) < LEASH:
+		return foe
+	return null
+
+
+func _closest_pair(max_gap: float) -> Array[Villager]:
 	var best: Array[Villager] = []
-	var best_gap := INF
+	var best_gap := max_gap
 	for one in villagers:
 		for two in villagers:
 			if one == two or not _is_free(one) or not _is_free(two):
@@ -76,14 +139,7 @@ func start_brawl() -> bool:
 			if gap < best_gap:
 				best_gap = gap
 				best = [one, two]
-	if best.is_empty():
-		return false
-	best[0].start_brawl(best[1])
-	best[1].start_brawl(best[0])
-	best[0].say("Oddawaj mój miód!")
-	best[1].say("Sam oddawaj!")
-	brawl_started.emit(best[0], best[1])
-	return true
+	return best
 
 
 func fire_position() -> Vector3:

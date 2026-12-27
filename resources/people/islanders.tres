@@ -21,6 +21,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/surfboards.glb" id="m_surfboards"]
 [ext_resource type="PackedScene" path="res://assets/models/tiki.glb" id="m_tiki"]
 [ext_resource type="PackedScene" path="res://assets/models/tikitorch.glb" id="m_tikitorch"]
+[ext_resource type="PackedScene" path="res://assets/models/islander_warrior.glb" id="warrior"]
+[ext_resource type="Resource" path="res://resources/people/islander_warrior.tres" id="warrior_look"]
 
 [sub_resource type="Resource" id="heiau"]
 script = ExtResource("item")
@@ -96,7 +98,7 @@ models = Array[PackedScene]([ExtResource("3"), ExtResource("4")])
 looks = Array[ExtResource("2")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
 hostile = false
 greetings = PackedStringArray("Aloha!", "Witaj na wyspie!", "Aloha, smoczy jeźdźcze!", "E komo mai!")
-shouts = PackedStringArray()
+shouts = PackedStringArray("Zostawcie naszą wioskę!", "Do broni!", "Wynocha z wyspy!", "Bronić ogniska!", "Nie z nami te numery!")
 party = PackedStringArray("♪ ♫ ♪", "Zatańcz z nami!", "Jaki piękny dzień!", "Wulkan dziś mruczy...")
 house = ExtResource("11")
 house_size = Vector3(4.6, 4.5, 6.4)
@@ -104,3 +106,9 @@ boat = ExtResource("12")
 paint = Color(0.784, 0.251, 0.184, 1)
 items = Array[ExtResource("item")]([SubResource("heiau"), SubResource("canoehouse"), SubResource("garden"), SubResource("drums"), SubResource("imu"), SubResource("surfboards"), SubResource("tiki"), SubResource("tikitorch")])
 tapa = true
+warrior = ExtResource("warrior")
+warrior_look = ExtResource("warrior_look")
+warriors = 4
+victory = PackedStringArray("I nie wracaj!", "Wyspa jest nasza!", "Kto następny?", "Jesteśmy kwita!")
+stories = PackedStringArray("Nasi przodkowie przypłynęli tu na czółnach, patrząc w gwiazdy.", "Wulkan mruczy, gdy jest głodny. Wtedy tańczymy, żeby się uspokoił.", "Wikingowie przypływają kraść ryby. Ale mamy włócznie!", "Żółwie przynoszą szczęście. Nie strasz ich smokiem!", "Podobno na lodowej wyspie woda strzela prosto z ziemi.", "Twój smok lubi ryby? Nasz piec ziemny piecze najlepsze!", "Nocą, gdy świeci zorza, słychać bębny naszych dziadków.", "Znicze na szczytach zapali tylko smoczy ogień.")
+talks = PackedStringArray("Idziesz popływać na desce?|Jasne, dziś są świetne fale!", "Kto zjadł moje kokosy?|To na pewno papuga!", "Słyszałeś, jak wulkan ryczał?|Myślałem, że to ty chrapiesz!", "Widziałaś tego smoka?|Tak! Jest większy niż nasza chata!", "Wikingowie znowu coś knują.|Niech tylko spróbują!", "Kiedy będzie obiad?|Jak się upiecze. Nie podglądaj!", "Zatańczysz dziś przy ognisku?|Tylko jeśli ty zagrasz na bębnie!", "Umiesz rozmawiać z żółwiami?|Umiem. Tylko bardzo wolno odpowiadają.")

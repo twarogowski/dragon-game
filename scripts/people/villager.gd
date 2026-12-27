@@ -4,7 +4,7 @@ extends CharacterBody3D
 
 signal knocked_down
 
-enum State { WANDER, PARTY, GREET, CHASE, FLEE, BRAWL, DOWN }
+enum State { WANDER, PARTY, GREET, TALK, CHASE, FLEE, BRAWL, DOWN }
 
 const WALK := 1.5
 const RUN := 5.3
@@ -21,6 +21,10 @@ var state := State.WANDER
 var effects: PowerEffects
 var model: RiderModel
 var awake: bool = true
+## Broni wioski zamiast uciekać.
+var is_warrior: bool = false
+## Tekst w dymku; pusty, gdy mieszkaniec milczy.
+var speech: String = ""
 
 var _goal: Vector3
 var _time_left: float = 0.0
@@ -31,8 +35,8 @@ var _safe: float = 0.0
 var _victim: Node3D
 var _rival: Villager
 var _met: Array[Rider] = []
-var _bubble := Label3D.new()
-var _bubble_time: float = 0.0
+var _speech_time: float = 0.0
+var _story: int = 0
 
 
 func setup(home: Village, index: int) -> void:
@@ -42,13 +46,15 @@ func setup(home: Village, index: int) -> void:
 	collision_mask = 0
 	add_to_group("person")
 	add_to_group("power_target")
-	var kind := index % culture.models.size()
-	var view: Node3D = culture.models[kind].instantiate()
+	is_warrior = index < culture.warriors
+	var scene := culture.warrior if is_warrior else culture.models[index % culture.models.size()]
+	var look := culture.warrior_look if is_warrior else culture.looks[index % culture.looks.size()]
+	var view: Node3D = scene.instantiate()
 	view.set_script(preload("res://scripts/rider_model.gd"))
 	view.name = "Model"
 	model = view as RiderModel
 	add_child(model)
-	culture.looks[index % culture.looks.size()].apply_to(model)
+	look.apply_to(model)
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		part.visibility_range_end = 150.0
 	var capsule := CapsuleShape3D.new()
@@ -62,13 +68,6 @@ func setup(home: Village, index: int) -> void:
 	effects.model = model
 	effects.always = true
 	add_child(effects)
-	_bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_bubble.font_size = 64
-	_bubble.outline_size = 18
-	_bubble.pixel_size = 0.006
-	_bubble.position.y = 2.35 * model.scale.y
-	_bubble.visibility_range_end = 45.0
-	add_child(_bubble)
 
 
 func _ready() -> void:
@@ -81,8 +80,9 @@ func _physics_process(delta: float) -> void:
 	_time_left -= delta
 	_calm = maxf(_calm - delta, 0.0)
 	_safe = maxf(_safe - delta, 0.0)
-	_bubble_time -= delta
-	_bubble.visible = _bubble_time > 0.0
+	_speech_time -= delta
+	if _speech_time <= 0.0:
+		speech = ""
 	_think -= delta
 	if _think <= 0.0:
 		_think = 0.25
@@ -103,9 +103,11 @@ func power_radius() -> float:
 	return 1.0
 
 
-func receive_power(id: StringName) -> void:
+func receive_power(id: StringName, from: Dragon = null) -> void:
 	if state == State.DOWN:
 		return
+	if from and from.pilot and not culture.hostile:
+		village.anger(from.pilot)
 	if not effects.is_burned() and not effects.is_shocked():
 		say("Aaa! Gorące!" if id == &"fire" else "Bzzzt!")
 	effects.apply(id)
@@ -116,12 +118,16 @@ func can_be_hit() -> bool:
 
 
 ## Przewraca mieszkańca. Zwraca false, gdy akurat nie można go trafić.
-func get_hit(_by: Node3D) -> bool:
+func get_hit(by: Node3D) -> bool:
 	if not can_be_hit():
 		return false
 	_change(State.DOWN, DOWN_TIME)
 	say("★ ★ ★", DOWN_TIME)
 	knocked_down.emit()
+	# Wiking przegoniony przez obrońców na długo traci ochotę na napady.
+	var foe := by as Villager
+	if culture.hostile and foe and foe.culture != culture:
+		_calm = 20.0
 	return true
 
 
@@ -131,9 +137,47 @@ func start_brawl(rival: Villager) -> void:
 	_change(State.BRAWL, 7.0)
 
 
-func say(text: String, seconds: float = 2.6) -> void:
-	_bubble.text = text
-	_bubble_time = seconds
+## Pokazuje dymek. Bez podanego czasu dłuższe zdania wiszą dłużej.
+func say(text: String, seconds: float = 0.0) -> void:
+	if text == "":
+		return
+	speech = text
+	_speech_time = seconds if seconds > 0.0 else 1.6 + text.length() * 0.065
+
+
+## Miejsce nad głową, przy którym wisi dymek.
+func speech_point() -> Vector3:
+	var height := 0.9 if state == State.DOWN else 2.15 * model.scale.y
+	return global_position + Vector3.UP * height
+
+
+func can_talk() -> bool:
+	return not culture.hostile and state in [State.WANDER, State.PARTY, State.GREET, State.TALK]
+
+
+## Gracz zagaduje: mieszkaniec opowiada następną historię.
+func talk_to(rider: Rider) -> void:
+	_goal = rider.global_position
+	_change(State.TALK, 5.0)
+	if village.is_angry_at(rider):
+		village.forgive(rider)
+		say("No dobrze, wybaczamy. Ale nie rób tak więcej!")
+		return
+	if culture.stories.is_empty():
+		return
+	say(culture.stories[_story % culture.stories.size()])
+	_story += 1
+
+
+## Rozmowa z sąsiadem: staje przodem do niego i mówi swoją część.
+func chat(partner: Villager, line: String, delay: float) -> void:
+	_goal = partner.global_position
+	_change(State.TALK, 7.0)
+	if delay > 0.0:
+		await get_tree().create_timer(delay, false).timeout
+		if state != State.TALK:
+			return
+	say(line)
 
 
 func _change(next: State, seconds: float) -> void:
@@ -148,9 +192,15 @@ func _decide() -> void:
 		if _time_left <= 0.0:
 			_safe = SAFE_TIME
 			_change(State.WANDER, 0.0)
+			if _calm > SAFE_TIME:
+				say("Odwrót! Odwrót!")
+				_goal = village.random_place()
+				_change(State.WANDER, 8.0)
 		return
 	if effects.is_burned():
 		_flee_from(global_position + global_basis.z)
+		return
+	if state == State.TALK and _time_left > 0.0 and village.near_enemy(self, 11.0) == null:
 		return
 	if state == State.BRAWL and _time_left > 0.0 and _rival.state == State.BRAWL:
 		return
@@ -158,7 +208,7 @@ func _decide() -> void:
 		_decide_hostile()
 	else:
 		_decide_friendly()
-	if state in [State.WANDER, State.PARTY] and _time_left <= 0.0:
+	if state in [State.WANDER, State.PARTY, State.TALK] and _time_left <= 0.0:
 		_pick_pastime()
 
 
@@ -180,9 +230,26 @@ func _decide_hostile() -> void:
 		_change(State.WANDER, 0.0)
 
 
+## Wojownik pilnuje wioski: rusza na wikingów i na gracza, który ją zaatakował.
+func _defend() -> bool:
+	if _swing > 0.0:
+		return true
+	_victim = village.find_intruder(self) if _calm <= 0.0 else null
+	if _victim:
+		if state != State.CHASE:
+			say(_pick(culture.shouts))
+			_change(State.CHASE, 0.0)
+		return true
+	if state == State.CHASE:
+		_change(State.WANDER, 0.0)
+	return false
+
+
 func _decide_friendly() -> void:
+	if is_warrior and _defend():
+		return
 	var enemy := village.near_enemy(self, 11.0)
-	if enemy:
+	if enemy and not is_warrior:
 		if state != State.FLEE:
 			say("Wikingowie! Uciekać!")
 		_flee_from(enemy.global_position)
@@ -190,12 +257,17 @@ func _decide_friendly() -> void:
 	if state == State.FLEE and _time_left > 0.0:
 		return
 	var guest := village.near_rider(global_position, 6.0)
+	if guest and village.is_angry_at(guest):
+		if state != State.FLEE:
+			say("To ten od smoka! Uciekajcie!")
+		_flee_from(guest.global_position)
+		return
 	if guest:
 		if state != State.GREET:
 			_change(State.GREET, 0.0)
 			_greet(guest)
 		_goal = guest.global_position
-	elif state in [State.GREET, State.FLEE]:
+	elif state in [State.GREET, State.FLEE, State.TALK]:
 		_change(State.WANDER, 0.0)
 
 
@@ -235,11 +307,14 @@ func _act(delta: float) -> void:
 			if _walk_to(_goal, WALK, 0.6):
 				_look_at(village.fire_position())
 				model.gesture = &"cheer" if culture.hostile else &"hula"
-				if _bubble_time < -5.0 and randf() < delta * 0.25:
+				if _speech_time < -5.0 and randf() < delta * 0.25:
 					say(_pick(culture.party))
 		State.GREET:
 			_look_at(_goal)
 			model.gesture = &"wave"
+		State.TALK:
+			_look_at(_goal)
+			model.gesture = &"talk" if speech else &""
 		State.FLEE:
 			model.gesture = &"cheer"
 			_walk_to(_goal, RUN, 0.3)
@@ -269,8 +344,10 @@ func _strike(foe: Node3D) -> void:
 	if global_position.distance_to(foe.global_position) > REACH * 1.3:
 		return
 	if foe.get_hit(self):
-		_calm = CALM_TIME
-		say("Ha, ha, ha!")
+		_calm = CALM_TIME if culture.hostile else 1.5
+		say(_pick(culture.victory))
+		if foe is Rider and not culture.hostile:
+			village.forgive(foe)  # wyrównane rachunki
 		_goal = village.random_place()
 		_change(State.WANDER, 5.0)
 

@@ -275,7 +275,7 @@ rider = NodePath("../Rider2")
 script = ExtResource("51")
 culture = ExtResource("52")
 island = NodePath("../VolcanoIsland")
-people = 9
+people = 11
 houses = 5
 
 [node name="VikingVillage" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
@@ -404,7 +404,7 @@ rider = NodePath("../../../../World/Rider2")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller") instance=ExtResource("25")]
+[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller", "camera") instance=ExtResource("25")]
 quests = NodePath("../../Quests")
 anchor_left = 0.0
 anchor_right = 0.5
@@ -412,6 +412,7 @@ anchor_bottom = 1.0
 profile = NodePath("../../Profile1")
 rider = NodePath("../../World/Rider1")
 traveller = NodePath("../../World/Traveller1")
+camera = NodePath("../../Screen/View1/Viewport/Camera")
 help_on_foot = "W S  do przodu / do tyłu
 A D  obrót
 Spacja  skok
@@ -425,7 +426,7 @@ power_key = "R"
 sheet_key = "Q"
 sheet_help = "W S wybiera cechę, D dodaje punkt, Q zamyka."
 
-[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller") instance=ExtResource("25")]
+[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller", "camera") instance=ExtResource("25")]
 quests = NodePath("../../Quests")
 anchor_left = 0.5
 anchor_right = 1.0
@@ -433,6 +434,7 @@ anchor_bottom = 1.0
 profile = NodePath("../../Profile2")
 rider = NodePath("../../World/Rider2")
 traveller = NodePath("../../World/Traveller2")
+camera = NodePath("../../Screen/View2/Viewport/Camera")
 help_on_foot = "↑ ↓  do przodu / do tyłu
 ← →  obrót
 L  skok

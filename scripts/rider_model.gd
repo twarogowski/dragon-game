@@ -7,7 +7,7 @@ var airborne: bool = false
 var sitting: bool = false
 ## Leży po trafieniu.
 var fallen: bool = false
-## Gest rąk: wave, hula, cheer, swing albo pusty.
+## Gest rąk: wave, talk, hula, cheer, swing albo pusty.
 var gesture: StringName = &""
 
 var _step: float = 0.0
@@ -69,6 +69,8 @@ func _gesture_arm(side: float, resting: Vector3) -> Vector3:
 		&"hula":
 			var flow := sin(_time * 2.5)
 			return Vector3(0.5 + sin(_time * 5.0 + side) * 0.2, 0.0, side * 1.2 + flow * 0.35)
+		&"talk":
+			return Vector3(0.75 + sin(_time * 3.0 + side * 1.3) * 0.3, 0.0, side * 0.35)
 		&"cheer":
 			return Vector3(0.2, 0.0, side * (2.4 + sin(_time * 8.0 + side) * 0.3))
 		&"swing":
