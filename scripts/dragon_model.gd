@@ -14,6 +14,7 @@ var _flap: float = 0.0
 var _step: float = 0.0
 var _open: float = 0.0  # 0 skrzydła złożone, 1 rozłożone
 var _jaw: float = 0.0
+var _nod: float = 0.0
 
 @onready var _body: Node3D = $Dragon
 @onready var _head: Node3D = $Dragon/Head
@@ -37,9 +38,16 @@ func _process(delta: float) -> void:
 			sin(_time * 1.6 - i * 0.8) * 0.07 + (0.0 if flying else 0.07 - i * 0.1)
 		)
 	_jaw_node.rotation.x = -_jaw * 0.55
-	_head.rotation = Vector3(sin(_time * 1.3) * 0.04 + _jaw * 0.12, -turn * 0.35, 0.0)
+	_nod = move_toward(_nod, 0.0, delta)
+	var bow := sin(_nod * 9.0) * 0.3 * minf(_nod, 1.0)
+	_head.rotation = Vector3(sin(_time * 1.3) * 0.04 + _jaw * 0.12 + bow, -turn * 0.35, 0.0)
 	var bob := -sin(_flap) * 0.13 * (0.4 + maxf(effort, 0.0)) if flying else 0.0
 	_body.position.y = lerpf(_body.position.y, bob, 1.0 - exp(-10.0 * delta))
+
+
+## Smok kiwa głową, np. gdy zje rybę.
+func nod() -> void:
+	_nod = 1.4
 
 
 func _move_wings() -> void:

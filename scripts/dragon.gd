@@ -35,6 +35,7 @@ var _turn: float = 0.0
 var _air_time: float = 0.0
 
 @onready var model: DragonModel = $Model
+@onready var taming: Taming = $Taming
 @onready var seat: Marker3D = $Model/Dragon/Seat
 @onready var fire: FireBreath = $Model/Dragon/Head/FireBreath
 
@@ -43,6 +44,7 @@ func _ready() -> void:
 	controls = PlayerInput.new(player_id)
 	if skin:
 		skin.apply_to(model)
+	taming.changed.connect(func() -> void: model.nod())
 	_base_flight = flight
 	if profile:
 		profile.dragon.changed.connect(_apply_attributes)
@@ -73,6 +75,8 @@ func _decide() -> void:
 	_wants_fire = false
 	if pilot == null:
 		_climb = -0.5 if is_flying() else 0.0  # bez jeźdźca spokojnie ląduje
+		if taming.is_scared() and not is_flying():
+			_move = Vector2(0.0, 0.45)  # spłoszony cofa się
 	elif not pilot.resting:
 		_move = controls.move()
 		_climb = controls.climb()
@@ -163,4 +167,4 @@ func _update_model(delta: float) -> void:
 	model.effort = clampf(velocity.y / flight.climb_speed, -1.0, 1.0)
 	model.walk_speed = 0.0 if flying else speed
 	model.turn = _turn
-	model.roaring = is_firing
+	model.roaring = is_firing or taming.is_scared()

@@ -13,6 +13,7 @@ func _start() -> void:
 	two = main.get_node("World/Dragon2")
 	for id in [1, 2]:
 		var rider: Rider = main.get_node("World/Rider%d" % id)
+		rider.dragon.taming.tame_now()
 		rider.mount_up()
 	await steps(30)
 
