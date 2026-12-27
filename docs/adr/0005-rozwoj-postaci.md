@@ -1,6 +1,6 @@
 # ADR-0005: Rozwój postaci opisany danymi, wspólny dla jeźdźca i smoka
 
-- Status: Proponowana
+- Status: Przyjęta
 - Data: 2026-12-27
 
 ## Kontekst
