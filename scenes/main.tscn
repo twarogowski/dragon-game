@@ -17,20 +17,33 @@
 [ext_resource type="Script" path="res://scripts/world/island.gd" id="30"]
 [ext_resource type="Resource" path="res://resources/world/start_island.tres" id="31"]
 [ext_resource type="Resource" path="res://resources/world/temperate.tres" id="32"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="33"]
+[ext_resource type="Script" path="res://scripts/world/day_cycle.gd" id="34"]
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.2, 0.45, 0.85, 1)
-sky_horizon_color = Color(0.75, 0.87, 0.95, 1)
-ground_horizon_color = Color(0.75, 0.87, 0.95, 1)
-ground_bottom_color = Color(0.2, 0.55, 0.7, 1)
+[sub_resource type="FastNoiseLite" id="sky_noise"]
+frequency = 0.006
+fractal_octaves = 5
+
+[sub_resource type="NoiseTexture2D" id="sky_noise_texture"]
+width = 512
+height = 512
+seamless = true
+noise = SubResource("sky_noise")
+
+[sub_resource type="ShaderMaterial" id="sky_mat"]
+shader = ExtResource("33")
+shader_parameter/noise = SubResource("sky_noise_texture")
 
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
+process_mode = 2
+radiance_size = 0
 
 [sub_resource type="Environment" id="env"]
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 2
+reflected_light_source = 1
 ambient_light_color = Color(1, 0.97, 0.9, 1)
 ambient_light_energy = 0.32
 fog_enabled = true
@@ -71,6 +84,11 @@ light_energy = 0.62
 shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 90.0
+
+[node name="DayCycle" type="Node" parent="World" node_paths=PackedStringArray("environment", "light")]
+script = ExtResource("34")
+environment = NodePath("../WorldEnvironment")
+light = NodePath("../Sun")
 
 [node name="Ring1" parent="World" groups=["on_ground"] instance=ExtResource("24")]
 position = Vector3(-7, 9, 2)
@@ -193,7 +211,7 @@ render_target_update_mode = 4
 
 [node name="Camera" type="Camera3D" parent="Screen/View1/Viewport" node_paths=PackedStringArray("rider")]
 current = true
-far = 900.0
+far = 1700.0
 script = ExtResource("4")
 rider = NodePath("../../../../World/Rider1")
 
@@ -209,7 +227,7 @@ render_target_update_mode = 4
 
 [node name="Camera" type="Camera3D" parent="Screen/View2/Viewport" node_paths=PackedStringArray("rider")]
 current = true
-far = 900.0
+far = 1700.0
 script = ExtResource("4")
 rider = NodePath("../../../../World/Rider2")
 
