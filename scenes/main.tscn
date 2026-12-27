@@ -4,10 +4,6 @@
 [ext_resource type="PackedScene" path="res://scenes/dragon.tscn" id="2"]
 [ext_resource type="Resource" path="res://resources/skin_blue.tres" id="3"]
 [ext_resource type="Script" path="res://scripts/chase_camera.gd" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/rock_pillar.tscn" id="5"]
-[ext_resource type="Texture2D" path="res://assets/textures/grass_albedo.webp" id="6"]
-[ext_resource type="Texture2D" path="res://assets/textures/grass_normal.webp" id="7"]
-[ext_resource type="Texture2D" path="res://assets/textures/water_albedo.webp" id="8"]
 [ext_resource type="Script" path="res://scripts/rpg/player_profile.gd" id="20"]
 [ext_resource type="Resource" path="res://resources/rpg/human.tres" id="21"]
 [ext_resource type="Resource" path="res://resources/rpg/dragon.tres" id="22"]
@@ -17,6 +13,10 @@
 [ext_resource type="PackedScene" path="res://scenes/rider.tscn" id="26"]
 [ext_resource type="Resource" path="res://resources/riders/human_blue.tres" id="27"]
 [ext_resource type="PackedScene" path="res://scenes/fish.tscn" id="28"]
+
+[ext_resource type="Script" path="res://scripts/world/island.gd" id="30"]
+[ext_resource type="Resource" path="res://resources/world/start_island.tres" id="31"]
+[ext_resource type="Resource" path="res://resources/world/temperate.tres" id="32"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.2, 0.45, 0.85, 1)
@@ -35,33 +35,8 @@ ambient_light_color = Color(1, 0.97, 0.9, 1)
 ambient_light_energy = 0.32
 fog_enabled = true
 fog_light_color = Color(0.72, 0.85, 0.94, 1)
-fog_density = 0.0022
+fog_density = 0.0016
 fog_sky_affect = 0.0
-
-[sub_resource type="StandardMaterial3D" id="grass"]
-albedo_texture = ExtResource("6")
-roughness = 0.9
-normal_enabled = true
-normal_texture = ExtResource("7")
-uv1_scale = Vector3(20, 20, 20)
-
-[sub_resource type="PlaneMesh" id="ground"]
-material = SubResource("grass")
-size = Vector2(180, 180)
-
-[sub_resource type="BoxShape3D" id="ground_shape"]
-size = Vector3(180, 2, 180)
-
-[sub_resource type="StandardMaterial3D" id="water"]
-albedo_texture = ExtResource("8")
-roughness = 0.25
-uv1_scale = Vector3(90, 90, 90)
-
-[sub_resource type="PlaneMesh" id="sea"]
-material = SubResource("water")
-size = Vector2(1400, 1400)
-
-[sub_resource type="WorldBoundaryShape3D" id="sea_shape"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1")
@@ -82,6 +57,11 @@ rules = ExtResource("23")
 
 [node name="World" type="Node3D" parent="."]
 
+[node name="Island" type="Node3D" parent="World"]
+script = ExtResource("30")
+shape = ExtResource("31")
+climate = ExtResource("32")
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
 environment = SubResource("env")
 
@@ -92,132 +72,106 @@ shadow_enabled = true
 directional_shadow_mode = 1
 directional_shadow_max_distance = 90.0
 
-[node name="Ground" type="StaticBody3D" parent="World"]
-
-[node name="Mesh" type="MeshInstance3D" parent="World/Ground"]
-mesh = SubResource("ground")
-
-[node name="Shape" type="CollisionShape3D" parent="World/Ground"]
-position = Vector3(0, -1, 0)
-shape = SubResource("ground_shape")
-
-[node name="Sea" type="StaticBody3D" parent="World"]
-position = Vector3(0, -0.6, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="World/Sea"]
-mesh = SubResource("sea")
-
-[node name="Shape" type="CollisionShape3D" parent="World/Sea"]
-shape = SubResource("sea_shape")
-
-[node name="Pillar1" parent="World" instance=ExtResource("5")]
-position = Vector3(-22, 6, -40)
-
-[node name="Pillar2" parent="World" instance=ExtResource("5")]
-position = Vector3(20, 12, -58)
-
-[node name="Pillar3" parent="World" instance=ExtResource("5")]
-position = Vector3(-8, 2, -82)
-
-[node name="Pillar4" parent="World" instance=ExtResource("5")]
-position = Vector3(48, 9, -30)
-
-[node name="Pillar5" parent="World" instance=ExtResource("5")]
-position = Vector3(-52, 13, -14)
-
-[node name="Pillar6" parent="World" instance=ExtResource("5")]
-position = Vector3(58, 4, 28)
-
-[node name="Pillar7" parent="World" instance=ExtResource("5")]
-position = Vector3(-40, 8, 46)
-
-[node name="Pillar8" parent="World" instance=ExtResource("5")]
-position = Vector3(14, 14, 62)
-
-[node name="Ring1" parent="World" instance=ExtResource("24")]
+[node name="Ring1" parent="World" groups=["on_ground"] instance=ExtResource("24")]
 position = Vector3(-7, 9, 2)
 rotation_degrees = Vector3(0, 0, 0)
 
-[node name="Ring2" parent="World" instance=ExtResource("24")]
+[node name="Ring2" parent="World" groups=["on_ground"] instance=ExtResource("24")]
 position = Vector3(7, 9, 2)
 rotation_degrees = Vector3(0, 0, 0)
 
-[node name="Ring3" parent="World" instance=ExtResource("24")]
-position = Vector3(-2, 16, -40)
-rotation_degrees = Vector3(0, 0, 0)
-
-[node name="Ring4" parent="World" instance=ExtResource("24")]
-position = Vector3(-28, 20, -66)
+[node name="Ring3" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-45, 14, -40)
 rotation_degrees = Vector3(0, 35, 0)
 
-[node name="Ring5" parent="World" instance=ExtResource("24")]
-position = Vector3(20, 30, -58)
+[node name="Ring4" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-85, 16, -65)
+rotation_degrees = Vector3(0, 60, 0)
+
+[node name="Ring5" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-20, 16, -120)
 rotation_degrees = Vector3(0, 0, 0)
 
-[node name="Ring6" parent="World" instance=ExtResource("24")]
-position = Vector3(52, 22, -8)
-rotation_degrees = Vector3(0, 90, 0)
+[node name="Ring6" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(60, 18, -105)
+rotation_degrees = Vector3(0, 80, 0)
 
-[node name="Ring7" parent="World" instance=ExtResource("24")]
-position = Vector3(36, 14, 48)
+[node name="Ring7" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(120, 14, -90)
 rotation_degrees = Vector3(0, 45, 0)
 
-[node name="Ring8" parent="World" instance=ExtResource("24")]
-position = Vector3(-10, 24, 62)
-rotation_degrees = Vector3(0, 90, 0)
-
-[node name="Ring9" parent="World" instance=ExtResource("24")]
-position = Vector3(-46, 28, 18)
+[node name="Ring8" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(165, 20, -10)
 rotation_degrees = Vector3(0, 0, 0)
 
-[node name="Ring10" parent="World" instance=ExtResource("24")]
-position = Vector3(-60, 18, -40)
+[node name="Ring9" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(140, 14, 75)
 rotation_degrees = Vector3(0, -30, 0)
 
-[node name="Dragon1" parent="World" node_paths=PackedStringArray("profile") instance=ExtResource("2")]
+[node name="Ring10" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(60, 16, 110)
+rotation_degrees = Vector3(0, -70, 0)
+
+[node name="Ring11" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-10, 18, 150)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Ring12" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-85, 14, 120)
+rotation_degrees = Vector3(0, 45, 0)
+
+[node name="Ring13" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-165, 20, 60)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Ring14" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-150, 14, -20)
+rotation_degrees = Vector3(0, -20, 0)
+
+[node name="Dragon1" parent="World" groups=["on_ground"] node_paths=PackedStringArray("profile") instance=ExtResource("2")]
 profile = NodePath("../../Profile1")
 position = Vector3(-7, 0.1, 30)
 
-[node name="Dragon2" parent="World" node_paths=PackedStringArray("profile") instance=ExtResource("2")]
+[node name="Dragon2" parent="World" groups=["on_ground"] node_paths=PackedStringArray("profile") instance=ExtResource("2")]
 profile = NodePath("../../Profile2")
 position = Vector3(7, 0.1, 30)
 player_id = 2
 skin = ExtResource("3")
 
-[node name="Rider1" parent="World" node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("26")]
+[node name="Rider1" parent="World" groups=["on_ground"] node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("26")]
 position = Vector3(-4.2, 0.1, 31)
 profile = NodePath("../../Profile1")
 dragon = NodePath("../Dragon1")
 
-[node name="Rider2" parent="World" node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("26")]
+[node name="Rider2" parent="World" groups=["on_ground"] node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("26")]
 position = Vector3(9.8, 0.1, 31)
 player_id = 2
 look = ExtResource("27")
 profile = NodePath("../../Profile2")
 dragon = NodePath("../Dragon2")
 
-[node name="Fish1" parent="World" instance=ExtResource("28")]
+[node name="Fish1" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(-6, 0, 18)
 
-[node name="Fish2" parent="World" instance=ExtResource("28")]
+[node name="Fish2" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(7, 0, 16)
 
-[node name="Fish3" parent="World" instance=ExtResource("28")]
+[node name="Fish3" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(-18, 0, 30)
 
-[node name="Fish4" parent="World" instance=ExtResource("28")]
+[node name="Fish4" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(20, 0, 34)
 
-[node name="Fish5" parent="World" instance=ExtResource("28")]
+[node name="Fish5" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(0, 0, 45)
 
-[node name="Fish6" parent="World" instance=ExtResource("28")]
+[node name="Fish6" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(-30, 0, 10)
 
-[node name="Fish7" parent="World" instance=ExtResource("28")]
+[node name="Fish7" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(32, 0, 8)
 
-[node name="Fish8" parent="World" instance=ExtResource("28")]
+[node name="Fish8" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(2, 0, -8)
 
 [node name="Screen" type="HBoxContainer" parent="."]
@@ -238,7 +192,7 @@ render_target_update_mode = 4
 
 [node name="Camera" type="Camera3D" parent="Screen/View1/Viewport" node_paths=PackedStringArray("rider")]
 current = true
-far = 600.0
+far = 900.0
 script = ExtResource("4")
 rider = NodePath("../../../../World/Rider1")
 
@@ -254,7 +208,7 @@ render_target_update_mode = 4
 
 [node name="Camera" type="Camera3D" parent="Screen/View2/Viewport" node_paths=PackedStringArray("rider")]
 current = true
-far = 600.0
+far = 900.0
 script = ExtResource("4")
 rider = NodePath("../../../../World/Rider2")
 

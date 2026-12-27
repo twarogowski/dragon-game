@@ -27,7 +27,7 @@ gdformat scripts tests && gdlint scripts tests       # formatowanie i kontrola k
 |---|---|
 | `scenes/` | sceny; gra startuje od `main.tscn` |
 | `scripts/` | kod gry |
-| `resources/` | ustawienia i wygląd do zmiany w edytorze, np. `dragon_flight.tres`, `rider_movement.tres`, `riders/`, `skin_*.tres` i `rpg/` (cechy, tempo rozwoju) |
+| `resources/` | ustawienia i wygląd do zmiany w edytorze, np. `dragon_flight.tres`, `rider_movement.tres`, `riders/`, `skin_*.tres` i `rpg/` (cechy, tempo rozwoju), `world/` (kształt wyspy i strefa klimatyczna) |
 | `tests/` | testy: plik `test_*.gd`, który rozszerza `TestCase`, z metodami `test_*` |
 | `assets/` | tekstury i modele |
 | `tools/` | generatory uruchamiane poza grą |

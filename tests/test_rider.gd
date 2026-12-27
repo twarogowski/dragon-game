@@ -27,7 +27,9 @@ func _tap(key: Key) -> void:
 
 ## Przenosi jeźdźca na pustą łąkę, z dala od smoków, słupów i ryb.
 func _to_meadow(rider: Rider) -> void:
-	rider.global_position = Vector3(0, 0.1, 80)
+	var island: Island = main.get_node("World/Island")
+	rider.global_position = Vector3(-14, 0, 52)
+	rider.global_position.y = island.height_at(rider.global_position) + 0.1
 	await steps(20)
 
 
@@ -48,7 +50,7 @@ func test_sprint_is_faster_and_tires() -> void:
 	await _start()
 	await _to_meadow(one)
 	one.rotate_y(PI)
-	one.global_position.z = 40.0
+	one.global_position.z = 18.0
 	set_key(KEY_W, true)
 	set_key(KEY_F, true)
 	await steps(60)
@@ -143,7 +145,7 @@ func test_fish_is_collected_once_and_returns() -> void:
 	check(one.profile.fish == 1, "ryby: %d" % one.profile.fish)
 	check(two.profile.fish == 0, "ryba trafiła do drugiego gracza")
 	check(not fish.visible, "ryba nie zniknęła")
-	one.global_position = Vector3(0, 0.1, 80)
+	await _to_meadow(one)
 	await steps(int(fish.respawn_time * 60) + 5)
 	check(fish.visible, "ryba nie wróciła")
 	await _stop()
