@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RiderLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/rider_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+height = 1.1
+width = 1.28
+skin = Color(0.937, 0.765, 0.643, 1)
+hair = Color(0.769, 0.384, 0.165, 1)
+tunic = Color(0.486, 0.184, 0.165, 1)
+trousers = Color(0.294, 0.259, 0.220, 1)
+leather = Color(0.353, 0.227, 0.133, 1)
+cape = Color(0.290, 0.231, 0.188, 1)
+accent = Color(0.804, 0.733, 0.604, 1)
+metal = Color(0.553, 0.584, 0.620, 1)

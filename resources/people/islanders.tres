@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Culture" format=3]
+
+[ext_resource type="Script" path="res://scripts/people/culture.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rider_look.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/islander_man.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/islander_woman.glb" id="4"]
+[ext_resource type="Resource" path="res://resources/people/islander_1.tres" id="5"]
+[ext_resource type="Resource" path="res://resources/people/islander_2.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/people/islander_3.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/people/islander_4.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/people/islander_5.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/people/islander_6.tres" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/hut.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/models/canoe.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/tiki.glb" id="13"]
+
+[resource]
+script = ExtResource("1")
+id = &"islanders"
+title = "Wyspiarze"
+models = Array[PackedScene]([ExtResource("3"), ExtResource("4")])
+looks = Array[ExtResource("2")]([ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10")])
+hostile = false
+greetings = PackedStringArray("Aloha!", "Witaj na wyspie!", "Aloha, smoczy jeźdźcze!", "E komo mai!")
+shouts = PackedStringArray()
+party = PackedStringArray("♪ ♫ ♪", "Zatańcz z nami!", "Jaki piękny dzień!", "Wulkan dziś mruczy...")
+house = ExtResource("11")
+house_size = Vector3(4.6, 4.5, 6.4)
+boat = ExtResource("12")
+totem = ExtResource("13")
+paint = Color(0.784, 0.251, 0.184, 1)

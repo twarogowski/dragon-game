@@ -53,6 +53,9 @@ func _ready() -> void:
 	profile.fish_changed.connect(func(_count: int) -> void: _refresh())
 	rider.dragon.taming.changed.connect(_refresh)
 	traveller.arrived.connect(func(isle: Island) -> void: _show_toast(isle.title, 3.0))
+	rider.was_hit.connect(
+		func(stolen: bool) -> void: _show_toast("Wiking ukradł ci rybę!" if stolen else "Auć!")
+	)
 	quests.quest_finished.connect(func(quest: Quest) -> void: _show_toast(quest.finish_text, 4.0))
 	quests.all_finished.connect(_show_toast.bind("Zwycięstwo! Jesteście bohaterami wysp!", 9.0))
 	for torch: Torch in get_tree().get_nodes_in_group("torch"):

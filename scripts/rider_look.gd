@@ -13,12 +13,18 @@ extends Resource
 @export var leather: Color = Color("6b4426")
 @export var cape: Color = Color("7d1d24")
 @export var eye: Color = Color("22222c")
+## Liście, futro albo rogi.
+@export var accent: Color = Color("d8cdb4")
+@export var metal: Color = Color("9aa3ad")
+@export var wood: Color = Color("8a6238")
 
 
 func apply_to(model: Node3D) -> void:
 	model.scale = Vector3(width, height, width)
 	var materials: Dictionary[String, StandardMaterial3D] = {}
-	for slot: String in ["skin", "hair", "tunic", "trousers", "leather", "cape", "eye"]:
+	for slot: String in [
+		"skin", "hair", "tunic", "trousers", "leather", "cape", "eye", "accent", "metal", "wood"
+	]:
 		var material := StandardMaterial3D.new()
 		material.albedo_color = get(slot)
 		material.roughness = 0.75

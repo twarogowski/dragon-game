@@ -35,6 +35,9 @@
 [ext_resource type="PackedScene" path="res://scenes/volcano.tscn" id="48"]
 [ext_resource type="Script" path="res://scripts/world/ocean.gd" id="49"]
 [ext_resource type="Script" path="res://scripts/world/traveller.gd" id="50"]
+[ext_resource type="Script" path="res://scripts/people/village.gd" id="51"]
+[ext_resource type="Resource" path="res://resources/people/islanders.tres" id="52"]
+[ext_resource type="Resource" path="res://resources/people/vikings.tres" id="53"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -261,6 +264,30 @@ rider = NodePath("../Rider1")
 [node name="Traveller2" type="Node" parent="World" node_paths=PackedStringArray("rider")]
 script = ExtResource("50")
 rider = NodePath("../Rider2")
+
+[node name="IslanderVillage" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("51")
+culture = ExtResource("52")
+island = NodePath("../VolcanoIsland")
+people = 9
+houses = 5
+
+[node name="VikingVillage" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("51")
+culture = ExtResource("53")
+island = NodePath("../IceIsland")
+people = 9
+houses = 6
+radius = 28.0
+
+[node name="VikingRaiders" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("51")
+culture = ExtResource("53")
+island = NodePath("../VolcanoIsland")
+center = Vector2(105, 118)
+people = 3
+houses = 0
+radius = 14.0
 
 [node name="Screen" type="HBoxContainer" parent="."]
 anchors_preset = 15
