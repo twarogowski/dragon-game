@@ -36,4 +36,6 @@ extends Resource
 @export_group("Zima")
 ## Ile gór lodowych pływa wokół wyspy.
 @export_range(0, 300) var iceberg_count: int = 0
+## Ile kryształów lodu wyrasta na lądzie.
+@export_range(0, 1000) var crystal_count: int = 0
 @export var snowfall: bool = false

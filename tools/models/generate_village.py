@@ -1,4 +1,4 @@
-"""Buduje wioski: hut, tiki, canoe, longhouse, longship, bonfire (.glb).
+"""Buduje domy, łodzie i sprzęty obu wiosek; pełna lista jest w BUILDERS na końcu pliku.
 
 Użycie: blender --background --factory-startup --python tools/models/generate_village.py
 """
@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from mesh_parts import Part, empty, export, start  # noqa: E402
 
 MODELS = Path(__file__).resolve().parents[2] / "assets" / "models"
-SLOTS = ["wood", "thatch", "dark", "snow", "cloth", "paint", "stone", "bone"]
+SLOTS = ["wood", "thatch", "dark", "snow", "cloth", "paint", "stone", "bone", "plank", "leaf", "water", "iron", "flame", "rune", "fish"]
 
 
 def box(part, low, high, mat):
@@ -138,7 +138,7 @@ def dragon_head(p, y, z, way):
 def longhouse(p):
     """Długi dom wikingów z wygiętym dachem pod śniegiem."""
     box(p, (-2.5, -5.0, -0.8), (2.5, 5.0, 0.3), "stone")
-    box(p, (-2.2, -4.7, 0.3), (2.2, 4.7, 2.0), "wood")
+    box(p, (-2.2, -4.7, 0.3), (2.2, 4.7, 2.0), "plank")
     for y in (-4.72, 4.72):  # szczyty
         a = len(p.verts)
         p.verts += [Vector(v) for v in ((-2.2, y, 2.0), (2.2, y, 2.0), (0, y, 4.7))]
@@ -148,7 +148,7 @@ def longhouse(p):
         box(p, (0.62 * s - 0.09, 4.7, 0.3), (0.62 * s + 0.09, 4.92, 2.4), "paint")
         for y in (-3.4, -1.1, 1.1, 3.4):
             p.tube([(2.3 * s, y, 0.2, 0.13, 0.13), (2.3 * s, y, 2.2, 0.11, 0.11)], sides=6, steps=1, mat="wood", around=1)
-    roof(p, 3.0, 10.8, 1.75, 4.9, "thatch", bulge=0.45)
+    roof(p, 3.0, 10.8, 1.75, 4.9, "plank", bulge=0.45)
     roof(p, 2.75, 10.5, 2.25, 5.12, "snow", bulge=0.45, thick=0.2)
     dragon_head(p, 5.2, 4.9, 1)
     dragon_head(p, -5.2, 4.9, -1)
@@ -156,10 +156,10 @@ def longhouse(p):
 
 def longship(p):
     """Langskip z pasiastym żaglem i tarczami na burtach."""
-    hull(p, 7.5, 1.5, 1.3, 2.0, "wood", steps=20)
+    hull(p, 7.5, 1.5, 1.3, 2.0, "plank", steps=20)
     dragon_head(p, 7.2, 2.9, 1)
     p.tube([(0, -7.2, 2.9, 0.14, 0.14), (0, -7.7, 3.9, 0.1, 0.1), (0, -7.1, 4.5, 0.03, 0.03)], sides=7, steps=4, mat="paint", around=1)
-    box(p, (-1.25, -4.5, 0.75), (1.25, 4.5, 0.85), "wood")
+    box(p, (-1.25, -4.5, 0.75), (1.25, 4.5, 0.85), "plank")
     p.tube([(0, 0, 0.5, 0.15, 0.15), (0, 0, 8.2, 0.1, 0.1)], sides=7, steps=1, mat="wood", around=1)
     p.tube([(-2.9, 0.1, 7.6, 0.08, 0.08), (2.9, 0.1, 7.6, 0.08, 0.08)], sides=6, steps=1, mat="wood", around=1)
     for k in range(6):  # pasy żagla
@@ -191,6 +191,211 @@ def bonfire(p):
                sides=6, steps=1, mat="wood", around=1)
 
 
-for name, build in (("hut", hut), ("tiki", tiki), ("canoe", canoe), ("longhouse", longhouse),
-                    ("longship", longship), ("bonfire", bonfire)):
-    make(name, build)
+def posts(p, spots, height, r=0.12, mat="wood"):
+    for x, y in spots:
+        p.tube([(x, y, -0.4, r, r), (x, y, height, r * 0.85, r * 0.85)], sides=6, steps=1, mat=mat, around=1)
+
+
+def leaf(p, at, way, length, wide, droop, mat="leaf"):
+    """Duży liść: romb zgięty wzdłuż nerwu."""
+    x, y, z = at
+    c, s = cos(way), sin(way)
+    a = len(p.verts)
+    for t, w, dz in ((0, 0, 0), (0.45, wide, 0.25), (0.45, 0, 0.32), (0.45, -wide, 0.25), (1, 0, 0.25 - droop)):
+        p.verts.append(Vector((x + c * length * t - s * w, y + s * length * t + c * w, z + dz * length)))
+    for f in ([a, a + 2, a + 1], [a, a + 3, a + 2], [a + 1, a + 2, a + 4], [a + 2, a + 3, a + 4]):
+        uv = [(0, 0), (1, 0), (0.5, 1)]
+        p.face(f, uv, mat)
+        p.face(f[::-1], uv[::-1], mat)
+
+
+def canoehouse(p):
+    """Szopa na czółna: sam wysoki dach do ziemi, otwarta z obu stron, w środku łódź."""
+    posts(p, [(s * 1.9, y) for s in (-1, 1) for y in (-4, -1.4, 1.4, 4)], 1.9)
+    roof(p, 3.0, 10.0, 0.9, 5.0, "thatch", bulge=0.7)
+    hull(p, 3.6, 0.55, 0.65, 0.7, "plank")
+    for y in (-1.5, 1.5):
+        box(p, (-0.7, y - 0.12, -0.2), (0.7, y + 0.12, 0.12), "wood")
+
+
+def heiau(p):
+    """Świątynna platforma z kamienia: trzy stopnie, wieża i małe totemy."""
+    for k, (w, h) in enumerate(((5.0, 0.7), (4.0, 1.4), (2.9, 2.0))):
+        box(p, (-w, -w * 0.8, -0.8 if k == 0 else h - 0.75), (w, w * 0.8, h), "stone")
+    for k in range(4):
+        box(p, (-0.9, 4.0 - 0.8 * k - 0.4, -0.3), (0.9, 4.0 - 0.8 * k + 0.4, 0.35 + 0.42 * k), "stone")
+    posts(p, [(s * 0.9, y) for s in (-1, 1) for y in (-1.8, -0.2)], 5.2, 0.1)
+    for z in (3.2, 4.2, 5.1):
+        for a, b in (((-0.95, -1.8), (0.95, -1.8)), ((-0.95, -0.2), (0.95, -0.2)), ((-0.9, -1.8), (-0.9, -0.2)), ((0.9, -1.8), (0.9, -0.2))):
+            p.tube([(*a, z, 0.06, 0.06), (*b, z, 0.06, 0.06)], sides=5, steps=1, mat="wood")
+    a = len(p.verts)
+    p.verts += [Vector(v) for v in ((-0.9, -0.12, 3.2), (0.9, -0.12, 3.2), (0.9, -0.12, 5.1), (-0.9, -0.12, 5.1))]
+    p.face([a + 3, a + 2, a + 1, a], [(0, 1), (1, 1), (1, 0), (0, 0)], "cloth")
+    for x in (-4.3, 4.3):
+        for y in (-3.2, 3.2):
+            p.tube([(x, y, 0.6, 0.26, 0.26), (x, y, 1.5, 0.32, 0.32), (x, y, 2.0, 0.24, 0.24)], sides=7, steps=2, mat="wood", around=1)
+            for s in (-1, 1):
+                p.ball((x + 0.12 * s, y + 0.28, 1.62), 0.08, "bone")
+            p.cone((x, y, 1.9), (x, y, 2.6), 0.18, "paint")
+
+
+def imu(p):
+    """Piec ziemny: dół z kamieniami przykryty liśćmi."""
+    for k in range(12):
+        a = 2 * pi * k / 12
+        p.ball((1.15 * cos(a), 1.15 * sin(a), 0.08), 0.22, "stone")
+    p.tube([(0, 0, -0.1, 1.05, 1.05), (0, 0, 0.18, 0.8, 0.8), (0, 0, 0.3, 0.1, 0.1)], sides=10, steps=1, mat="dark")
+    for k in range(10):
+        leaf(p, (0.1 * cos(k), 0.1 * sin(k), 0.28), 2 * pi * k / 10, 1.0, 0.22, 0.42)
+
+
+def drums(p):
+    """Święte bębny pahu i mata z tkaniny tapa."""
+    box(p, (-1.9, -1.2, -0.1), (1.9, 1.2, 0.06), "cloth")
+    for x, y, h, r in ((-1.0, 0.1, 1.25, 0.34), (0.1, -0.2, 0.95, 0.42), (1.15, 0.15, 0.75, 0.36)):
+        p.tube([(x, y, 0.05, r * 0.95, r * 0.95), (x, y, h * 0.45, r * 0.72, r * 0.72), (x, y, h, r, r)],
+               sides=12, steps=3, mat="wood", around=1)
+        p.tube([(x, y, h, r * 1.04, r * 1.04), (x, y, h + 0.05, r * 0.98, r * 0.98)], sides=12, steps=1, mat="bone")
+        for k in range(8):
+            a = 2 * pi * k / 8
+            p.cone((x + r * cos(a), y + r * sin(a), h), (x + r * 0.85 * cos(a + 0.35), y + r * 0.85 * sin(a + 0.35), h * 0.5), 0.03, "paint")
+
+
+def garden(p):
+    """Poletko taro: woda w kamiennej ramie i wielkie liście."""
+    box(p, (-2.6, -1.9, -0.5), (2.6, 1.9, 0.06), "water")
+    for s in (-1, 1):
+        box(p, (-2.8, 1.8 * s - 0.2, -0.5), (2.8, 1.8 * s + 0.2, 0.28), "stone")
+        box(p, (2.6 * s - 0.2, -1.8, -0.5), (2.6 * s + 0.2, 1.8, 0.28), "stone")
+    for i in range(5):
+        for j in range(3):
+            x, y = -2.0 + i, -1.15 + j * 1.15
+            for k in range(3):
+                leaf(p, (x, y, 0.35 + 0.1 * k), 2.1 * k + i + j, 0.62, 0.24, 0.35)
+            p.tube([(x, y, 0, 0.03, 0.03), (x, y, 0.6, 0.02, 0.02)], sides=4, steps=1, mat="leaf")
+
+
+def surfboards(p):
+    """Stojak z deskami do pływania na falach."""
+    posts(p, [(-1.5, 0), (1.5, 0)], 1.5, 0.08)
+    p.tube([(-1.6, 0, 1.4, 0.05, 0.05), (1.6, 0, 1.4, 0.05, 0.05)], sides=5, steps=1, mat="wood")
+    for k, mat in enumerate(("paint", "bone", "cloth", "plank")):
+        x = -1.1 + 0.73 * k
+        p.tube([(x, 0.62, -0.05, 0.12, 0.03), (x, 0.42, 0.7, 0.27, 0.045), (x, 0.12, 1.7, 0.26, 0.045), (x, -0.1, 2.5, 0.03, 0.03)],
+               sides=10, steps=4, mat=mat, around=1)
+
+
+def tikitorch(p):
+    p.tube([(0, 0, -0.4, 0.055, 0.055), (0, 0, 2.1, 0.045, 0.045)], sides=6, steps=1, mat="wood", around=1)
+    p.tube([(0, 0, 1.95, 0.07, 0.07), (0, 0, 2.35, 0.17, 0.17), (0, 0, 2.38, 0.1, 0.1)], sides=8, steps=1, mat="thatch", around=1)
+    p.tube([(0, 0, 2.3, 0.11, 0.11), (0.02, 0, 2.5, 0.13, 0.13), (0, 0.02, 2.95, 0.01, 0.01)], sides=7, steps=3, mat="flame")
+
+
+def forge(p):
+    """Kuźnia: wiata, palenisko z kominem, kowadło, miecze i tarcze."""
+    box(p, (-2.4, -2.0, -0.6), (2.4, 2.0, 0.12), "stone")
+    posts(p, [(sx * 2.1, sy * 1.7) for sx in (-1, 1) for sy in (-1, 1)], 2.4, 0.14)
+    roof(p, 2.9, 5.0, 2.1, 3.9, "plank", bulge=0.1)
+    roof(p, 2.7, 4.8, 2.35, 4.08, "snow", bulge=0.1, thick=0.14)
+    box(p, (-1.9, -1.6, 0.1), (-0.5, -0.3, 1.0), "stone")
+    box(p, (-1.55, -1.3, 1.0), (-0.85, -0.65, 5.0), "stone")
+    box(p, (-1.75, -0.45, 0.75), (-0.65, -0.25, 1.05), "flame")
+    p.tube([(0.7, 0.2, 0.1, 0.3, 0.3), (0.7, 0.2, 0.7, 0.27, 0.27)], sides=9, steps=1, mat="wood", around=1)
+    box(p, (0.35, 0.05, 0.7), (1.05, 0.35, 0.95), "iron")
+    p.cone((1.0, 0.2, 0.87), (1.5, 0.2, 0.9), 0.12, "iron")
+    for k in range(4):
+        x = 0.4 + 0.42 * k
+        p.tube([(x, -1.75, 0.5, 0.045, 0.012), (x, -1.75, 1.6, 0.045, 0.012), (x, -1.75, 1.75, 0.004, 0.004)], sides=6, steps=1, mat="iron")
+        box(p, (x - 0.13, -1.79, 0.46), (x + 0.13, -1.71, 0.52), "wood")
+
+
+def runestone(p):
+    """Kamień runiczny ze świecącymi znakami."""
+    p.tube([(0, 0, -0.5, 0.95, 0.34), (0, 0, 0.6, 1.0, 0.36), (0.05, 0, 1.9, 0.82, 0.32), (0.1, 0, 2.7, 0.35, 0.2), (0.1, 0, 2.85, 0.05, 0.05)],
+           sides=9, steps=3, mat="stone", around=2)
+    marks = [[(0, 0), (0, 0.4)], [(0, 0.4), (0.16, 0.25)], [(0, 0.2), (0.16, 0.05)]], [[(0, 0), (0, 0.4)], [(0, 0.4), (0.15, 0.28)], [(0.15, 0.28), (0, 0.18)], [(0, 0.18), (0.16, 0)]], \
+            [[(0.08, 0), (0.08, 0.4)], [(-0.06, 0.28), (0.08, 0.4)], [(0.22, 0.28), (0.08, 0.4)]], [[(0, 0), (0, 0.4)], [(0.18, 0), (0.18, 0.4)], [(0, 0.28), (0.18, 0.12)]]
+    for k in range(9):
+        ox, oz = -0.55 + 0.42 * (k % 3), 0.45 + 0.58 * (k // 3)
+        for (x0, z0), (x1, z1) in marks[k % 4]:
+            face = 0.38 - 0.02 * (k // 3)
+            p.tube([(ox + x0, face, oz + z0, 0.025, 0.025), (ox + x1, face, oz + z1, 0.025, 0.025)], sides=4, steps=1, mat="rune")
+
+
+def fishrack(p):
+    """Suszarnia ryb."""
+    for y in (-1.7, 1.7):
+        for s in (-1, 1):
+            p.tube([(0.9 * s, y, -0.3, 0.07, 0.07), (-0.12 * s, y, 2.5, 0.05, 0.05)], sides=5, steps=1, mat="wood", around=1)
+    for x, z in ((0, 2.3), (-0.38, 1.45), (0.38, 1.45)):
+        p.tube([(x, -2.0, z, 0.045, 0.045), (x, 2.0, z, 0.045, 0.045)], sides=5, steps=1, mat="wood", around=1)
+        for k in range(8):
+            y = -1.5 + 0.43 * k
+            p.tube([(x, y, z - 0.04, 0.02, 0.03), (x, y, z - 0.25, 0.035, 0.1), (x, y, z - 0.5, 0.02, 0.03), (x, y, z - 0.6, 0.01, 0.1)],
+                   sides=6, steps=2, mat="fish")
+
+
+def palisade(p):
+    for k in range(7):
+        x = -1.8 + 0.6 * k
+        h = 2.6 + 0.25 * ((k * 5) % 3)
+        p.tube([(x, 0, -1.2, 0.29, 0.29), (x, 0, h, 0.26, 0.26), (x, 0, h + 0.55, 0.02, 0.02)], sides=7, steps=1, mat="wood", around=1)
+        p.tube([(x, 0, h - 0.02, 0.29, 0.29), (x, 0, h + 0.2, 0.19, 0.19)], sides=7, steps=1, mat="snow")
+    p.tube([(-2.1, -0.28, 1.6, 0.09, 0.09), (2.1, -0.28, 1.6, 0.09, 0.09)], sides=5, steps=1, mat="wood")
+
+
+def watchtower(p):
+    posts(p, [(sx * 1.2, sy * 1.2) for sx in (-1, 1) for sy in (-1, 1)], 7.0, 0.15)
+    for z in (1.6, 3.4):
+        for s in (-1, 1):
+            p.tube([(-1.2, 1.2 * s, z, 0.06, 0.06), (1.2, 1.2 * s, z + 1.7, 0.06, 0.06)], sides=5, steps=1, mat="wood")
+            p.tube([(1.2 * s, -1.2, z + 1.7, 0.06, 0.06), (1.2 * s, 1.2, z, 0.06, 0.06)], sides=5, steps=1, mat="wood")
+    box(p, (-1.6, -1.6, 4.7), (1.6, 1.6, 4.9), "plank")
+    for s in (-1, 1):
+        box(p, (-1.6, 1.5 * s - 0.06, 4.9), (1.6, 1.5 * s + 0.06, 5.7), "plank")
+        box(p, (1.5 * s - 0.06, -1.6, 4.9), (1.5 * s + 0.06, 1.6, 5.7), "plank")
+    roof(p, 2.0, 3.8, 6.8, 8.6, "plank", bulge=0.15)
+    roof(p, 1.85, 3.6, 7.0, 8.75, "snow", bulge=0.15, thick=0.14)
+    p.tube([(0, 1.9, 8.6, 0.04, 0.04), (0, 1.9, 10.4, 0.03, 0.03)], sides=5, steps=1, mat="wood")
+    a = len(p.verts)
+    p.verts += [Vector(v) for v in ((0, 1.9, 10.3), (0, 1.9, 9.4), (0, 3.4, 9.6))]
+    for f in ([a, a + 1, a + 2], [a + 2, a + 1, a]):
+        p.face(f, [(0, 1), (0, 0), (1, 0.4)], "cloth")
+
+
+def feast(p):
+    """Stół biesiadny z beczkami miodu, dzbanami i pieczenią."""
+    box(p, (-0.55, -2.2, 0.72), (0.55, 2.2, 0.84), "plank")
+    for y in (-1.8, 1.8):
+        box(p, (-0.45, y - 0.1, -0.2), (0.45, y + 0.1, 0.72), "wood")
+    for s in (-1, 1):
+        box(p, (s * 1.05 - 0.2, -2.1, 0.36), (s * 1.05 + 0.2, 2.1, 0.45), "plank")
+        for y in (-1.7, 1.7):
+            box(p, (s * 1.05 - 0.15, y - 0.08, -0.2), (s * 1.05 + 0.15, y + 0.08, 0.36), "wood")
+        for k in range(4):
+            y = -1.6 + 1.05 * k
+            p.tube([(0.35 * s, y, 0.84, 0.07, 0.07), (0.35 * s, y, 1.04, 0.08, 0.08)], sides=7, steps=1, mat="wood")
+            p.tube([(0.35 * s, y, 1.02, 0.075, 0.075), (0.35 * s, y, 1.09, 0.05, 0.05)], sides=7, steps=1, mat="bone")
+    p.ball((0, 0, 1.0), 0.24, "paint")
+    p.tube([(0, 0.15, 1.02, 0.05, 0.05), (0, 0.5, 1.1, 0.03, 0.03), (0, 0.55, 1.12, 0.06, 0.06), (0, 0.6, 1.12, 0.02, 0.02)], sides=6, steps=1, mat="bone")
+    for x, y in ((-1.7, 2.9), (-0.8, 3.1), (-1.25, 3.0)):
+        z = 0.95 if x == -1.25 else 0
+        p.tube([(x, y, z, 0.36, 0.36), (x, y, z + 0.48, 0.45, 0.45), (x, y, z + 0.95, 0.36, 0.36)], sides=11, steps=3, mat="plank", around=1)
+        for h in (0.2, 0.75):
+            p.tube([(x, y, z + h, 0.445, 0.445), (x, y, z + h + 0.07, 0.445, 0.445)], sides=11, steps=1, mat="iron")
+
+
+def sledge(p):
+    for s in (-1, 1):
+        p.tube([(0.45 * s, -1.2, 0.06, 0.05, 0.05), (0.45 * s, 0.9, 0.06, 0.05, 0.05), (0.45 * s, 1.5, 0.5, 0.05, 0.05)], sides=5, steps=4, mat="wood")
+        for y in (-0.9, 0.6):
+            box(p, (0.45 * s - 0.04, y - 0.04, 0.05), (0.45 * s + 0.04, y + 0.04, 0.42), "wood")
+    box(p, (-0.55, -1.2, 0.42), (0.55, 0.9, 0.5), "plank")
+    p.ball((0, -0.6, 0.72), 0.36, "cloth")
+    box(p, (-0.35, 0.0, 0.5), (0.35, 0.7, 0.95), "plank")
+
+
+BUILDERS = [hut, canoehouse, heiau, tiki, canoe, imu, drums, garden, surfboards, tikitorch,
+            longhouse, longship, forge, runestone, fishrack, palisade, watchtower, feast, sledge, bonfire]
+for build in BUILDERS:
+    make(build.__name__, build)

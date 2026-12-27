@@ -268,6 +268,11 @@ func _scatter_plants() -> void:
 		boulders.append(_plant_transform(rng, spot, rng.randf_range(0.5, 2.6)))
 	_plant("boulder", boulders, climate.rock_tint)
 
+	var crystals: Array[Transform3D] = []
+	for spot in _find_spots(rng, climate.crystal_count, 0.6, 200.0):
+		crystals.append(_plant_transform(rng, spot, rng.randf_range(0.5, 1.8)))
+	_plant("icecrystals", crystals, Color(0.55, 0.85, 1.0))
+
 	var icebergs: Array[Transform3D] = []
 	for attempt in climate.iceberg_count * 20:
 		if icebergs.size() >= climate.iceberg_count:
@@ -331,6 +336,9 @@ func _plant(model: String, places: Array[Transform3D], tint: Color, only_slot :=
 		if slot in ["flower", "fruit"]:
 			material.albedo_color = climate.flower_tint
 		material.roughness = 0.35 if slot == "snow" else 0.9
+		if model == "icecrystals":
+			material.emission_enabled = true
+			material.emission = Color(0.12, 0.32, 0.45)
 		if model == "palm":
 			material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mesh.surface_set_material(i, material)

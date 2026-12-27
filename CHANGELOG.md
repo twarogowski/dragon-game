@@ -25,3 +25,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Questy: oswojenie smoków i pięć zniczy na szczytach, wspólne dla obu graczy, z finałem i fajerwerkami.
 - Szybsze rysowanie cieni i łuski smoków bez ciemnych plam.
 - Dwie nowe wyspy: tropikalna z czynnym wulkanem oraz lodowa z górami, śniegiem i krami, a do nich quest odkrywców.
+- Mieszkańcy: przyjaźni wyspiarze, którzy tańczą i dają ryby, oraz wikingowie, którzy atakują, kradną ryby, boją się smoków i biją się między sobą.
+- Rozbudowane wioski: świątynia heiau, szopa na czółna, bębny i pochodnie; kuźnia, palisada z wieżami, kamienie runiczne i stoły biesiadne.
+- Zwierzęta: żółwie, papugi, foki, niedźwiedzie polarne i mewy. Na lodowej wyspie są też gejzery i kryształy lodu.

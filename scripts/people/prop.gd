@@ -2,18 +2,41 @@ class_name Prop
 extends StaticBody3D
 ## Budynek lub przedmiot z modelu .glb: maluje go i dodaje kolizję.
 
-const VIEW_DISTANCE := 420.0
+const COLORS: Dictionary[String, Color] = {
+	"wood": Color("c49a70"),
+	"plank": Color("e6cba6"),
+	"thatch": Color("fff0c8"),
+	"dark": Color("2a1c18"),
+	"snow": Color("dfeaf5"),
+	"stone": Color("b4b2ba"),
+	"bone": Color("f3ead2"),
+	"leaf": Color("4f9c3c"),
+	"water": Color("3f9c98"),
+	"iron": Color("767d86"),
+	"flame": Color("ff8a2a"),
+	"rune": Color("6fe3ff"),
+	"fish": Color("c9a98c"),
+}
+const TEXTURES: Dictionary[String, String] = {
+	"wood": "bark", "plank": "planks", "thatch": "thatch", "stone": "rock"
+}
+
+static var _painted: Dictionary[String, StandardMaterial3D] = {}
 
 
-static func create(model: PackedScene, size: Vector3, paint: Color) -> Prop:
+## tapa: czy tkaniny mają polinezyjski wzór.
+static func create(model: PackedScene, size: Vector3, paint: Color, tapa := false) -> Prop:
 	var prop := Prop.new()
 	var view: Node3D = model.instantiate()
 	prop.add_child(view)
 	for part: MeshInstance3D in view.find_children("*", "MeshInstance3D", true, false):
-		part.visibility_range_end = VIEW_DISTANCE
+		var bulk := part.get_aabb().size.length()
+		part.visibility_range_end = clampf(bulk * 32.0, 90.0, 420.0)
+		if bulk < 3.5:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in part.mesh.get_surface_count():
 			var slot := part.mesh.surface_get_material(i).resource_name
-			part.set_surface_override_material(i, _material(slot, paint))
+			part.set_surface_override_material(i, _material(slot, paint, tapa))
 	if size != Vector3.ZERO:
 		var box := BoxShape3D.new()
 		box.size = size
@@ -24,22 +47,28 @@ static func create(model: PackedScene, size: Vector3, paint: Color) -> Prop:
 	return prop
 
 
-static func _material(slot: String, paint: Color) -> StandardMaterial3D:
-	var colors := {
-		"wood": Color("b98a5e"),
-		"thatch": Color("f2cf83"),
-		"dark": Color("2a1c18"),
-		"snow": Color("e8f2fb"),
-		"cloth": paint,
-		"paint": paint.lerp(Color("e0913a"), 0.35),
-		"stone": Color("a9a9b4"),
-		"bone": Color("f3ead2"),
-	}
+## Takie same materiały są wspólne dla wszystkich budynków.
+static func _material(slot: String, paint: Color, tapa: bool) -> StandardMaterial3D:
+	var key := "%s %s %s" % [slot, paint.to_html() if slot in ["cloth", "paint"] else "", tapa]
+	if _painted.has(key):
+		return _painted[key]
 	var material := StandardMaterial3D.new()
-	material.albedo_color = colors[slot]
 	material.roughness = 0.9
-	if slot in ["wood", "thatch"]:
-		material.albedo_texture = load("res://assets/textures/bark_albedo.webp")
-	elif slot == "stone":
-		material.albedo_texture = load("res://assets/textures/rock_albedo.webp")
+	if slot == "cloth":
+		material.albedo_color = Color.WHITE if tapa else paint
+		if tapa:
+			material.albedo_texture = load("res://assets/textures/tapa_albedo.webp")
+	elif slot == "paint":
+		material.albedo_color = paint
+	else:
+		material.albedo_color = COLORS[slot]
+	if TEXTURES.has(slot):
+		material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % TEXTURES[slot])
+	if slot in ["flame", "rune"]:
+		material.emission_enabled = true
+		material.emission = COLORS[slot]
+		material.emission_energy_multiplier = 1.6 if slot == "flame" else 0.9
+	if slot in ["water", "iron"]:
+		material.roughness = 0.25
+	_painted[key] = material
 	return material

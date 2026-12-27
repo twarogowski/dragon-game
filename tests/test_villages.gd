@@ -105,10 +105,14 @@ func test_vikings_brawl_about_once_a_minute() -> void:
 	var clock := [0]
 	vikings.brawl_started.connect(func(_a: Villager, _b: Villager) -> void: brawls.append(clock[0]))
 	_visit(vikings, Vector3(0, 0, 95))
-	for i in 240:
-		await steps(60)
+	await steps(40)
+	vikings.set_physics_process(false)
+	for second in 600:  # dziesięć minut zegara wioski, bez liczenia reszty świata
 		clock[0] += 1
-	check(brawls.size() >= 3 and brawls.size() <= 5, "bójki w 4 minuty: %s" % [brawls])
+		for person in vikings.villagers:
+			person.state = Villager.State.WANDER
+		vikings._physics_process(1.0)
+	check(brawls.size() >= 8 and brawls.size() <= 12, "bójki w 10 minut: %s" % [brawls])
 	await _stop()
 
 
@@ -157,4 +161,58 @@ func test_dragon_power_scares_viking() -> void:
 	await steps(30)
 	check(target.effects.is_burned() and target.state == Villager.State.FLEE, "wiking nie ucieka")
 	PowerEffects.allowed = true
+	await _stop()
+
+
+func test_viking_village_is_fenced_with_gates() -> void:
+	await _start()
+	var fence := 0
+	for child in vikings.get_children():
+		if child is Prop and child.find_child("Palisade", true, false):
+			fence += 1
+	var full := int(TAU * vikings.radius * 1.5 / 4.1)
+	check(fence > full / 2 and fence <= full - 12, "fragmentów palisady: %d z %d" % [fence, full])
+	await _stop()
+
+
+func test_buildings_do_not_overlap() -> void:
+	await _start()
+	for village: Village in [friends, vikings]:
+		var big: Array[Prop] = []
+		for child in village.get_children():
+			var prop := child as Prop
+			if prop and prop.get_child_count() > 1 and not prop.find_child("Palisade", true, false):
+				big.append(prop)
+		check(big.size() >= 10, "%s ma tylko %d budynków" % [village.name, big.size()])
+		for a in big:
+			for b in big:
+				var gap := a.global_position.distance_to(b.global_position)
+				check(a == b or gap > 2.0, "budynki w %s nachodzą: %s" % [village.name, gap])
+	await _stop()
+
+
+func test_animals_live_where_they_should() -> void:
+	await _start()
+	for herd: String in ["Turtles", "Seals", "Bears", "Parrots", "Gulls"]:
+		var wild: Wildlife = main.get_node("World/" + herd)
+		check(wild.animals.size() >= wild.count / 2, "%s: %d sztuk" % [herd, wild.animals.size()])
+		var first: Node3D = wild.animals[0].view
+		rider.global_position = first.global_position + Vector3(20, 2, 0)
+		var before := first.global_position
+		await steps(700)
+		check(first.global_position != before, "%s się nie rusza" % herd)
+		if wild.habitat != Wildlife.Habitat.AIR:
+			check(wild.island.height_at(first.global_position) > 0.1, "%s w wodzie" % herd)
+	await _stop()
+
+
+func test_geyser_throws_rider_up() -> void:
+	await _start()
+	var geyser: Geyser = main.get_node("World/Geyser1")
+	rider.global_position = geyser.global_position + Vector3(0, 0.4, 0)
+	var top := 0.0
+	for i in int((geyser.pause + geyser.length) * 60) + 30:
+		await steps(1)
+		top = maxf(top, rider.global_position.y - geyser.global_position.y)
+	check(top > 9.0, "gejzer podrzucił na %s m" % top)
 	await _stop()

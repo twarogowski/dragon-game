@@ -22,4 +22,5 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-015 | Niebo i pory dnia: gwiazdy, księżyc, meteory | 1 | T-006 | Zrobione |
 | T-016 | Realistyczne morze: fale, przybój, piana i odbicie nieba | 1 | T-006, T-015 | Zrobione |
 | T-017 | Wyspa wulkanu i lodowa wyspa, ocean między nimi, quest odkrywców | 1 | T-006, T-010 | Zrobione |
-| T-018 | Mieszkańcy wysp: wyspiarze, wikingowie i ich wioski | 1 | T-017 | Do zrobienia |
+| T-018 | Mieszkańcy wysp: wyspiarze, wikingowie i ich wioski | 1 | T-017 | Zrobione |
+| T-019 | Bogatsze wioski, zwierzęta, gejzery i nowe tekstury | 1 | T-018 | Zrobione |

@@ -17,4 +17,5 @@ tree_count = 260
 bush_count = 0
 boulder_count = 150
 iceberg_count = 60
+crystal_count = 110
 snowfall = true
