@@ -106,7 +106,7 @@ class Canvas:
         self.c[idx] = np.where(win[..., None], color, self.c[idx])
 
 
-def finish(name: str, color: np.ndarray, h: np.ndarray, depth: float, light=0.35, ao=1.2) -> str:
+def finish(name: str, color: np.ndarray, h: np.ndarray, depth: float, light=0.35, ao=1.2, only=None) -> str:
     """Dodaje miękkie światło i cienie, liczy normalne i zapisuje pliki."""
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * N / 2 * depth
     gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * N / 2 * depth
@@ -126,6 +126,8 @@ def finish(name: str, color: np.ndarray, h: np.ndarray, depth: float, light=0.35
         ("albedo", small(color), {"quality": 92}),
         ("normal", n * 0.5 + 0.5, {"lossless": True}),
     ):
+        if only and suffix != only:
+            continue
         img = Image.fromarray((data * 255 + 0.5).astype(np.uint8))
         img.save(OUT / f"{name}_{suffix}.webp", method=6, **opts)
     return name
@@ -235,6 +237,31 @@ def water() -> str:
     return finish("water", color, blur(h, 5), 0.045, light=0.25, ao=0.4)
 
 
+def ocean() -> str:
+    """Zmarszczki na wodzie: ostre grzbiety o różnych rozmiarach, tylko mapa normalnych."""
+    h = np.zeros((N, N))
+    for seed, lo, hi, amp in ((141, 3, 9, 1.0), (142, 8, 22, 0.5), (143, 20, 60, 0.2), (144, 50, 150, 0.07)):
+        wave = noise(seed, lo, hi, 1.0, stretch=1.7)
+        h += amp * (1 - np.abs(2 * wave - 1)) ** 1.5
+    h = blur(h, 2.5)
+    flat = np.zeros((N, N, 3))
+    return finish("ocean", flat, h, 0.02, only="normal")
+
+
+def foam() -> str:
+    """Piana: siatka pęcherzyków i postrzępione płaty, jasność w skali szarości."""
+    u = U + (noise(151, 2, 16) - 0.5) * 0.10
+    v = V + (noise(152, 2, 16) - 0.5) * 0.10
+    lace = np.zeros((N, N))
+    for seed, n, amp in ((153, 9, 0.55), (154, 21, 0.45), (155, 48, 0.32)):
+        f1, f2, *_ = voronoi(seed, n, n, u, v, 0.95)
+        lace = np.maximum(lace, amp * (1 - smooth(0.0, 0.34, f2 - f1)) + amp * 0.35 * (1 - f1))
+    patch = smooth(0.35, 0.72, noise(156, 2, 24, 1.3))
+    bubbles = noise(157, 60, 400, 0.4)
+    t = np.clip(lace * (0.75 + 0.9 * patch) + (bubbles - 0.5) * 0.3 * patch, 0, 1)
+    return finish("foam", np.repeat(t[..., None], 3, -1), t, 0.0, light=0, ao=0, only="albedo")
+
+
 def bark() -> str:
     u = U + (noise(51, 1, 10) - 0.5) * 0.11
     f1, f2, cell, ox, _ = voronoi(52, 11, 4, u, V + (noise(53, 2, 12) - 0.5) * 0.12, 0.95)
@@ -313,7 +340,7 @@ def dragon_blue() -> str:
 
 MATERIALS = {
     f.__name__: f
-    for f in (grass, rock, sand, water, bark, leaves, dragon_red, dragon_blue)
+    for f in (grass, rock, sand, water, ocean, foam, bark, leaves, dragon_red, dragon_blue)
 }
 
 

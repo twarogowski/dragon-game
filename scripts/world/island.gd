@@ -9,10 +9,14 @@ const CELL_SIZE := 2.5
 const SIZE := CELLS * CELL_SIZE
 const CHUNKS := 8
 const TREE_LAYER := 2  # z drzewami zderzają się tylko jeźdźcy
+const SEA_SIZE := 3000.0
+const SEA_TILES := 8
+const SEA_CELL := 2.5
 const PLANT_DISTANCE := 260.0
 
 @export var shape: IslandShape
 @export var climate: ClimateZone
+@export var sea: SeaSettings
 ## Kliknij w edytorze, żeby przebudować wyspę po zmianie ustawień.
 @export_tool_button("Przebuduj wyspę") var rebuild_button: Callable = rebuild
 
@@ -39,7 +43,7 @@ func height_at(point: Vector3) -> float:
 
 
 func rebuild() -> void:
-	if shape == null or climate == null:
+	if shape == null or climate == null or sea == null:
 		return
 	if _parts:
 		_parts.free()
@@ -141,25 +145,63 @@ func _add_body(collision: Shape3D, layer: int) -> CollisionShape3D:
 
 
 func _build_sea() -> void:
-	var image := Image.create(CELLS + 1, CELLS + 1, false, Image.FORMAT_RF)
+	var image := Image.create(CELLS + 1, CELLS + 1, false, Image.FORMAT_RH)
 	for iz in CELLS + 1:
 		for ix in CELLS + 1:
 			image.set_pixel(ix, iz, Color(_height(ix, iz), 0, 0))
 	var material := ShaderMaterial.new()
 	material.shader = load("res://shaders/sea.gdshader")
-	material.set_shader_parameter("ripples", load("res://assets/textures/water_albedo.webp"))
+	material.set_shader_parameter("ripples", load("res://assets/textures/ocean_normal.webp"))
+	material.set_shader_parameter("foam_texture", load("res://assets/textures/foam_albedo.webp"))
 	material.set_shader_parameter("seabed", ImageTexture.create_from_image(image))
 	material.set_shader_parameter("island_size", SIZE)
+	material.set_shader_parameter("wave_height", sea.wave_height)
+	material.set_shader_parameter("surf", sea.surf)
+	material.set_shader_parameter("foam_amount", sea.foam)
+	material.set_shader_parameter("deep_color", sea.deep_color)
+	material.set_shader_parameter("shallow_color", sea.shallow_color)
+
+	# Gęsta siatka, która faluje, tylko wokół wyspy. Dalej wystarczą cztery płaskie pasy.
+	var tile := SIZE / SEA_TILES
+	for tz in SEA_TILES:
+		for tx in SEA_TILES:
+			var from := Vector2(tx, tz) * tile - Vector2.ONE * SIZE / 2
+			if not _is_all_land(Rect2(from, Vector2.ONE * tile)):
+				_add_sea(Rect2(from, Vector2.ONE * tile), int(tile / SEA_CELL), material)
+	var far := SEA_SIZE / 2
+	var near := SIZE / 2
+	for strip: Rect2 in [
+		Rect2(-far, -far, SEA_SIZE, far - near),
+		Rect2(-far, near, SEA_SIZE, far - near),
+		Rect2(-far, -near, far - near, SIZE),
+		Rect2(near, -near, far - near, SIZE),
+	]:
+		_add_sea(strip, 1, material)
+
+
+func _add_sea(area: Rect2, cells: int, material: Material) -> void:
 	var plane := PlaneMesh.new()
-	plane.size = Vector2.ONE * 3000.0
-	plane.subdivide_width = 40
-	plane.subdivide_depth = 40
+	plane.size = area.size
+	plane.subdivide_width = cells - 1
+	plane.subdivide_depth = cells - 1
+	var middle := area.get_center()
+	plane.center_offset = Vector3(middle.x, 0, middle.y)
 	plane.material = material
-	var sea := MeshInstance3D.new()
-	sea.name = "Sea"
-	sea.mesh = plane
-	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_parts.add_child(sea)
+	var node := MeshInstance3D.new()
+	node.mesh = plane
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.extra_cull_margin = 3.0
+	_parts.add_child(node)
+
+
+## Kawałka morza, który leży cały pod lądem, nie trzeba rysować.
+func _is_all_land(area: Rect2) -> bool:
+	var step := CELL_SIZE * 2
+	for z in range(int(area.position.y), int(area.end.y) + 1, int(step)):
+		for x in range(int(area.position.x), int(area.end.x) + 1, int(step)):
+			if height_at(Vector3(x, 0, z)) < 1.2:
+				return false
+	return true
 
 
 func _scatter_plants() -> void:

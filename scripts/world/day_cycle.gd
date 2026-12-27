@@ -110,6 +110,8 @@ func _apply() -> void:
 	_sky.set_shader_parameter("moon_dir", moon)
 	_sky.set_shader_parameter("top_color", top)
 	_sky.set_shader_parameter("horizon_color", horizon)
+	RenderingServer.global_shader_parameter_set("sky_top", top)  # odbicie nieba w morzu
+	RenderingServer.global_shader_parameter_set("sky_horizon", horizon)
 	_sky.set_shader_parameter("glow_color", Color("ffe2a8").lerp(Color("ff7a33"), dusk))
 	_sky.set_shader_parameter("night", night)
 	_sky.set_shader_parameter("dusk", dusk * (1.0 - night * 0.8))

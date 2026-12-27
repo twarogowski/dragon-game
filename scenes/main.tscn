@@ -19,6 +19,7 @@
 [ext_resource type="Resource" path="res://resources/world/temperate.tres" id="32"]
 [ext_resource type="Shader" path="res://shaders/sky.gdshader" id="33"]
 [ext_resource type="Script" path="res://scripts/world/day_cycle.gd" id="34"]
+[ext_resource type="Resource" path="res://resources/world/calm_sea.tres" id="35"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -74,6 +75,7 @@ rules = ExtResource("23")
 script = ExtResource("30")
 shape = ExtResource("31")
 climate = ExtResource("32")
+sea = ExtResource("35")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="World"]
 environment = SubResource("env")

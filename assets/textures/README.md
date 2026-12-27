@@ -2,7 +2,7 @@
 
 ![Podgląd tekstur w Godocie](../../docs/images/tekstury.webp)
 
-Każdy materiał ma dwa pliki 1024×1024, które łączą się bez szwów: `_albedo` (kolor) i `_normal` (wypukłości, format OpenGL używany przez Godota).
+Prawie każdy materiał ma dwa pliki 1024×1024, które łączą się bez szwów: `_albedo` (kolor) i `_normal` (wypukłości, format OpenGL używany przez Godota).
 
 | Materiał | Do czego | Sugerowana szorstkość (`roughness`) |
 |---|---|---|
@@ -10,6 +10,8 @@ Każdy materiał ma dwa pliki 1024×1024, które łączą się bez szwów: `_alb
 | `rock` | góry i skały | 0,85 |
 | `sand` | plaża | 0,95 |
 | `water` | morze i jeziora | 0,12 |
+| `ocean` | zmarszczki na morzu (tylko `_normal`) | – |
+| `foam` | piana (tylko `_albedo`) | – |
 | `bark` | pnie drzew | 0,95 |
 | `leaves` | korony drzew i krzewy | 0,7 |
 | `dragon_red`, `dragon_blue` | łuski smoków | 0,35 |
