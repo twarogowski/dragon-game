@@ -5,7 +5,7 @@ extends RefCounted
 
 const PLAYER_COUNT := 2
 const ACTIONS: Array[StringName] = [
-	&"left", &"right", &"forward", &"back", &"up", &"down", &"interact", &"fire", &"sheet"
+	&"left", &"right", &"forward", &"back", &"up", &"down", &"interact", &"fire", &"sheet", &"power"
 ]
 
 var player_id: int

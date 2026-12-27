@@ -10,6 +10,7 @@ const DIM := Color("9fb0c8")
 @export_multiline var help_on_foot: String
 @export_multiline var help_on_dragon: String
 @export var interact_key: String
+@export var power_key: String
 @export var sheet_key: String
 ## Podpowiedź na karcie postaci, z klawiszami tego gracza.
 @export var sheet_help: String
@@ -28,6 +29,7 @@ var _toast_tween: Tween
 	profile.rider: [$Bars/RiderLabel, $Bars/RiderBar],
 }
 @onready var _notice: Label = $Bars/Notice
+@onready var _power: Label = $Bars/Power
 @onready var _fish: Label = $Bars/Fish
 @onready var _trust: Label = $Bars/Trust
 @onready var _toast: Label = $Toast
@@ -56,6 +58,9 @@ func _process(_delta: float) -> void:
 	_stamina.visible = rider.mount == null and rider.stamina < 1.0
 	_stamina.value = rider.stamina
 	_prompt.text = _prompt_text()
+	_power.visible = rider.mount != null
+	_power.text = "%s  moc: %s" % [power_key, rider.dragon.breath.label]
+	_power.modulate = rider.dragon.breath.color.lightened(0.35)
 	if controls.just_pressed(&"sheet"):
 		_toggle_sheet()
 	if not is_sheet_open:

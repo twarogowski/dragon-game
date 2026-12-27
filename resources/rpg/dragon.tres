@@ -25,7 +25,7 @@ hint = "Ostrzejsze skręty i lepsze przyspieszenie."
 script = ExtResource("1")
 id = &"power"
 label = "Moc"
-hint = "Większy i dłuższy płomień."
+hint = "Większy zasięg ognia, iskier i innych mocy."
 
 [resource]
 script = ExtResource("2")

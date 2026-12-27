@@ -28,6 +28,7 @@ var is_sprinting: bool = false
 var _tired: bool = false
 
 @onready var model: RiderModel = $Model
+@onready var effects: PowerEffects = $Effects
 @onready var _shape: CollisionShape3D = $Shape
 
 
@@ -117,10 +118,11 @@ func sprint_time() -> float:
 
 
 func _move(delta: float) -> void:
-	var move := Vector2.ZERO if resting else controls.move()
+	var stunned := resting or effects.is_shocked()
+	var move := Vector2.ZERO if stunned else controls.move()
 	rotate_y(-move.x * deg_to_rad(settings.turn_speed) * delta)
 
-	var wants_sprint := not resting and controls.is_held(&"fire") and move.y < 0.0
+	var wants_sprint := not stunned and controls.is_held(&"fire") and move.y < 0.0
 	is_sprinting = wants_sprint and not _tired
 	if is_sprinting:
 		stamina = maxf(stamina - delta / sprint_time(), 0.0)
@@ -130,6 +132,7 @@ func _move(delta: float) -> void:
 		_tired = _tired and stamina < TIRED_UNTIL
 
 	var target := -move.y * (sprint_speed() if is_sprinting else walk_speed())
+	target *= effects.speed_factor()
 	if move.y > 0.0:
 		target *= 0.6  # tyłem idzie się wolniej
 	var flat := -global_basis.z * target
@@ -137,7 +140,7 @@ func _move(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, flat.x, grip * delta)
 	velocity.z = move_toward(velocity.z, flat.z, grip * delta)
 	velocity.y -= settings.gravity * delta
-	if is_on_floor() and not resting and controls.just_pressed(&"up"):
+	if is_on_floor() and not stunned and controls.just_pressed(&"up"):
 		velocity.y = sqrt(2.0 * settings.gravity * jump_height())
 	move_and_slide()
 

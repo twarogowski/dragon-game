@@ -1,8 +1,12 @@
 extends Node
 ## Scena startowa: wspólny świat i dwa widoki obok siebie.
 
+## Czy moce smoków działają na drugiego gracza. Wyłącz, gdy ktoś się obrazi.
+@export var powers_hit_players: bool = true
+
 
 func _ready() -> void:
+	PowerEffects.allowed = powers_hit_players
 	# Świat rysują widoki graczy, więc główne okno nie musi robić tego trzeci raz.
 	get_tree().root.disable_3d = true
 

@@ -99,11 +99,11 @@ func test_fire_only_while_key_is_held() -> void:
 	await _start()
 	set_key(KEY_F, true)
 	await steps(5)
-	check(one.is_firing and one.fire.active, "smok nie zieje ogniem")
+	check(one.is_firing and one.breath.active, "smok nie zieje ogniem")
 	check(not two.is_firing, "drugi smok zieje klawiszem pierwszego")
 	set_key(KEY_F, false)
 	await steps(5)
-	check(not one.is_firing and not one.fire.active, "ogień nie gaśnie")
+	check(not one.is_firing and not one.breath.active, "ogień nie gaśnie")
 	await _stop()
 
 

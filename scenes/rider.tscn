@@ -5,12 +5,13 @@
 [ext_resource type="PackedScene" path="res://assets/models/rider.glb" id="3"]
 [ext_resource type="Resource" path="res://resources/rider_movement.tres" id="4"]
 [ext_resource type="Resource" path="res://resources/riders/human_red.tres" id="5"]
+[ext_resource type="Script" path="res://scripts/powers/power_effects.gd" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
 height = 1.7
 
-[node name="Rider" type="CharacterBody3D"]
+[node name="Rider" type="CharacterBody3D" groups=["power_target"]]
 process_priority = 1
 collision_mask = 3
 script = ExtResource("1")
@@ -24,3 +25,7 @@ shape = SubResource("shape")
 
 [node name="Model" parent="." instance=ExtResource("3")]
 script = ExtResource("2")
+
+[node name="Effects" type="Node" parent="." node_paths=PackedStringArray("model")]
+script = ExtResource("6")
+model = NodePath("../Model")

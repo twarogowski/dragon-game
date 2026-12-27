@@ -55,7 +55,7 @@ func test_attributes_change_flight_of_one_dragon() -> void:
 	)
 	check(one.flight.turn_speed > base.turn_speed, "zwinność nie działa")
 	check(one.flight.climb_speed > base.climb_speed, "siła nie działa")
-	check(one.fire.power > 1.0, "moc nie działa")
+	check(one.breath.strength > 1.0, "moc nie działa")
 	check(two.flight.max_speed == before and base.max_speed == before, "zmienił się inny smok")
 	await _stop()
 

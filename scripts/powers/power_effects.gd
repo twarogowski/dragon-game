@@ -1,0 +1,75 @@
+class_name PowerEffects
+extends Node
+## Co się dzieje z trafionym smokiem lub jeźdźcem. Nikt nie ginie, efekty same mijają.
+
+signal hit(id: StringName)
+
+const DURATION: Dictionary[StringName, float] = {&"fire": 3.0, &"lightning": 1.3}
+## Po porażeniu przez chwilę nie można porazić znowu, żeby dało się uciec.
+const SHOCK_REST := 2.5
+const BURN_SLOWDOWN := 0.6
+
+## Wyłącza trafianie innych graczy. Ustawia to scena główna.
+static var allowed: bool = true
+
+@export var model: Node3D
+
+var _left: Dictionary[StringName, float] = {}
+var _shock_rest: float = 0.0
+var _overlay := StandardMaterial3D.new()
+var _parts: Array[MeshInstance3D] = []
+
+
+func _ready() -> void:
+	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		_parts.append(node)
+
+
+func _physics_process(delta: float) -> void:
+	_shock_rest = maxf(_shock_rest - delta, 0.0)
+	if _left.is_empty():
+		return
+	for id: StringName in _left.keys():
+		_left[id] -= delta
+		if _left[id] <= 0.0:
+			_left.erase(id)
+	_paint()
+
+
+func apply(id: StringName) -> void:
+	if not allowed or not DURATION.has(id):
+		return
+	if id == &"lightning":
+		if _shock_rest > 0.0:
+			return
+		_shock_rest = DURATION[id] + SHOCK_REST
+	var is_new := not _left.has(id)
+	_left[id] = DURATION[id]
+	if is_new:
+		hit.emit(id)
+	_paint()
+
+
+func is_burned() -> bool:
+	return _left.has(&"fire")
+
+
+func is_shocked() -> bool:
+	return _left.has(&"lightning")
+
+
+func speed_factor() -> float:
+	return BURN_SLOWDOWN if is_burned() else 1.0
+
+
+## Trafiony wygląda na osmalonego albo miga od prądu.
+func _paint() -> void:
+	if is_shocked():
+		var flash := 0.75 if int(_left[&"lightning"] * 18.0) % 2 == 0 else 0.1
+		_overlay.albedo_color = Color(0.6, 0.9, 1.0, flash)
+	elif is_burned():
+		_overlay.albedo_color = Color(0.03, 0.02, 0.02, 0.7 * minf(_left[&"fire"], 1.0))
+	for part in _parts:
+		part.material_overlay = _overlay if not _left.is_empty() else null
