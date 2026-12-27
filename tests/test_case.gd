@@ -11,6 +11,12 @@ func check(condition: bool, message: String) -> void:
 		failures.append(message)
 
 
+## Czeka podaną liczbę kroków fizyki (60 kroków to sekunda gry).
+func steps(count: int) -> void:
+	for i in count:
+		await tree.physics_frame
+
+
 ## Udaje wciśnięcie lub puszczenie klawisza (położenie jak na klawiaturze QWERTY).
 func set_key(key: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()

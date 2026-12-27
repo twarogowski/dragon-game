@@ -1,5 +1,5 @@
 extends SceneTree
-## Uruchamia wszystkie testy: godot --headless --path . -s tests/run_tests.gd
+## Uruchamia wszystkie testy: godot --headless --fixed-fps 60 --path . -s tests/run_tests.gd
 ## Test nie przechodzi także wtedy, gdy silnik zgłosi w jego trakcie błąd.
 
 

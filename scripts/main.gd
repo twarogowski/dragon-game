@@ -1,5 +1,14 @@
-extends Node3D
-## Scena startowa.
+extends Node
+## Scena startowa: wspólny świat i dwa widoki obok siebie.
+
+
+func _ready() -> void:
+	# Świat rysują widoki graczy, więc główne okno nie musi robić tego trzeci raz.
+	get_tree().root.disable_3d = true
+
+
+func _exit_tree() -> void:
+	get_tree().root.disable_3d = false
 
 
 func _unhandled_input(event: InputEvent) -> void:

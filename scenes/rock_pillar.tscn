@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/rock_albedo.webp" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/rock_normal.webp" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="rock"]
+albedo_texture = ExtResource("1")
+roughness = 0.85
+normal_enabled = true
+normal_texture = ExtResource("2")
+uv1_scale = Vector3(0.16, 0.16, 0.16)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="CylinderMesh" id="mesh"]
+material = SubResource("rock")
+top_radius = 4.0
+bottom_radius = 6.0
+height = 30.0
+radial_segments = 11
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="shape"]
+height = 30.0
+radius = 5.0
+
+[node name="RockPillar" type="StaticBody3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
