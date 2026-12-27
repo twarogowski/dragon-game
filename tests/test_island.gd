@@ -55,3 +55,22 @@ func test_objects_stand_on_the_ground() -> void:
 			island.height_at(node.global_position) > 0.0 or node is XpRing, "%s w morzu" % node.name
 		)
 	await _stop()
+
+
+func test_sea_surrounds_island_but_not_its_middle() -> void:
+	await _start()
+	var over_start := 0
+	var area := 0.0
+	for node in island.find_children("*", "MeshInstance3D", true, false):
+		var plane := (node as MeshInstance3D).mesh as PlaneMesh
+		if plane == null or not plane.material is ShaderMaterial:
+			continue
+		area += plane.size.x * plane.size.y
+		var middle := Vector2(plane.center_offset.x, plane.center_offset.z)
+		if Rect2(middle - plane.size / 2, plane.size).has_point(Vector2(1, 36)):
+			over_start += 1
+		var waves: float = plane.material.get_shader_parameter("wave_height")
+		check(waves == island.sea.wave_height, "ustawienia morza nie trafiły do wody")
+	check(over_start == 0, "morze jest rysowane pod łąką")
+	check(area > 0.9 * Island.SEA_SIZE * Island.SEA_SIZE, "w morzu są dziury: %s m2" % area)
+	await _stop()

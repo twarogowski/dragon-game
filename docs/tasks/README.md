@@ -20,3 +20,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-013 | Tekstury świata i smoków oraz ich generator | 1 | – | Zrobione |
 | T-014 | Wymienne moce smoków: ogień i iskry elektryczne | 1 | T-008 | Zrobione |
 | T-015 | Niebo i pory dnia: gwiazdy, księżyc, meteory | 1 | T-006 | Zrobione |
+| T-016 | Realistyczne morze: fale, przybój, piana i odbicie nieba | 1 | T-006, T-015 | Zrobione |
