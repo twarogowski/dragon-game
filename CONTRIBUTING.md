@@ -11,7 +11,27 @@
 - `gdlint` i `gdformat`: `uv tool install gdtoolkit==4.8.0`.
 - Opcjonalnie VS Code z rozszerzeniem `geequlim.godot-tools`.
 
-Projektu Godota jeszcze nie ma. Polecenia uruchamiania i testów dodamy razem z nim (T-004).
+### Polecenia
+Uruchamiaj je w głównym folderze repozytorium.
+
+```bash
+godot --headless --path . --import                   # raz po pobraniu i po dodaniu plików
+godot --path .                                       # gra
+godot --path . --editor                              # edytor
+godot --headless --path . -s tests/run_tests.gd      # testy bez okna
+gdformat scripts tests && gdlint scripts tests       # formatowanie i kontrola kodu
+```
+
+### Układ projektu
+| Folder | Zawartość |
+|---|---|
+| `scenes/` | sceny; gra startuje od `main.tscn` |
+| `scripts/` | kod gry |
+| `tests/` | testy: plik `test_*.gd`, który rozszerza `TestCase`, z metodami `test_*` |
+| `assets/` | tekstury i modele |
+| `tools/` | generatory uruchamiane poza grą |
+
+Klawisze zmieniamy w edytorze: Projekt > Ustawienia projektu > Mapa wejść. Kod gry pyta o czynności przez `PlayerInput`, a nie o konkretne klawisze.
 
 ## Branche i PR-y
 1. Weź zadanie z [rejestru](docs/tasks/README.md) albo dopisz nowe.
