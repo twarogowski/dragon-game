@@ -48,14 +48,27 @@ func _physics_process(delta: float) -> void:
 			dismount()
 		elif can_mount():
 			mount_up()
+		elif can_feed():
+			dragon.taming.feed(profile)
 	if mount == null:
 		_move(delta)
+		_scare_wary_dragon()
 	model.sitting = mount != null
 	model.speed = 0.0 if mount else Vector2(velocity.x, velocity.z).length()
 	model.airborne = mount == null and not is_on_floor()
 
 
 func can_mount() -> bool:
+	return is_near_dragon() and dragon.taming.is_tame()
+
+
+func can_feed() -> bool:
+	if not is_near_dragon() or dragon.taming.is_tame() or dragon.taming.is_scared():
+		return false
+	return profile != null and profile.fish > 0
+
+
+func is_near_dragon() -> bool:
 	if mount or dragon == null or dragon.pilot or dragon.is_flying():
 		return false
 	return global_position.distance_to(dragon.global_position) <= settings.mount_distance
@@ -127,6 +140,13 @@ func _move(delta: float) -> void:
 	if is_on_floor() and not resting and controls.just_pressed(&"up"):
 		velocity.y = sqrt(2.0 * settings.gravity * jump_height())
 	move_and_slide()
+
+
+func _scare_wary_dragon() -> void:
+	if not is_sprinting or dragon == null:
+		return
+	if global_position.distance_to(dragon.global_position) < dragon.taming.scare_distance:
+		dragon.taming.scare()
 
 
 func _bonus(id: StringName, per_point: float) -> float:

@@ -20,6 +20,7 @@ var is_sheet_open: bool = false
 var _rows: Array[Dictionary] = []  # growth, id, label
 var _headers: Dictionary[Growth, Label] = {}
 var _selected: int = 0
+var _toast_tween: Tween
 
 @onready var _help: Label = $Help
 @onready var _bars: Dictionary[Growth, Array] = {
@@ -28,6 +29,7 @@ var _selected: int = 0
 }
 @onready var _notice: Label = $Bars/Notice
 @onready var _fish: Label = $Bars/Fish
+@onready var _trust: Label = $Bars/Trust
 @onready var _toast: Label = $Toast
 @onready var _prompt: Label = $Prompt
 @onready var _stamina: ProgressBar = $Stamina
@@ -44,6 +46,8 @@ func _ready() -> void:
 		growth.changed.connect(_refresh)
 		growth.leveled_up.connect(_on_leveled_up.bind(growth))
 	profile.fish_changed.connect(func(_count: int) -> void: _refresh())
+	rider.dragon.taming.changed.connect(_refresh)
+	rider.dragon.taming.tamed.connect(_show_toast.bind("Smok ci zaufał!"))
 	_refresh()
 
 
@@ -51,11 +55,7 @@ func _process(_delta: float) -> void:
 	_help.text = help_on_dragon if rider.mount else help_on_foot
 	_stamina.visible = rider.mount == null and rider.stamina < 1.0
 	_stamina.value = rider.stamina
-	_prompt.text = ""
-	if rider.can_mount():
-		_prompt.text = "%s  wsiądź na smoka" % interact_key
-	elif rider.can_dismount():
-		_prompt.text = "%s  zsiądź" % interact_key
+	_prompt.text = _prompt_text()
 	if controls.just_pressed(&"sheet"):
 		_toggle_sheet()
 	if not is_sheet_open:
@@ -66,6 +66,20 @@ func _process(_delta: float) -> void:
 		_refresh()
 	if controls.just_pressed(&"fire") or controls.just_pressed(&"right"):
 		_rows[_selected].growth.raise(_rows[_selected].id)
+
+
+func _prompt_text() -> String:
+	if rider.can_mount():
+		return "%s  wsiądź na smoka" % interact_key
+	if rider.can_dismount():
+		return "%s  zsiądź" % interact_key
+	if rider.can_feed():
+		return "%s  daj smokowi rybę" % interact_key
+	if rider.dragon.taming.is_scared():
+		return "Smok się spłoszył. Podejdź spokojnie, bez biegania."
+	if rider.is_near_dragon():
+		return "Smok ci nie ufa. Przynieś mu rybę."
+	return ""
 
 
 func _toggle_sheet() -> void:
@@ -105,6 +119,10 @@ func _refresh() -> void:
 			% [growth.sheet.title.to_upper(), growth.level, growth.points]
 		)
 	_fish.text = "Ryby: %d" % profile.fish
+	var taming := rider.dragon.taming
+	_trust.visible = not taming.is_tame()
+	_trust.text = "Zaufanie: " + "♥".repeat(taming.trust)
+	_trust.text += "♡".repeat(maxi(taming.fish_needed - taming.trust, 0))
 	_notice.text = "%s  karta postaci" % sheet_key
 	if waiting > 0:
 		_notice.text += "  (wolne punkty: %d)" % waiting
@@ -126,8 +144,14 @@ func _refresh() -> void:
 
 
 func _on_leveled_up(level: int, growth: Growth) -> void:
-	_toast.text = "%s: poziom %d!" % [growth.sheet.title, level]
+	_show_toast("%s: poziom %d!" % [growth.sheet.title, level])
+
+
+func _show_toast(text: String) -> void:
+	_toast.text = text
+	if _toast_tween:
+		_toast_tween.kill()
 	_toast.modulate.a = 1.0
-	var tween := create_tween()
-	tween.tween_interval(1.6)
-	tween.tween_property(_toast, "modulate:a", 0.0, 0.8)
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(1.6)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.8)

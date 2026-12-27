@@ -93,6 +93,8 @@ func test_attributes_improve_rider() -> void:
 func test_mount_fly_land_and_dismount() -> void:
 	await _start()
 	var dragon := one.dragon
+	dragon.taming.tame_now()
+	two.dragon.taming.tame_now()
 	await _tap(KEY_E)
 	check(one.mount == dragon and dragon.pilot == one, "jeździec nie wsiadł")
 	check(two.mount == null, "drugi jeździec też wsiadł")
@@ -115,6 +117,7 @@ func test_mount_fly_land_and_dismount() -> void:
 
 func test_cannot_mount_from_far_away() -> void:
 	await _start()
+	one.dragon.taming.tame_now()
 	await _to_meadow(one)
 	await _tap(KEY_E)
 	check(one.mount == null, "jeździec wsiadł z daleka")
