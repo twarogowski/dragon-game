@@ -18,7 +18,7 @@ Uruchamiaj je w głównym folderze repozytorium.
 godot --headless --path . --import                   # raz po pobraniu i po dodaniu plików
 godot --path .                                       # gra
 godot --path . --editor                              # edytor
-godot --headless --path . -s tests/run_tests.gd      # testy bez okna
+godot --headless --fixed-fps 60 --path . -s tests/run_tests.gd  # testy bez okna
 gdformat scripts tests && gdlint scripts tests       # formatowanie i kontrola kodu
 ```
 
@@ -27,9 +27,12 @@ gdformat scripts tests && gdlint scripts tests       # formatowanie i kontrola k
 |---|---|
 | `scenes/` | sceny; gra startuje od `main.tscn` |
 | `scripts/` | kod gry |
+| `resources/` | ustawienia i wygląd do zmiany w edytorze, np. `dragon_flight.tres` i `skin_*.tres` |
 | `tests/` | testy: plik `test_*.gd`, który rozszerza `TestCase`, z metodami `test_*` |
 | `assets/` | tekstury i modele |
 | `tools/` | generatory uruchamiane poza grą |
+
+Model smoka powstaje ze skryptu: `blender --background --factory-startup --python tools/models/generate_dragon.py`.
 
 Klawisze zmieniamy w edytorze: Projekt > Ustawienia projektu > Mapa wejść. Kod gry pyta o czynności przez `PlayerInput`, a nie o konkretne klawisze.
 

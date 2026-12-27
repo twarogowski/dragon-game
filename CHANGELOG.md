@@ -9,5 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Roadmapa, rejestr zadań i rejestr decyzji architektonicznych.
 - Zatwierdzony plan etapu 1.
 - Osiem bezszwowych tekstur (trawa, skała, piasek, woda, kora, liście, czerwone i niebieskie łuski) oraz ich generator.
-- Projekt Godota ze sceną próbną: dwóch graczy steruje pionkami na jednej klawiaturze.
+- Projekt Godota ze sterowaniem dla dwóch graczy na jednej klawiaturze.
+- Czerwony i niebieski smok: chodzenie, start, lot, nurkowanie, lądowanie i zianie ogniem.
+- Podstawowy podzielony ekran z kamerą lecącą za smokiem i tor ze skalnych słupów.
 - Testy uruchamiane bez okna.

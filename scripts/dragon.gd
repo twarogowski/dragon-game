@@ -1,0 +1,121 @@
+class_name Dragon
+extends CharacterBody3D
+## Smok: chodzi, startuje, lata, ląduje i zieje ogniem.
+
+signal took_off
+signal landed
+
+enum State { GROUNDED, FLYING }
+
+const TAKE_OFF_SPEED := 7.0
+const FALL_TIME := 0.2  # po tylu sekundach bez podłoża smok rozkłada skrzydła
+
+@export_range(1, 2) var player_id: int = 1
+@export var flight: FlightSettings
+@export var skin: DragonSkin
+## Promień świata: za tą granicą wiatr spycha smoka z powrotem.
+@export var world_radius: float = 150.0
+
+var controls: PlayerInput
+var state := State.GROUNDED
+var speed: float = 0.0
+var is_firing: bool = false
+
+var _turn: float = 0.0
+var _air_time: float = 0.0
+
+@onready var model: DragonModel = $Model
+@onready var fire: FireBreath = $Model/Dragon/Head/FireBreath
+
+
+func _ready() -> void:
+	controls = PlayerInput.new(player_id)
+	if skin:
+		skin.apply_to(model)
+
+
+func _physics_process(delta: float) -> void:
+	var move := controls.move()
+	var climb := controls.climb()
+	_turn = move_toward(_turn, move.x, 4.0 * delta)
+	rotate_y(-_turn * deg_to_rad(flight.turn_speed) * delta)
+
+	if state == State.FLYING:
+		_fly(move, climb, delta)
+	else:
+		_walk(move, climb, delta)
+
+	is_firing = controls.is_held(&"fire")
+	fire.active = is_firing
+	_update_model(delta)
+
+
+func is_flying() -> bool:
+	return state == State.FLYING
+
+
+func forward() -> Vector3:
+	return -global_basis.z
+
+
+func _fly(move: Vector2, climb: float, delta: float) -> void:
+	var target := flight.cruise_speed
+	if move.y < 0.0:
+		target = lerpf(target, flight.max_speed, -move.y)
+	else:
+		target = lerpf(target, 0.0, move.y)
+	target += flight.dive_bonus * maxf(-climb, 0.0) * (1.0 - maxf(move.y, 0.0))
+	speed = move_toward(speed, target, flight.acceleration * delta)
+
+	var lift := climb * (flight.climb_speed if climb > 0.0 else flight.dive_speed)
+	var vertical := lerpf(velocity.y, lift, 1.0 - exp(-4.0 * delta))
+	if global_position.y >= flight.max_height:
+		vertical = minf(vertical, 0.0)
+	velocity = forward() * speed + Vector3.UP * vertical + _wind()
+	move_and_slide()
+
+	if is_on_floor() and climb <= 0.0:
+		state = State.GROUNDED
+		_air_time = 0.0
+		landed.emit()
+	elif is_on_wall():
+		speed = minf(speed, get_real_velocity().length())
+
+
+func _walk(move: Vector2, climb: float, delta: float) -> void:
+	# Po lądowaniu smok wyhamowuje, zamiast stanąć w miejscu.
+	speed = move_toward(speed, -move.y * flight.walk_speed, 22.0 * delta)
+	velocity = forward() * speed + Vector3.UP * (velocity.y - flight.gravity * delta) + _wind()
+	if climb > 0.0:
+		_take_off(TAKE_OFF_SPEED)
+	move_and_slide()
+	_air_time = 0.0 if is_on_floor() else _air_time + delta
+	if state == State.GROUNDED and _air_time > FALL_TIME:
+		_take_off(velocity.y)
+
+
+func _take_off(vertical: float) -> void:
+	state = State.FLYING
+	velocity.y = vertical
+	took_off.emit()
+
+
+func _wind() -> Vector3:
+	var flat := Vector3(global_position.x, 0.0, global_position.z)
+	return -flat.normalized() * maxf(flat.length() - world_radius, 0.0) * 1.5
+
+
+func _update_model(delta: float) -> void:
+	var flying := is_flying()
+	var bank := -_turn * deg_to_rad(flight.bank_angle) if flying else 0.0
+	var pitch := 0.0
+	if flying:
+		pitch = clampf(velocity.y / flight.climb_speed, -1.0, 1.0) * deg_to_rad(flight.pitch_angle)
+	var ease_out := 1.0 - exp(-6.0 * delta)
+	model.rotation.z = lerp_angle(model.rotation.z, bank, ease_out)
+	model.rotation.x = lerp_angle(model.rotation.x, pitch, ease_out)
+	model.flying = flying
+	model.effort = clampf(velocity.y / flight.climb_speed, -1.0, 1.0)
+	model.walk_speed = 0.0 if flying else speed
+	model.turn = _turn
+	model.roaring = is_firing

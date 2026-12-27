@@ -12,9 +12,9 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-005 | Eksport i sprawdzenie na Linuksie i Windowsie | 0 | T-004 | Do zrobienia |
 | T-006 | Wyspa: teren, woda, drzewa, niebo | 1 | T-004 | Do zrobienia |
 | T-007 | Jeździec: ruch i podnoszenie ryb | 1 | T-004 | Do zrobienia |
-| T-008 | Smok: latanie, lądowanie, ogień | 1 | T-004 | Do zrobienia |
+| T-008 | Smok: latanie, lądowanie, ogień | 1 | T-004 | Zrobione |
 | T-009 | Oswajanie, wsiadanie i zsiadanie | 1 | T-007, T-008 | Do zrobienia |
 | T-010 | System questów i quest „pięć pochodni” | 1 | T-008 | Do zrobienia |
 | T-011 | Rozwój: doświadczenie i poziomy jeźdźca oraz smoka | 1 | T-007, T-008, T-010 | Do zrobienia |
-| T-012 | Podzielony ekran i złożenie całości | 1 | T-006, T-009, T-010, T-011 | Do zrobienia |
+| T-012 | Podzielony ekran (podstawa gotowa w T-008) i złożenie całości | 1 | T-006, T-009, T-010, T-011 | Do zrobienia |
 | T-013 | Tekstury świata i smoków oraz ich generator | 1 | – | Zrobione |
