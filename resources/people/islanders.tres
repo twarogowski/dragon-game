@@ -23,6 +23,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/tikitorch.glb" id="m_tikitorch"]
 [ext_resource type="PackedScene" path="res://assets/models/islander_warrior.glb" id="warrior"]
 [ext_resource type="Resource" path="res://resources/people/islander_warrior.tres" id="warrior_look"]
+[ext_resource type="PackedScene" path="res://assets/models/chiefhouse.glb" id="h_chiefhouse"]
+[ext_resource type="PackedScene" path="res://assets/models/roundhouse.glb" id="h_roundhouse"]
 
 [sub_resource type="Resource" id="heiau"]
 script = ExtResource("item")
@@ -90,6 +92,16 @@ near = 0.3
 far = 1.1
 facing = 2
 
+[sub_resource type="Resource" id="kind_chiefhouse"]
+script = ExtResource("item")
+model = ExtResource("h_chiefhouse")
+size = Vector3(7.4, 6, 9.4)
+
+[sub_resource type="Resource" id="kind_roundhouse"]
+script = ExtResource("item")
+model = ExtResource("h_roundhouse")
+size = Vector3(4, 3.6, 4)
+
 [resource]
 script = ExtResource("1")
 id = &"islanders"
@@ -112,3 +124,4 @@ warriors = 4
 victory = PackedStringArray("I nie wracaj!", "Wyspa jest nasza!", "Kto następny?", "Jesteśmy kwita!")
 stories = PackedStringArray("Nasi przodkowie przypłynęli tu na czółnach, patrząc w gwiazdy.", "Wulkan mruczy, gdy jest głodny. Wtedy tańczymy, żeby się uspokoił.", "Wikingowie przypływają kraść ryby. Ale mamy włócznie!", "Żółwie przynoszą szczęście. Nie strasz ich smokiem!", "Podobno na lodowej wyspie woda strzela prosto z ziemi.", "Twój smok lubi ryby? Nasz piec ziemny piecze najlepsze!", "Nocą, gdy świeci zorza, słychać bębny naszych dziadków.", "Znicze na szczytach zapali tylko smoczy ogień.")
 talks = PackedStringArray("Idziesz popływać na desce?|Jasne, dziś są świetne fale!", "Kto zjadł moje kokosy?|To na pewno papuga!", "Słyszałeś, jak wulkan ryczał?|Myślałem, że to ty chrapiesz!", "Widziałaś tego smoka?|Tak! Jest większy niż nasza chata!", "Wikingowie znowu coś knują.|Niech tylko spróbują!", "Kiedy będzie obiad?|Jak się upiecze. Nie podglądaj!", "Zatańczysz dziś przy ognisku?|Tylko jeśli ty zagrasz na bębnie!", "Umiesz rozmawiać z żółwiami?|Umiem. Tylko bardzo wolno odpowiadają.")
+other_houses = Array[ExtResource("item")]([SubResource("kind_chiefhouse"), SubResource("kind_roundhouse")])

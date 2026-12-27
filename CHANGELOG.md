@@ -30,3 +30,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Zwierzęta: żółwie, papugi, foki, niedźwiedzie polarne i mewy. Na lodowej wyspie są też gejzery i kryształy lodu.
 - Wojownicy wyspiarzy bronią wioski przed wikingami i oddają graczowi, który ją zaatakuje.
 - Dymki na ekranie: mieszkańcy rozmawiają ze sobą, a wyspiarza można zagadnąć klawiszem akcji.
+- Więcej przyrody: rzeki z wodospadami, lawa płynąca do morza, czarna plaża, rafa koralowa, kwitnące drzewa, paprocie, trawa 3D, bazaltowe kolumny, jaskinia lodowa, maskonury i wieloryby.
+- Wioski mają różne domy: dom wodza, okrągłe chatki i domy z darni.

@@ -8,3 +8,4 @@ noise_seed = 33
 radius = 240.0
 peaks = Array[Vector4]([Vector4(-70, -95, 120, 120), Vector4(60, -130, 88, 90), Vector4(-165, 25, 70, 80), Vector4(150, -30, 62, 75), Vector4(110, 130, 40, 60)])
 meadow = Vector4(-10, 75, 6, 66)
+river_start = Vector2(-38, -50)

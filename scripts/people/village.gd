@@ -236,7 +236,13 @@ func _build_houses() -> void:
 		var turn := (i + 0.5) * TAU / houses + _rng.randf_range(-0.1, 0.1)
 		var away := radius * _rng.randf_range(0.92, 1.12)
 		var spot := global_position + Vector3(cos(turn), 0, sin(turn)) * away
-		var house := _place(culture.house, spot, _facing(spot), culture.house_size)
+		var model := culture.house
+		var size := culture.house_size
+		if i % 2 == 0 and not culture.other_houses.is_empty():
+			var kind := culture.other_houses[(i / 2) % culture.other_houses.size()]
+			model = kind.model
+			size = kind.size
+		var house := _place(model, spot, _facing(spot), size)
 		house.scale = Vector3.ONE * _rng.randf_range(0.88, 1.12)
 
 

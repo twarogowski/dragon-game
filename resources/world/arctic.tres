@@ -1,6 +1,18 @@
 [gd_resource type="Resource" script_class="ClimateZone" format=3]
 
 [ext_resource type="Script" path="res://scripts/world/climate_zone.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/scatter_item.gd" id="2"]
+
+[sub_resource type="Resource" id="i0"]
+script = ExtResource("2")
+model = "basalt"
+count = 46
+tint = Color(0.5, 0.55, 0.66, 1)
+scale_from = 0.9
+scale_to = 2.2
+low = -1.5
+high = 3.0
+flatness = 0.0
 
 [resource]
 script = ExtResource("1")
@@ -19,3 +31,6 @@ boulder_count = 150
 iceberg_count = 60
 crystal_count = 110
 snowfall = true
+extras = Array[ExtResource("2")]([SubResource("i0")])
+river_color = Color(0.663, 0.863, 0.949, 1)
+river_speed = 0.0

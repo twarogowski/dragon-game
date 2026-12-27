@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/fishrack.glb" id="m_fishrack"]
 [ext_resource type="PackedScene" path="res://assets/models/sledge.glb" id="m_sledge"]
 [ext_resource type="PackedScene" path="res://assets/models/palisade.glb" id="m_fence"]
+[ext_resource type="PackedScene" path="res://assets/models/turfhouse.glb" id="h_turfhouse"]
 
 [sub_resource type="Resource" id="watchtower"]
 script = ExtResource("item")
@@ -75,6 +76,11 @@ near = 0.5
 far = 1.2
 facing = 2
 
+[sub_resource type="Resource" id="kind_turfhouse"]
+script = ExtResource("item")
+model = ExtResource("h_turfhouse")
+size = Vector3(6.6, 4.5, 8.4)
+
 [resource]
 script = ExtResource("1")
 id = &"vikings"
@@ -93,3 +99,4 @@ items = Array[ExtResource("item")]([SubResource("watchtower"), SubResource("forg
 fence = ExtResource("m_fence")
 victory = PackedStringArray("Ha, ha, ha!", "Moja ryba!", "I po krzyku!", "Leżysz!")
 talks = PackedStringArray("Zimno mi w uszy.|To załóż hełm, głuptasie!", "Kto wypił cały miód?|Nie ja! Hik!", "Widziałeś niedźwiedzia?|To była moja żona w futrze!", "Płyniemy jutro na wyprawę?|A kto umie sterować?", "Mój topór jest większy.|A mój ostrzejszy!", "Boisz się smoków?|Ja? Nigdy! Gdzie smok?!", "Co jest napisane na tym kamieniu?|Olaf tu był.", "Znowu ryba na obiad?|I na śniadanie. I na kolację.")
+other_houses = Array[ExtResource("item")]([SubResource("kind_turfhouse")])

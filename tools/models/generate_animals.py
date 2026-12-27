@@ -1,4 +1,4 @@
-"""Buduje zwierzęta: turtle, seal, bear, bird oraz kryształy lodu icecrystals (.glb).
+"""Buduje zwierzęta: turtle, seal, bear, bird, whale oraz kryształy lodu icecrystals (.glb).
 
 Użycie: blender --background --factory-startup --python tools/models/generate_animals.py
 Każde zwierzę ma części Body, Head i kończyny Limb1..Limb4, którymi porusza gra.
@@ -122,6 +122,28 @@ def bird_wing(s):
 
 
 animal("bird", bird_body, bird_head, (0, 0.24, 0.05), [((0.06, 0.05, 0.03), bird_wing(1)), ((-0.06, 0.05, 0.03), bird_wing(-1))])
+
+def whale_body(p):
+    p.tube([(0, -4.6, 0.2, 0.18, 0.2), (0, -3.2, 0.1, 0.55, 0.65), (0, -0.8, 0, 1.25, 1.3), (0, 1.8, 0, 1.4, 1.4),
+            (0, 3.6, 0.1, 1.0, 0.95), (0, 4.6, 0.15, 0.25, 0.2)], sides=18, steps=4, mat="main", belly=False, around=1)
+    p.tube([(0, -1.5, -0.55, 0.7, 0.6), (0, 1.8, -0.35, 1.22, 1.15), (0, 3.6, -0.2, 0.86, 0.75), (0, 4.5, 0.05, 0.2, 0.15)],
+           sides=16, steps=4, mat="second", around=1)
+    p.cone((0, -1.6, 1.1), (0, -2.4, 1.85), 0.35, "main")
+    for s in (-1, 1):  # płetwa ogonowa
+        p.tube([(0, -4.4, 0.2, 0.3, 0.1), (0.9 * s, -5.0, 0.25, 0.42, 0.06), (1.9 * s, -5.5, 0.3, 0.04, 0.02)], sides=8, steps=3, mat="main")
+
+
+def whale_head(p):
+    eyes(p, 1.02, 0, 0, 0.09)
+
+
+def whale_fin(s):
+    def shape(p):
+        p.tube([(0, 0, 0, 0.3, 0.12), (1.3 * s, -0.7, -0.25, 0.32, 0.07), (2.7 * s, -1.7, -0.3, 0.05, 0.03)], sides=8, steps=3, mat="second")
+    return shape
+
+
+animal("whale", whale_body, whale_head, (0, 3.2, 0.1), [((1.1, 2.0, -0.4), whale_fin(1)), ((-1.1, 2.0, -0.4), whale_fin(-1))])
 
 start(["snow"])
 ice = Part("Icecrystals", empty("Root"))
