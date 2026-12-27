@@ -41,7 +41,7 @@ Etapy nie mają dat. Kolejność etapów 2–5 potwierdzamy po zagraniu w poprze
 | Etap | Co dochodzi | Gotowe, gdy |
 |---|---|---|
 | 0. Fundamenty | zasady, decyzje techniczne, szkielet projektu | pusta scena uruchamia się na Linuksie i Windowsie |
-| 1. Pierwszy lot (`0.1.0`) | wyspa, oswajanie, latanie, pierwszy quest, po trzy poziomy jeźdźca i smoka | dwie osoby kończą quest na podzielonym ekranie |
+| 1. Pierwszy lot (`0.1.0`) | wyspa, oswajanie, latanie, pierwszy quest, cechy i poziomy jeźdźca oraz smoka | dwie osoby kończą quest na podzielonym ekranie |
 | 2. Przygoda | postacie z questami, wybór rasy, kreator smoka (budowa, skóra, kolory), moce: elektryczność i trujący gaz, pierwsza waluta, zapis gry, drzewko umiejętności | do ustalenia |
 | 3. Sandbox | surowce, wytwarzanie, budowanie, dzikie zwierzęta, handel i kolejne waluty | do ustalenia |
 | 4. Wielki świat | strefy klimatyczne, latające wyspy z dzikimi smokami, sekrety, przeciwnicy, moc hipnozy | do ustalenia |

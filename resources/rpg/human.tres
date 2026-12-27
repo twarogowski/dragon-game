@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CharacterSheet" format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/attribute.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rpg/character_sheet.gd" id="2"]
+
+[sub_resource type="Resource" id="strength"]
+script = ExtResource("1")
+id = &"strength"
+label = "Siła"
+hint = "Zadziała, gdy jeździec pojawi się w grze."
+
+[sub_resource type="Resource" id="dexterity"]
+script = ExtResource("1")
+id = &"dexterity"
+label = "Zręczność"
+hint = "Zadziała, gdy jeździec pojawi się w grze."
+
+[sub_resource type="Resource" id="endurance"]
+script = ExtResource("1")
+id = &"endurance"
+label = "Wytrzymałość"
+hint = "Zadziała, gdy jeździec pojawi się w grze."
+
+[sub_resource type="Resource" id="wisdom"]
+script = ExtResource("1")
+id = &"wisdom"
+label = "Mądrość"
+hint = "Więcej doświadczenia dla jeźdźca i smoka."
+
+[resource]
+script = ExtResource("2")
+title = "Jeździec"
+attributes = Array[ExtResource("1")]([SubResource("strength"), SubResource("dexterity"), SubResource("endurance"), SubResource("wisdom")])

@@ -13,3 +13,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Czerwony i niebieski smok: chodzenie, start, lot, nurkowanie, lądowanie i zianie ogniem.
 - Podstawowy podzielony ekran z kamerą lecącą za smokiem i tor ze skalnych słupów.
 - Testy uruchamiane bez okna.
+- Rozwój: jeździec i smok mają po cztery cechy, zdobywają doświadczenie i poziomy (do 10), a punkty rozdaje się na karcie postaci.
+- Świecące obręcze, które dają doświadczenie.

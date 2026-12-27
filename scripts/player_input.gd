@@ -5,7 +5,7 @@ extends RefCounted
 
 const PLAYER_COUNT := 2
 const ACTIONS: Array[StringName] = [
-	&"left", &"right", &"forward", &"back", &"up", &"down", &"interact", &"fire"
+	&"left", &"right", &"forward", &"back", &"up", &"down", &"interact", &"fire", &"sheet"
 ]
 
 var player_id: int
@@ -33,3 +33,8 @@ func climb() -> float:
 
 func is_held(action_name: StringName) -> bool:
 	return Input.is_action_pressed(action(action_name))
+
+
+## Prawda tylko w chwili wciśnięcia.
+func just_pressed(action_name: StringName) -> bool:
+	return Input.is_action_just_pressed(action(action_name))

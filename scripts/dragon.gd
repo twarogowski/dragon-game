@@ -7,12 +7,16 @@ signal landed
 
 enum State { GROUNDED, FLYING }
 
+const ATTRIBUTE_BONUS := 0.06  # za każdy dołożony punkt cechy
+const POWER_BONUS := 0.12
 const TAKE_OFF_SPEED := 7.0
 const FALL_TIME := 0.2  # po tylu sekundach bez podłoża smok rozkłada skrzydła
 
 @export_range(1, 2) var player_id: int = 1
 @export var flight: FlightSettings
 @export var skin: DragonSkin
+## Cechy smoka zmieniają lot i ogień. Bez profilu smok lata z ustawieniami z pliku.
+@export var profile: PlayerProfile
 ## Promień świata: za tą granicą wiatr spycha smoka z powrotem.
 @export var world_radius: float = 150.0
 
@@ -20,7 +24,10 @@ var controls: PlayerInput
 var state := State.GROUNDED
 var speed: float = 0.0
 var is_firing: bool = false
+## Smok odpoczywa, gdy gracz ogląda kartę postaci: w powietrzu zawisa, na ziemi stoi.
+var resting: bool = false
 
+var _base_flight: FlightSettings
 var _turn: float = 0.0
 var _air_time: float = 0.0
 
@@ -32,11 +39,18 @@ func _ready() -> void:
 	controls = PlayerInput.new(player_id)
 	if skin:
 		skin.apply_to(model)
+	_base_flight = flight
+	if profile:
+		profile.dragon.changed.connect(_apply_attributes)
+		_apply_attributes()
 
 
 func _physics_process(delta: float) -> void:
 	var move := controls.move()
 	var climb := controls.climb()
+	if resting:
+		move = Vector2(0.0, 1.0 if is_flying() else 0.0)
+		climb = 0.0
 	_turn = move_toward(_turn, move.x, 4.0 * delta)
 	rotate_y(-_turn * deg_to_rad(flight.turn_speed) * delta)
 
@@ -45,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_walk(move, climb, delta)
 
-	is_firing = controls.is_held(&"fire")
+	is_firing = controls.is_held(&"fire") and not resting
 	fire.active = is_firing
 	_update_model(delta)
 
@@ -56,6 +70,22 @@ func is_flying() -> bool:
 
 func forward() -> Vector3:
 	return -global_basis.z
+
+
+## Przelicza lot od wartości z pliku, więc punkty nigdy się nie nakładają.
+func _apply_attributes() -> void:
+	var growth := profile.dragon
+	var speed_bonus := growth.bonus(&"speed", ATTRIBUTE_BONUS)
+	var agility_bonus := growth.bonus(&"agility", ATTRIBUTE_BONUS)
+	var strength_bonus := growth.bonus(&"strength", ATTRIBUTE_BONUS)
+	flight = _base_flight.duplicate()
+	flight.cruise_speed *= speed_bonus
+	flight.max_speed *= speed_bonus
+	flight.turn_speed *= agility_bonus
+	flight.acceleration *= agility_bonus
+	flight.climb_speed *= strength_bonus
+	flight.dive_bonus *= strength_bonus
+	fire.power = growth.bonus(&"power", POWER_BONUS)
 
 
 func _fly(move: Vector2, climb: float, delta: float) -> void:

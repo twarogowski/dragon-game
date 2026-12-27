@@ -21,7 +21,8 @@ func test_every_action_has_a_key() -> void:
 
 func test_keys_are_not_shared() -> void:
 	var keys := _keys(PlayerInput.new(1)) + _keys(PlayerInput.new(2))
-	check(keys.size() == 16, "oczekiwano 16 klawiszy, jest %d" % keys.size())
+	var expected := PlayerInput.ACTIONS.size() * PlayerInput.PLAYER_COUNT
+	check(keys.size() == expected, "oczekiwano %d klawiszy, jest %d" % [expected, keys.size()])
 	for key in keys:
 		check(keys.count(key) == 1, "klawisz użyty dwa razy: %s" % OS.get_keycode_string(key))
 
