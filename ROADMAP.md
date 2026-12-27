@@ -21,14 +21,18 @@ Smoki są różnych typów. Typ wyznacza główną moc:
 | Elektryczność | strzela z paszczy iskrami |
 | Trujący gaz | wydmuchuje chmurę trucizny |
 | Hipnoza | hipnotyzuje ofiary |
-| Przywoływanie żywiołów | wzywa siły natury |
+| Przywoływanie żywiołów | wzywa burzę, falę, trzęsienie ziemi, tornado lub pożar |
 
 Każdego smoka można dostosować:
 
 - **Budowa ciała** i ogólny wygląd.
 - **Skóra:** łuski, pióra albo gładkie ciało.
 - **Kolory.**
-- **Moce.**
+- **Moce:** jeden smok może mieć ich kilka, a gracz wybiera, której używa.
+
+Budowa ciała raczej wpływa na lot: duży smok jest silniejszy, ale wolniejszy, a mały szybki i zwinny. Potwierdzimy to, grając.
+
+Mocy można używać także na drugim graczu.
 
 ## Etapy
 
@@ -58,10 +62,8 @@ Etapy nie mają dat. Kolejność etapów 2–5 potwierdzamy po zagraniu w poprze
 - Czym różnią się rasy: tylko wyglądem czy też umiejętnościami?
 - Czy każda rasa ma własną walutę, czy waluty zależą od krainy?
 - Czy magii uczy się każdy, czy tylko czarodzieje?
-- Ile mocy może mieć jeden smok i czy da się je zmieniać w trakcie gry?
-- Które żywioły przywołują smoki, na przykład burzę, falę, trzęsienie ziemi?
-- Czy budowa ciała wpływa na lot, na przykład duży smok jest silniejszy, ale wolniejszy?
-- Czy mocy można używać przeciw drugiemu graczowi?
+- Ile dokładnie mocy może mieć jeden smok i jak się je zdobywa?
+- Co się dzieje ze smokiem trafionym mocą drugiego gracza i czy da się to wyłączyć?
 - Czy zwierzęta są tylko do oglądania, czy można je oswajać?
 
 ## Pomysły
