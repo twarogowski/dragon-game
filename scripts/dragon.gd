@@ -4,6 +4,7 @@ extends CharacterBody3D
 
 signal took_off
 signal landed
+signal power_changed(power: DragonPower)
 
 enum State { GROUNDED, FLYING }
 
@@ -15,6 +16,8 @@ const FALL_TIME := 0.2  # po tylu sekundach bez podłoża smok rozkłada skrzyd�
 @export_range(1, 2) var player_id: int = 1
 @export var flight: FlightSettings
 @export var skin: DragonSkin
+## Od której mocy smok zaczyna: 0 ogień, 1 iskry.
+@export_range(0, 9) var first_power: int = 0
 ## Cechy smoka zmieniają lot i ogień. Bez profilu smok lata z ustawieniami z pliku.
 @export var profile: PlayerProfile
 ## Promień świata: za tą granicą wiatr spycha smoka z powrotem.
@@ -24,6 +27,9 @@ var controls: PlayerInput
 var state := State.GROUNDED
 var speed: float = 0.0
 var is_firing: bool = false
+## Wszystkie moce smoka i ta, której teraz używa.
+var powers: Array[DragonPower] = []
+var breath: DragonPower
 ## Jeździec, który kieruje smokiem, albo null.
 var pilot: Rider
 
@@ -37,11 +43,15 @@ var _air_time: float = 0.0
 @onready var model: DragonModel = $Model
 @onready var taming: Taming = $Taming
 @onready var seat: Marker3D = $Model/Dragon/Seat
-@onready var fire: FireBreath = $Model/Dragon/Head/FireBreath
+@onready var effects: PowerEffects = $Effects
+@onready var _mouth: Node3D = $Model/Dragon/Head/Mouth
 
 
 func _ready() -> void:
 	controls = PlayerInput.new(player_id)
+	for power: DragonPower in _mouth.get_children():
+		powers.append(power)
+	breath = powers[first_power % powers.size()]
 	if skin:
 		skin.apply_to(model)
 	taming.changed.connect(func() -> void: model.nod())
@@ -64,7 +74,9 @@ func _physics_process(delta: float) -> void:
 		_walk(move, climb, delta)
 
 	is_firing = _wants_fire
-	fire.active = is_firing
+	breath.active = is_firing
+	if is_firing:
+		_hit_targets()
 	_update_model(delta)
 
 
@@ -81,6 +93,26 @@ func _decide() -> void:
 		_move = controls.move()
 		_climb = controls.climb()
 		_wants_fire = controls.is_held(&"fire")
+		if controls.just_pressed(&"power"):
+			next_power()
+	if effects.is_shocked():  # porażony traci panowanie nad lotem
+		_move = Vector2(sin(Time.get_ticks_msec() * 0.03) * 0.8, 0.4)
+		_climb = 0.0
+		_wants_fire = false
+
+
+func next_power() -> void:
+	breath.active = false
+	breath = powers[(powers.find(breath) + 1) % powers.size()]
+	power_changed.emit(breath)
+
+
+func _hit_targets() -> void:
+	for target: Node3D in get_tree().get_nodes_in_group("power_target"):
+		if target == self or target == pilot:
+			continue
+		if breath.reaches(target.global_position + Vector3.UP):
+			target.effects.apply(breath.id)
 
 
 func is_flying() -> bool:
@@ -104,7 +136,8 @@ func _apply_attributes() -> void:
 	flight.acceleration *= agility_bonus
 	flight.climb_speed *= strength_bonus
 	flight.dive_bonus *= strength_bonus
-	fire.power = growth.bonus(&"power", POWER_BONUS)
+	for power in powers:
+		power.strength = growth.bonus(&"power", POWER_BONUS)
 
 
 func _fly(move: Vector2, climb: float, delta: float) -> void:
@@ -114,6 +147,7 @@ func _fly(move: Vector2, climb: float, delta: float) -> void:
 	else:
 		target = lerpf(target, 0.0, move.y)
 	target += flight.dive_bonus * maxf(-climb, 0.0) * (1.0 - maxf(move.y, 0.0))
+	target *= effects.speed_factor()
 	speed = move_toward(speed, target, flight.acceleration * delta)
 
 	var lift := climb * (flight.climb_speed if climb > 0.0 else flight.dive_speed)

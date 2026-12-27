@@ -79,6 +79,9 @@ theme_override_styles/background = SubResource("bar_back")
 theme_override_styles/fill = SubResource("bar_fill")
 show_percentage = false
 
+[node name="Power" type="Label" parent="Bars"]
+label_settings = SubResource("text")
+
 [node name="Trust" type="Label" parent="Bars"]
 label_settings = SubResource("text")
 

@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/lightning_breath.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="bolt"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="ParticleProcessMaterial" id="process"]
+direction = Vector3(0, 0, -1)
+spread = 32.0
+initial_velocity_min = 5.0
+initial_velocity_max = 15.0
+gravity = Vector3(0, -9, 0)
+scale_min = 0.4
+scale_max = 1.2
+color = Color(0.65, 0.9, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="spark"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("spark")
+size = Vector2(0.09, 0.09)
+
+[node name="LightningBreath" type="Node3D"]
+script = ExtResource("1")
+id = &"lightning"
+label = "Iskry"
+color = Color(0.35, 0.7, 1, 1)
+reach = 16.0
+spread = 11.0
+
+[node name="Bolts" type="MeshInstance3D" parent="."]
+visible = false
+material_override = SubResource("bolt")
+cast_shadow = 0
+custom_aabb = AABB(-15, -15, -45, 30, 30, 50)
+
+[node name="Sparks" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 50
+lifetime = 0.45
+local_coords = true
+visibility_aabb = AABB(-8, -8, -12, 16, 16, 14)
+process_material = SubResource("process")
+draw_pass_1 = SubResource("quad")
+
+[node name="Light" type="OmniLight3D" parent="."]
+visible = false
+position = Vector3(0, 0, -3)
+light_color = Color(0.55, 0.8, 1, 1)
+omni_range = 14.0
