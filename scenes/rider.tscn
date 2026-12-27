@@ -12,6 +12,7 @@ height = 1.7
 
 [node name="Rider" type="CharacterBody3D"]
 process_priority = 1
+collision_mask = 3
 script = ExtResource("1")
 settings = ExtResource("4")
 look = ExtResource("5")

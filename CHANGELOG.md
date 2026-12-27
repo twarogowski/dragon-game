@@ -18,3 +18,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Jeździec: człowiek, który chodzi, biega, skacze, zbiera ryby oraz wsiada na smoka i z niego zsiada.
 - Siła, zręczność i wytrzymałość jeźdźca zmieniają skok, tempo i długość biegu.
 - Oswajanie: nieufny smok pozwala wsiąść dopiero po trzech rybach, a bieg w pobliżu go płoszy.
+- Prawdziwa wyspa: góry ze śniegiem, lasy, plaże i morze z pianą zamiast płaskiej łąki.
