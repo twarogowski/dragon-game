@@ -8,6 +8,8 @@ signal cast_failed(reason: String)
 const MAX_MANA := 100.0
 const REGEN := 7.0  # many na sekundę
 const WISDOM_BONUS := 0.08
+const MONSTER_DAMAGE := 1.0  # podmuch rani potwory z lochów
+const GUST_PUSH := 13.0
 
 @export var rider: Rider
 
@@ -87,6 +89,9 @@ func cast() -> bool:
 func _gust(spell: Spell) -> void:
 	for person in _people_near(spell.reach):
 		person.get_hit(rider)
+	for monster in _monsters_near(spell.reach):
+		var way := monster.global_position - rider.global_position
+		monster.take_hit(MONSTER_DAMAGE, way.normalized() * GUST_PUSH)
 	for herd in _herds():
 		herd.scare_away(rider.global_position, spell.reach)
 	SpellWave.burst(rider, spell)
@@ -106,6 +111,8 @@ func _freeze(spell: Spell) -> void:
 			person.freeze(spell.seconds)
 		else:
 			person.effects.apply(&"frost")
+	for monster in _monsters_near(spell.reach):
+		monster.freeze(spell.seconds)
 	for herd in _herds():
 		herd.freeze_near(rider.global_position, spell.reach, spell.seconds)
 	SpellWave.burst(rider, spell)
@@ -129,6 +136,14 @@ func _people_near(reach: float) -> Array[Node]:
 			var other := person as Rider
 			return other != null and PowerEffects.allowed and other.can_be_hit()
 	)
+
+
+func _monsters_near(reach: float) -> Array[Monster]:
+	var found: Array[Monster] = []
+	for monster: Monster in get_tree().get_nodes_in_group("monster"):
+		if monster.global_position.distance_to(rider.global_position) < reach:
+			found.append(monster)
+	return found
 
 
 func _herds() -> Array[Node]:

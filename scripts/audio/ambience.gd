@@ -43,6 +43,11 @@ func _process(delta: float) -> void:
 func listen() -> void:
 	wanted.clear()
 	for traveller in travellers:
+		if not traveller.rider.playing:
+			continue
+		if traveller.rider.fighter.active:
+			_hear(&"cold_wind", 0.35)
+			continue
 		var spot := traveller.rider.global_position
 		var isle := traveller.island
 		var climate := isle.climate if isle else null

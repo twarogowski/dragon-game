@@ -11,11 +11,14 @@ const SPELLS := "res://resources/spells/%s.tres"
 @export var world: Node3D
 @export var quests: QuestLog
 @export var day: DayCycle
+@export var dungeon: Dungeon
 
 ## Null oznacza, że gra niczego nie zapisuje, na przykład w testach.
 var file: SaveFile
 ## Nie było czego wczytać, więc gracze dopiero zaczynają przygodę.
 var is_new_game: bool = false
+## Ilu graczy grało ostatnio.
+var player_count: int = 2
 
 var _left: float = EVERY
 
@@ -88,6 +91,7 @@ func _collect() -> Dictionary:
 		"quests": quests.to_save(),
 		"torches": torches,
 		"islands": islands,
+		"player_count": player_count,
 		"players": [_collect_player(1), _collect_player(2)],
 	}
 
@@ -104,7 +108,7 @@ func _collect_player(id: int) -> Dictionary:
 		"spell": String(rider.magic.selected.id) if rider.magic.selected else "",
 		"trust": dragon.taming.trust,
 		"power": dragon.powers.find(dragon.breath),
-		"rider_place": _place_of(rider),
+		"rider_place": _rider_place(rider),
 		"dragon_place": _place_of(dragon),
 		"map": profile.show_map,
 		"mounted": rider.mount != null,
@@ -113,6 +117,7 @@ func _collect_player(id: int) -> Dictionary:
 
 
 func _restore(data: Dictionary) -> void:
+	player_count = clampi(int(data.get("player_count", 2)), 1, 2)
 	day.hour = float(data.get("hour", day.hour))
 	quests.restore(data.get("quests", {}))
 	for torch: Torch in get_tree().get_nodes_in_group("torch"):
@@ -182,6 +187,14 @@ func _rider(id: int) -> Rider:
 func _place_of(body: Node3D) -> Array[float]:
 	var spot := body.global_position
 	return [spot.x, spot.y, spot.z, body.global_rotation.y]
+
+
+## Kto wyjdzie z gry w lochu, wróci przed jego bramę.
+func _rider_place(rider: Rider) -> Array[float]:
+	if not rider.fighter.active:
+		return _place_of(rider)
+	var door := dungeon.gate.doorstep(rider.player_id - 1)
+	return [door.origin.x, door.origin.y, door.origin.z, door.basis.get_euler().y]
 
 
 func _put_at(body: Node3D, place: Array) -> void:

@@ -2,6 +2,8 @@ class_name ChaseCamera
 extends Camera3D
 ## Kamera podążająca za graczem: blisko jeźdźca, a dalej, gdy leci na smoku.
 
+const WALL_GAP := 0.35
+
 @export var rider: Rider
 @export_group("W locie")
 @export_range(3, 40) var dragon_distance: float = 11.5
@@ -29,7 +31,10 @@ func _physics_process(delta: float) -> void:
 	_zoom = move_toward(_zoom, 1.0 if rider.mount else 0.0, delta * 1.8)
 	var follow := 1.0 - exp(-lerpf(follow_speed * 1.6, follow_speed, _zoom) * delta)
 	global_position = global_position.lerp(_wanted_position(), follow)
-	global_position.y = maxf(global_position.y, 0.8)
+	if rider.fighter.active:
+		_stay_inside()
+	else:
+		global_position.y = maxf(global_position.y, 0.8)
 	look_at(_look_point())
 	var rush := 0.0
 	if rider.mount:
@@ -41,8 +46,21 @@ func _physics_process(delta: float) -> void:
 func snap() -> void:
 	_zoom = 1.0 if rider.mount else 0.0
 	global_position = _wanted_position()
+	if rider.fighter.active:
+		_stay_inside()
 	look_at(_look_point())
 	reset_physics_interpolation()
+
+
+## W lochu kamera zatrzymuje się przed murem, zamiast wejść za niego.
+func _stay_inside() -> void:
+	var head := rider.global_position + Vector3.UP * 1.6
+	var ray := PhysicsRayQueryParameters3D.create(head, global_position, DungeonShell.LAYER)
+	var wall := get_world_3d().direct_space_state.intersect_ray(ray)
+	if not wall.is_empty():
+		var way := global_position - head
+		var gap := head.distance_to(wall.position)
+		global_position = head + way.normalized() * maxf(gap - WALL_GAP, 0.3)
 
 
 func subject() -> CharacterBody3D:

@@ -57,4 +57,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Wioska elfów w dżungli: domy na wielkich drzewach, księżycowe źródło, lampiony i świecące grzyby. Wioska krasnoludów na Jesiennej Wyspie: brama pod górę, kamienne domy, kuźnie i wózki ze złotem.
 - Dwa nowe sklepy: Elfka Liriel i Kowal Borin, a w nich diadem elfów, płaszcz z liści, hełm krasnoluda i amulet kowadła.
 - Obręcze w powietrzu są teraz ze światła: lekko przezroczyste, z miękkimi brzegami i poświatą, bez cienia. Przelatuje się przez nie tak samo jak dotąd.
+- Zapomniana krypta na Smoczej Wyspie: pierwszy loch, do którego schodzi się pieszo. Komnaty za każdym razem układają się inaczej, a na końcu czeka Kościany Król.
+- W lochu jeździec ma miecz, pochodnię i pięć serc. Leżącego kolegę można podnieść, a gdy padną obaj, wracają przed bramę ze skarbami.
+- Gra dla jednego gracza na całym ekranie: wybór w menu Esc.
 - Poprawka: beczki, bębny, słupy i tafle wody w wioskach miały niewidoczne końce.

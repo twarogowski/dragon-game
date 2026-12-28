@@ -679,10 +679,49 @@ def dragon_blue() -> str:
     return dragon("dragon_blue", 81, "10194f", "1f52b5", "2fa4e0", "a8f5ff")
 
 
+def _stones(name: str, edge: np.ndarray, level: np.ndarray, seed: int, wide: float) -> str:
+    """Kamienie rozdzielone zaprawą, w szarościach: kolor nadaje w grze styl lochu."""
+    chips = noise(seed, 6, 90, 1.1)
+    worn = edge + (chips - 0.5) * wide * 0.9
+    stone = smooth(0, wide, worn)
+    pits = smooth(0.62, 0.8, noise(seed + 1, 30, 200, 0.9))
+    cracks = smooth(0.035, 0.0, np.abs(noise(seed + 2, 3, 40, 1.5) - 0.5)) * smooth(0.52, 0.7, noise(seed + 3, 1, 6))
+    h = stone * (0.55 + level * 0.25 + (chips - 0.5) * 0.3) - pits * 0.06 - cracks * 0.12
+    t = np.clip(0.16 + stone * (0.4 + level * 0.3) + (noise(seed + 4, 2, 120, 1.0) - 0.5) * 0.45 - cracks * 0.25 - pits * 0.1, 0, 1)
+    color = ramp(t, "2f2e33", "6d6a6c", "a5a09b", "cfc8bb")
+    return finish(name, color, h, 0.05, light=0.5, only="albedo")
+
+
+def masonry() -> str:
+    """Mur z nierównych bloków w rzędach, na ściany lochów."""
+    rows, cols = 6, 3
+    rng = np.random.default_rng(301)
+    bent = V + (noise(302, 1, 5) - 0.5) * 0.02
+    y = bent * rows
+    row = np.floor(y).astype(int) % rows
+    cuts = (np.arange(cols) + rng.uniform(-0.22, 0.22, (rows, cols))) / cols
+    x = (U + (row % 2) / (2 * cols) + (noise(303, 1, 5) - 0.5) * 0.015) % 1
+    edge, cell = np.full((N, N), 9.0), np.zeros((N, N), int)
+    for k in range(cols):
+        gap = np.abs((x - cuts[row, k] + 0.5) % 1 - 0.5)
+        edge = np.minimum(edge, gap)
+        cell = np.where((x - cuts[row, k]) % 1 < (x - cuts[row, cell]) % 1, k, cell)
+    up = y - np.floor(y)
+    edge = np.minimum(edge, np.minimum(up, 1 - up) / rows)
+    return _stones("masonry", edge, rng.random((rows, cols))[row, cell], 304, 0.014)
+
+
+def flagstone() -> str:
+    """Posadzka z wydeptanych płyt o nieregularnych kształtach."""
+    u, v = U + (noise(311, 1, 6) - 0.5) * 0.05, V + (noise(312, 1, 6) - 0.5) * 0.05
+    f1, f2, cell, _, _ = voronoi(313, 4, 4, u, v, 0.7)
+    return _stones("flagstone", (f2 - f1) / 8, np.random.default_rng(314).random(16)[cell], 315, 0.013)
+
+
 MATERIALS = {
     f.__name__: f
     for f in (grass, meadow, rock, cliff, basalt, sand, snow, litter, water, ocean, foam, thatch, planks, tapa, cloth, leather,
-              bark, bark_birch, bark_palm, bark_pine, leaves, needles, blade, sprigs, fur, feathers, shell, hide,
+              bark, bark_birch, bark_palm, bark_pine, leaves, needles, blade, sprigs, masonry, flagstone, fur, feathers, shell, hide,
               dragon_red, dragon_blue)
 }
 
