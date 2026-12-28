@@ -8,6 +8,8 @@ import sys
 from math import cos, pi, sin
 from pathlib import Path
 
+from mathutils import Vector
+
 sys.path.insert(0, str(Path(__file__).parent))
 from mesh_parts import Part, empty, export, start  # noqa: E402
 
@@ -60,3 +62,43 @@ boulder = Part("Boulder", empty("Root"))
 blob(boulder, (0, 0, 0.35), 1.0, "rock", rng, 0.75)
 boulder.build()
 export(MODELS / "boulder.glb")
+
+start(["leaves", "bark", "fruit"])
+palm = Part("Palm", empty("Root"))
+palm.tube([(0, 0, -0.6, 0.3, 0.3), (0.12, 0, 1.0, 0.2, 0.2), (0.55, 0, 3.4, 0.15, 0.15),
+           (1.25, 0, 5.8, 0.13, 0.13)], sides=7, steps=3, mat="bark", around=1)
+for k in range(9):
+    a = 2 * pi * k / 9 + (k % 2) * 0.15
+    droop = 1.5 + 0.5 * (k % 3)
+    edge = []
+    for side in (-1, 1):  # liść to dwie połówki opadające od środkowego nerwu
+        for t in (0.0, 0.25, 0.5, 0.75, 1.0) if side < 0 else (1.0, 0.75, 0.5, 0.25, 0.0):
+            reach = 2.9 * t
+            wide = 0.48 * sin(pi * min(t * 0.92 + 0.08, 1.0)) * side
+            edge.append((1.25 + cos(a) * reach - sin(a) * wide, sin(a) * reach + cos(a) * wide,
+                         5.85 + 0.9 * sin(pi * t * 0.55) - droop * t * t - abs(wide) * 0.45, 0))
+    base = len(palm.verts)
+    palm.verts += [Vector(p[:3]) for p in edge]
+    n = len(edge)
+    for i in range(4):
+        quad = [base + i, base + i + 1, base + n - 2 - i, base + n - 1 - i]
+        uv = [(0.1, i / 4), (0.1, (i + 1) / 4), (0.9, (i + 1) / 4), (0.9, i / 4)]
+        palm.face(quad, uv, "leaves")
+for k in range(3):
+    a = 2 * pi * k / 3
+    palm.ball((1.25 + 0.2 * cos(a), 0.2 * sin(a), 5.6), 0.17, "fruit")
+palm.build()
+export(MODELS / "palm.glb")
+
+start(["leaves", "flower"])
+flowers = Part("Flowers", empty("Root"))
+for x, y, r in ((0, 0, 0.6), (0.5, 0.2, 0.42)):
+    blob(flowers, (x, y, r * 0.55), r, "leaves", rng)
+for k in range(9):
+    a = 2.4 * k
+    d = 0.15 + 0.065 * k
+    x, y, z = d * cos(a), d * sin(a) + 0.1, 0.9 - d * 0.6
+    flowers.tube([(x, y, z - 0.04, 0.02, 0.02), (x, y, z + 0.05, 0.17, 0.17), (x, y, z + 0.09, 0.02, 0.02)],
+                 sides=5, steps=1, mat="flower", around=1)
+flowers.build()
+export(MODELS / "flowers.glb")

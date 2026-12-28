@@ -1,5 +1,6 @@
 extends SceneTree
 ## Uruchamia wszystkie testy: godot --headless --fixed-fps 60 --path . -s tests/run_tests.gd
+## Wybrane pliki: ... -s tests/run_tests.gd -- test_rider.gd. Wszystkie naraz: tests/run_all.sh
 ## Test nie przechodzi także wtedy, gdy silnik zgłosi w jego trakcie błąd.
 
 
@@ -30,7 +31,10 @@ func _run() -> void:
 	OS.add_logger(catcher)
 	var passed := 0
 	var failed := 0
+	var chosen := OS.get_cmdline_user_args()
 	for file in DirAccess.get_files_at("res://tests"):
+		if not chosen.is_empty() and file not in chosen:
+			continue
 		if not (file.begins_with("test_") and file.ends_with(".gd")) or file == "test_case.gd":
 			continue
 		var script: GDScript = load("res://tests/" + file)

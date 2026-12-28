@@ -24,3 +24,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Realistyczne morze: falująca powierzchnia, przybój z pianą, przejrzysta płycizna oraz odbicie nieba i słońca.
 - Questy: oswojenie smoków i pięć zniczy na szczytach, wspólne dla obu graczy, z finałem i fajerwerkami.
 - Szybsze rysowanie cieni i łuski smoków bez ciemnych plam.
+- Dwie nowe wyspy: tropikalna z czynnym wulkanem oraz lodowa z górami, śniegiem i krami, a do nich quest odkrywców.

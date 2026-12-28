@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SeaSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/sea_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+wave_height = 1.2
+surf = 0.8
+shallow_color = Color(0.498, 0.722, 0.812, 1)

@@ -18,6 +18,7 @@ global uniform vec4 sky_top : source_color;
 global uniform vec4 sky_horizon : source_color;
 
 varying vec2 place;
+varying vec2 on_map;
 varying vec2 slope;
 varying float crest;
 
@@ -46,9 +47,10 @@ float breaker(float depth, vec2 p) {
 }
 
 void vertex() {
-	vec2 p = VERTEX.xz;
-	float depth = depth_at(p);
-	vec2 rim = smoothstep(vec2(0.5), vec2(0.42), abs(p / island_size));
+	on_map = VERTEX.xz;
+	vec2 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	float depth = depth_at(on_map);
+	vec2 rim = smoothstep(vec2(0.5), vec2(0.42), abs(on_map / island_size));
 	float open_sea = smoothstep(0.3, 6.0, depth) * rim.x * rim.y * wave_height;
 	vec3 offset = vec3(0.0);
 	vec2 tilt = vec2(0.0);
@@ -66,7 +68,7 @@ void vertex() {
 
 void fragment() {
 	float away = length(VERTEX);
-	float depth = depth_at(place);
+	float depth = depth_at(on_map);
 
 	// Drobne zmarszczki w trzech skalach; daleko gasną, żeby woda nie migotała.
 	vec2 fine = texture(ripples, place * 0.085 + TIME * vec2(0.021, 0.013)).xy - 0.5;

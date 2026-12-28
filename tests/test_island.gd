@@ -49,28 +49,73 @@ func test_island_has_beach_sea_and_snowy_peak() -> void:
 func test_objects_stand_on_the_ground() -> void:
 	await _start()
 	for node: Node3D in tree.get_nodes_in_group("on_ground"):
-		var above := node.global_position.y - island.height_at(node.global_position)
-		check(above > -0.5 and above < 25.0, "%s jest %s m nad ziemią" % [node.name, above])
-		check(
-			island.height_at(node.global_position) > 0.0 or node is XpRing, "%s w morzu" % node.name
-		)
+		for isle: Island in tree.get_nodes_in_group("island"):
+			if not isle.contains(node.global_position):
+				continue
+			var ground := isle.height_at(node.global_position)
+			var above := node.global_position.y - ground
+			check(above > -0.5 and above < 25.0, "%s jest %s m nad ziemią" % [node.name, above])
+			check(ground > 0.0 or node is XpRing, "%s w morzu" % node.name)
 	await _stop()
 
 
 func test_sea_surrounds_island_but_not_its_middle() -> void:
 	await _start()
 	var over_start := 0
-	var area := 0.0
+	var pieces := 0
 	for node in island.find_children("*", "MeshInstance3D", true, false):
 		var plane := (node as MeshInstance3D).mesh as PlaneMesh
-		if plane == null or not plane.material is ShaderMaterial:
+		if plane == null:
 			continue
-		area += plane.size.x * plane.size.y
+		pieces += 1
 		var middle := Vector2(plane.center_offset.x, plane.center_offset.z)
 		if Rect2(middle - plane.size / 2, plane.size).has_point(Vector2(1, 36)):
 			over_start += 1
 		var waves: float = plane.material.get_shader_parameter("wave_height")
 		check(waves == island.sea.wave_height, "ustawienia morza nie trafiły do wody")
-	check(over_start == 0, "morze jest rysowane pod łąką")
-	check(area > 0.9 * Island.SEA_SIZE * Island.SEA_SIZE, "w morzu są dziury: %s m2" % area)
+	check(over_start == 0 and pieces > 40, "morze: %d nad łąką, %d kawałków" % [over_start, pieces])
+	await _stop()
+
+
+func test_islands_do_not_overlap_and_ocean_fills_the_gaps() -> void:
+	await _start()
+	var isles := tree.get_nodes_in_group("island")
+	check(isles.size() == 3, "wysp: %d" % isles.size())
+	for a: Island in isles:
+		for b: Island in isles:
+			if a != b:
+				check(not b.contains(a.global_position), "%s nachodzi na %s" % [a.title, b.title])
+				var gap := (a.global_position - b.global_position).abs()
+				check(maxf(gap.x, gap.z) >= Island.SIZE, "mapy wysp nachodzą na siebie")
+	var ocean: Ocean = main.get_node("World/Ocean")
+	var cells: int = ocean.mesh.surface_get_array_len(0) / 6
+	check(cells == 4 * Ocean.REACH * Ocean.REACH - 3 * 4, "kwadratów oceanu: %d" % cells)
+	await _stop()
+
+
+func test_volcano_has_crater_and_ice_island_has_snowy_village() -> void:
+	await _start()
+	var fire: Island = main.get_node("World/VolcanoIsland")
+	var volcano: Node3D = main.get_node("World/Volcano")
+	var rim := fire.height_at(volcano.global_position + Vector3(20, 0, 0))
+	check(
+		rim > volcano.global_position.y + 5.0,
+		"nie ma krateru: brzeg %s, dno %s" % [rim, volcano.global_position.y]
+	)
+	var ice: Island = main.get_node("World/IceIsland")
+	var village := Vector3(ice.shape.meadow.x, 0, ice.shape.meadow.y) + ice.global_position
+	check(ice.height_at(village) >= ice.climate.snow_height, "wioska nie leży na śniegu")
+	await _stop()
+
+
+func test_flying_to_new_island_counts_once() -> void:
+	await _start()
+	var quests: QuestLog = main.get_node("Quests")
+	var explorers := quests.quests[2]
+	for id in [1, 2]:
+		var rider: Rider = main.get_node("World/Rider%d" % id)
+		var ice: Island = main.get_node("World/IceIsland")
+		rider.global_position = ice.global_position + Vector3(-10, 30, 75)
+		await steps(5)
+	check(quests.progress(explorers) == 1, "odkryte wyspy: %d" % quests.progress(explorers))
 	await _stop()

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ClimateZone" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/climate_zone.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+grass_tint = Color(0.8, 0.9, 0.95, 1)
+sand_tint = Color(0.72, 0.86, 1, 1)
+rock_tint = Color(0.66, 0.84, 1.05, 1)
+bare_rock = 1.0
+pine_tint = Color(0.62, 0.8, 0.82, 1)
+beach_height = 1.6
+snow_height = -9.0
+pine_height = -60.0
+tree_limit = 45.0
+tree_count = 260
+bush_count = 0
+boulder_count = 150
+iceberg_count = 60
+snowfall = true
