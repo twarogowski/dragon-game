@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_room.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/dungeon/rune_puzzle.gd" id="rune"]
+[ext_resource type="Script" path="res://scripts/dungeon/floor_plate.gd" id="plate"]
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_prop.gd" id="prop"]
+[ext_resource type="PackedScene" path="res://assets/models/cryptpillar.glb" id="pillar"]
+
+[node name="crypt_runes" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(20, 20)
+torches = 2
+
+[node name="Puzzle" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("rune")
+hint = "Znaki nad kamieniem pokazują kolejność płyt."
+
+[node name="Plate1" type="Node3D" parent="Puzzle"]
+position = Vector3(5, 0, 5)
+script = ExtResource("plate")
+
+[node name="Plate2" type="Node3D" parent="Puzzle"]
+position = Vector3(-5, 0, 5)
+script = ExtResource("plate")
+
+[node name="Plate3" type="Node3D" parent="Puzzle"]
+position = Vector3(5, 0, -5)
+script = ExtResource("plate")
+
+[node name="Plate4" type="Node3D" parent="Puzzle"]
+position = Vector3(-5, 0, -5)
+script = ExtResource("plate")
+
+[node name="Pillar1" type="Node3D" parent="."]
+position = Vector3(8.2, 0, 8.2)
+script = ExtResource("prop")
+model = ExtResource("pillar")
+solid = Vector3(1.3, 6, 1.3)
+
+[node name="Pillar2" type="Node3D" parent="."]
+position = Vector3(-8.2, 0, 8.2)
+script = ExtResource("prop")
+model = ExtResource("pillar")
+solid = Vector3(1.3, 6, 1.3)
+
+[node name="Pillar3" type="Node3D" parent="."]
+position = Vector3(8.2, 0, -8.2)
+script = ExtResource("prop")
+model = ExtResource("pillar")
+solid = Vector3(1.3, 6, 1.3)
+
+[node name="Pillar4" type="Node3D" parent="."]
+position = Vector3(-8.2, 0, -8.2)
+script = ExtResource("prop")
+model = ExtResource("pillar")
+solid = Vector3(1.3, 6, 1.3)

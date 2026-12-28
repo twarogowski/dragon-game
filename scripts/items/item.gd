@@ -3,7 +3,7 @@ extends Resource
 ## Przedmiot, który można mieć w plecaku. Nowy przedmiot to nowy plik w resources/items/.
 
 enum Kind { FISH, POTION, SCROLL, GEAR }
-enum Slot { NONE, HAT, CAPE, AMULET, SADDLE, ARMOR }
+enum Slot { NONE, HAT, CAPE, AMULET, SADDLE, ARMOR, SWORD }
 
 const DRAGON_SLOTS: Array[Slot] = [Slot.SADDLE, Slot.ARMOR]
 
@@ -31,6 +31,8 @@ const DRAGON_SLOTS: Array[Slot] = [Slot.SADDLE, Slot.ARMOR]
 ## Druga część, np. hełm do zbroi smoka.
 @export var head_model: PackedScene
 @export var color: Color = Color.WHITE
+## Tyle razy mocniej niż zwykły miecz uderza ten przedmiot.
+@export_range(1, 5) var sword_power: float = 1.0
 
 
 func sell_price() -> int:

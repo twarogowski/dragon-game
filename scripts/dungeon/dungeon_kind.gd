@@ -13,6 +13,12 @@ extends Resource
 @export var start_room: PackedScene
 @export var rooms: Array[PackedScene] = []
 @export var boss_room: PackedScene
+## Komnaty z zagadką, która otwiera dalszą drogę.
+@export var puzzle_rooms: Array[PackedScene] = []
+## Komnaty z zadaniem dla dwóch. W pojedynkę nie pojawiają się nigdy.
+@export var duo_rooms: Array[PackedScene] = []
+## Komnata za popękaną ścianą.
+@export var secret_room: PackedScene
 ## Najmniej i najwięcej komnat, razem ze startową i komnatą strażnika.
 @export var room_count: Vector2i = Vector2i(6, 8)
 
@@ -26,3 +32,10 @@ extends Resource
 @export_group("Nagroda dla każdego gracza")
 @export_range(0, 5000) var reward_xp: int = 120
 @export_range(0, 5000) var reward_coins: int = 80
+
+@export_group("Skrzynie, dla każdego gracza")
+@export var chest_coins: Vector2i = Vector2i(12, 25)
+@export var potions: Array[Item] = []
+## Miecze z ukrytej komnaty, od najsłabszego. Kto ma już wszystkie, dostaje monety.
+@export var swords: Array[Item] = []
+@export_range(0, 5000) var secret_coins: int = 60

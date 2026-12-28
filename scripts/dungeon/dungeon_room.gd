@@ -11,17 +11,24 @@ const CELL := 34.0  # odstęp między środkami sąsiednich komnat
 
 var cell: Vector2i
 var doors: Array[Vector2i] = []
+## Przejście do ukrytej komnaty; zero, gdy go nie ma. Nie wisi przy nim żadna pochodnia.
+var hidden_door := Vector2i.ZERO
 
 
 ## Wywołaj po dodaniu do sceny.
 func build(look: DungeonKind) -> void:
+	var holes: Array[Rect2] = []
+	for trap: Trapdoor in find_children("*", "Trapdoor"):
+		holes.append(DungeonShell.snap(size, trap.area()))
+		trap.fit(holes[-1], look)
 	add_child(
 		DungeonShell.build(
 			global_position,
 			size,
 			doors,
 			(Vector2(CELL, CELL) - size) / 2 + Vector2(0.02, 0.02),
-			look
+			look,
+			holes
 		)
 	)
 	for side: Vector2i in DungeonPlan.SIDES:
@@ -41,6 +48,11 @@ func blank_side() -> Vector2i:
 	return Vector2i.DOWN
 
 
+## Miejsca na skrzynie i dźwignie, od pierwszego.
+func loot_spots() -> Array[Node]:
+	return find_children("*", "LootSpot")
+
+
 ## Miejsce przy ścianie, odsunięte od niej o gap.
 func by_wall(side: Vector2i, along: float, gap: float) -> Vector3:
 	var out := Vector3(side.x, 0, side.y)
@@ -49,7 +61,7 @@ func by_wall(side: Vector2i, along: float, gap: float) -> Vector3:
 
 
 func _hang_torches(side: Vector2i, look: DungeonKind) -> void:
-	if torches == 0:
+	if torches == 0 or side == hidden_door:
 		return
 	var is_door := side in doors
 	# Przy przejściu pochodnia wskazuje drogę, a na pustych ścianach wisi co druga.

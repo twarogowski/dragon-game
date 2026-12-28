@@ -8,16 +8,34 @@
 [ext_resource type="PackedScene" path="res://scenes/rooms/crypt_ossuary.tscn" id="ossuary"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/crypt_chapel.tscn" id="chapel"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/crypt_throne.tscn" id="throne"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_pits.tscn" id="pits"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_runes.tscn" id="runes"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_fires.tscn" id="fires"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_twins.tscn" id="twins"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_cage.tscn" id="cage"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_secret.tscn" id="secret"]
+[ext_resource type="Resource" path="res://resources/items/potion_jump.tres" id="potion_jump"]
+[ext_resource type="Resource" path="res://resources/items/potion_mana.tres" id="potion_mana"]
+[ext_resource type="Resource" path="res://resources/items/potion_speed.tres" id="potion_speed"]
+[ext_resource type="Resource" path="res://resources/items/sword_knight.tres" id="sword_knight"]
+[ext_resource type="Resource" path="res://resources/items/sword_rune.tres" id="sword_rune"]
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="item"]
 
 [resource]
 script = ExtResource("1")
 id = &"crypt"
 title = "Zapomniana krypta"
-goal = "Znajdźcie Kościanego Króla i pokonajcie go."
+goal = "Znajdźcie i pokonajcie\nKościanego Króla."
 finish_text = "Kościany Król pokonany!"
 enter_text = "zejdź do krypty"
 start_room = ExtResource("entrance")
-rooms = Array[PackedScene]([ExtResource("tombs"), ExtResource("hall"), ExtResource("ruin"), ExtResource("ossuary"), ExtResource("chapel")])
+rooms = Array[PackedScene]([ExtResource("tombs"), ExtResource("hall"), ExtResource("ruin"), ExtResource("ossuary"), ExtResource("chapel"), ExtResource("spikes"), ExtResource("pits")])
 boss_room = ExtResource("throne")
+puzzle_rooms = Array[PackedScene]([ExtResource("runes"), ExtResource("fires")])
+duo_rooms = Array[PackedScene]([ExtResource("twins"), ExtResource("cage")])
+secret_room = ExtResource("secret")
 wall_color = Color(0.86, 0.88, 1, 1)
 floor_color = Color(0.8, 0.8, 0.88, 1)
+potions = Array[ExtResource("item")]([ExtResource("potion_speed"), ExtResource("potion_jump"), ExtResource("potion_mana")])
+swords = Array[ExtResource("item")]([ExtResource("sword_knight"), ExtResource("sword_rune")])

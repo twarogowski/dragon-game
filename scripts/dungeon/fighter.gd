@@ -27,20 +27,30 @@ var hearts: int = HEARTS
 var is_down: bool = false
 ## Jak bardzo kolega już pomógł, od 0 do 1.
 var rescue: float = 0.0
+## Ostatnie bezpieczne miejsce, na które można wyciągnąć jeźdźca z dołu.
+var safe_spot := Vector3.ZERO
 
 var _swing: float = -1.0
 var _safe: float = 0.0
 var _held: Array[Node3D] = []
+var _sword: Item
 
 
 func _ready() -> void:
 	rider.model_changed.connect(_hold_gear)
+	if rider.profile:
+		rider.profile.bag.changed.connect(_change_sword)
 
 
 func _physics_process(delta: float) -> void:
 	if not active:
 		return
 	_safe = maxf(_safe - delta, 0.0)
+	if (
+		rider.is_on_floor()
+		and not Trapdoor.is_over_any(rider.get_tree(), rider.global_position, 0.6)
+	):
+		safe_spot = rider.global_position
 	if _swing >= 0.0:
 		var before := _swing
 		_swing += delta
@@ -60,6 +70,7 @@ func enter() -> void:
 	hearts = HEARTS
 	rescue = 0.0
 	_safe = SAFE_TIME
+	safe_spot = rider.global_position
 	_hold_gear()
 	hearts_changed.emit()
 
@@ -110,6 +121,14 @@ func take_hit(from: Vector3, damage: int = 1) -> bool:
 	return true
 
 
+## Wyciąga jeźdźca z dołu. Upadek kosztuje jedno serce, chyba że chroni go tarcza.
+func climb_out() -> void:
+	take_hit(rider.global_position)
+	rider.velocity = Vector3.ZERO
+	rider.global_position = safe_spot + Vector3.UP * 0.1
+	rider.reset_physics_interpolation()
+
+
 func heal(amount: int) -> void:
 	if is_down:
 		return
@@ -143,7 +162,7 @@ func help(delta: float) -> void:
 
 
 func damage() -> float:
-	return rider.bonus(&"strength", STRENGTH_BONUS)
+	return rider.bonus(&"strength", STRENGTH_BONUS) * (_sword.sword_power if _sword else 1.0)
 
 
 func _strike() -> void:
@@ -152,6 +171,12 @@ func _strike() -> void:
 		var way := monster.global_position - rider.global_position
 		monster.take_hit(damage(), way.normalized() * KNOCK)
 		hit = true
+	for wall: SecretWall in rider.get_tree().get_nodes_in_group("breakable"):
+		var way := wall.global_position - rider.global_position
+		var near := way.length() < REACH + DungeonShell.DOOR_WIDTH / 2
+		if near and absf(wall.to_local(rider.global_position).z) < REACH:
+			if way.normalized().dot(-rider.global_basis.z) > 0.25:
+				wall.hit()
 	if hit:
 		Sounds.play_on(rider, &"punch", 40.0, -4.0)
 
@@ -180,6 +205,11 @@ func _monsters_near(reach: float, facing: float) -> Array[Monster]:
 	return found
 
 
+func _change_sword() -> void:
+	if rider.profile.bag.worn.get(Item.Slot.SWORD) != _sword:
+		_hold_gear()
+
+
 ## W lochu jeździec trzyma miecz i pochodnię. Nowy model po zmianie rasy bierze je od nowa.
 func _hold_gear() -> void:
 	for thing in _held:
@@ -187,10 +217,11 @@ func _hold_gear() -> void:
 			thing.queue_free()
 	_held.clear()
 	rider.model.holds_light = active
+	_sword = rider.profile.bag.worn.get(Item.Slot.SWORD) if rider.profile else null
 	if not active:
 		return
-	var sword: Node3D = SWORD.instantiate()
-	Prop.paint_model(sword, Color.WHITE)
+	var sword: Node3D = (_sword.model if _sword else SWORD).instantiate()
+	Prop.paint_model(sword, _sword.color if _sword else Color.WHITE)
 	rider.model.place(&"ForearmR").add_child(sword)
 	var torch := HandTorch.new()
 	rider.model.place(&"ForearmL").add_child(torch)

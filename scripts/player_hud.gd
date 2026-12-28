@@ -245,7 +245,7 @@ func _dungeon_help() -> String:
 func _quest_text() -> String:
 	if rider.fighter.active:
 		var here := dungeon.kind
-		return "%s\n%s" % [here.title, "Wyjście czeka!" if dungeon.is_won else here.goal]
+		return "%s\n%s" % [here.title, dungeon.advice()]
 	var quest := quests.current()
 	if quest == null:
 		return "Wszystkie questy ukończone!\nLatajcie, gdzie chcecie."
