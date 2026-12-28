@@ -19,3 +19,7 @@ rest = 0.8
 sight = 12.0
 xp = 6
 coins = Vector2i(2, 5)
+voice = &"spider"
+hurt_sound = &"squish"
+death_sound = &"slime_pop"
+pitch = 1.1

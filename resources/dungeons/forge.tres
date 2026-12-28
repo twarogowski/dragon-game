@@ -82,3 +82,4 @@ chest_coins = Vector2i(15, 30)
 potions = Array[ExtResource("item")]([ExtResource("potion_speed"), ExtResource("potion_jump"), ExtResource("potion_mana")])
 swords = Array[ExtResource("item")]([ExtResource("own_sword"), ExtResource("sword_knight"), ExtResource("sword_rune")])
 secret_coins = 90
+ambience = &"lava"

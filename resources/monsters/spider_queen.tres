@@ -27,3 +27,7 @@ minion_count = 3
 xp = 60
 coins = Vector2i(30, 45)
 heart_chance = 0.0
+voice = &"spider_queen"
+hurt_sound = &"squish"
+death_sound = &"slime_pop"
+pitch = 0.8

@@ -668,15 +668,12 @@ def dragon(name: str, seed: int, dark: str, mid: str, bright: str, glow: str) ->
             canvas.stamp(x, y, np.pi / 2, 1.28 / rows, 0.56 / cols, scale)
     streak = (noise(seed + 2, 30, 400, 0.8) - 0.5) * 0.22
     color = np.clip(canvas.c * (1 + streak)[..., None], 0, 1)
-    return finish(name, color, canvas.h + streak * 0.08, 0.035, light=0.45)
+    return finish(name, color, canvas.h + streak * 0.08, 0.035, light=0.45, only="albedo")
 
 
-def dragon_red() -> str:
-    return dragon("dragon_red", 71, "4a0d1c", "b3202a", "f0592b", "ffc857")
-
-
-def dragon_blue() -> str:
-    return dragon("dragon_blue", 81, "10194f", "1f52b5", "2fa4e0", "a8f5ff")
+def dragon_scales() -> str:
+    """Szare łuski: kolor cienia, środka i krawędzi dobiera w grze dragon_skin.gdshader."""
+    return dragon("dragon_scales", 71, "2a2a2a", "7a7a7a", "b8b8b8", "f4f4f4")
 
 
 def _stones(name: str, edge: np.ndarray, level: np.ndarray, seed: int, wide: float) -> str:
@@ -755,7 +752,7 @@ MATERIALS = {
     f.__name__: f
     for f in (grass, meadow, rock, cliff, basalt, sand, snow, litter, water, ocean, foam, thatch, planks, tapa, cloth, leather,
               bark, bark_birch, bark_palm, bark_pine, leaves, needles, blade, sprigs, masonry, flagstone, icewall, rootwall, fur, feathers, shell, hide,
-              dragon_red, dragon_blue)
+              dragon_scales)
 }
 
 

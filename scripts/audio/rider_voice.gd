@@ -27,7 +27,7 @@ func _physics_process(delta: float) -> void:
 func ground_sound() -> StringName:
 	var spot := rider.global_position
 	if rider.fighter.active:
-		return &"step_snow"  # chrzęści jak żwir na posadzce
+		return rider.fighter.step_sound
 	if spot.y < 0.1:
 		return &"step_water"
 	for isle: Island in get_tree().get_nodes_in_group("island"):

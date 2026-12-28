@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="pause_menu"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/dragon.tscn" id="2"]
-[ext_resource type="Resource" path="res://resources/skin_blue.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/dragons/blue.tres" id="3"]
 [ext_resource type="Script" path="res://scripts/chase_camera.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/rpg/player_profile.gd" id="20"]
 [ext_resource type="Resource" path="res://resources/rpg/human.tres" id="21"]
@@ -378,8 +378,7 @@ position = Vector3(-7, 0.1, 30)
 profile = NodePath("../../Profile2")
 position = Vector3(7, 0.1, 30)
 player_id = 2
-skin = ExtResource("3")
-first_power = 1
+look = ExtResource("3")
 
 [node name="Rider1" parent="World" groups=["on_ground"] node_paths=PackedStringArray("profile", "dragon") instance=ExtResource("26")]
 position = Vector3(-4.2, 0.1, 31)
@@ -491,11 +490,12 @@ weather = NodePath("../Weather")
 script = ExtResource("50")
 rider = NodePath("../Rider2")
 
-[node name="Ambience" type="Node" parent="World" node_paths=PackedStringArray("travellers", "weather", "day")]
+[node name="Ambience" type="Node" parent="World" node_paths=PackedStringArray("travellers", "weather", "day", "dungeon")]
 script = ExtResource("ambience")
 travellers = [NodePath("../Traveller1"), NodePath("../Traveller2")]
 weather = NodePath("../Weather")
 day = NodePath("../DayCycle")
+dungeon = NodePath("../Dungeon")
 
 [node name="IslanderVillage" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("51")

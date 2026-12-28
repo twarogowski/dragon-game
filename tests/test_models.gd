@@ -35,6 +35,8 @@ func test_each_character_is_one_light_skin() -> void:
 	for title: String in LIMITS:
 		var model := _load(title)
 		var parts := model.find_children("*", "MeshInstance3D", true, false)
+		if title == "dragon":  # wymienne rogi, grzbiet i ogon sprawdza test_dragon_look.gd
+			parts = parts.filter(func(part: Node) -> bool: return part.name == &"DragonSkin")
 		check(parts.size() == 1, "%s składa się z %d części" % [title, parts.size()])
 		var part: MeshInstance3D = parts[0]
 		check(part.skin != null, "%s nie jest przypięty do kości" % title)

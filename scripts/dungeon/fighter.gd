@@ -30,6 +30,8 @@ var is_down: bool = false
 var rescue: float = 0.0
 ## Ostatnie bezpieczne miejsce, na które można wyciągnąć jeźdźca z dołu.
 var safe_spot := Vector3.ZERO
+## Po czym się tu chodzi; loch podaje to przy wejściu.
+var step_sound: StringName = &"step_stone"
 
 var _swing: float = -1.0
 var _safe: float = 0.0
@@ -169,21 +171,18 @@ func damage() -> float:
 
 
 func _strike() -> void:
-	var hit := false
 	for monster: Monster in _monsters_near(REACH, 0.25):
 		var way := monster.global_position - rider.global_position
 		monster.take_hit(damage(), way.normalized() * KNOCK)
 		if _sword and _sword.sword_chill > 0.0:
 			monster.freeze(_sword.sword_chill)
-		hit = true
+		Sounds.play_on(rider, &"sword_hit", 40.0, -12.0)
 	for wall: SecretWall in rider.get_tree().get_nodes_in_group("breakable"):
 		var way := wall.global_position - rider.global_position
 		var near := way.length() < REACH + DungeonShell.DOOR_WIDTH / 2
 		if near and absf(wall.to_local(rider.global_position).z) < REACH:
 			if way.normalized().dot(-rider.global_basis.z) > 0.25:
 				wall.hit()
-	if hit:
-		Sounds.play_on(rider, &"punch", 40.0, -4.0)
 
 
 func _nearest(reach: float, facing: float) -> Monster:

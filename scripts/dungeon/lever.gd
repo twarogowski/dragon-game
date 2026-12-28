@@ -36,5 +36,5 @@ func prompt_for(rider: Rider) -> String:
 
 func use(_rider: Rider) -> void:
 	is_down = not is_down
-	Sounds.play_on(self, &"land", 40.0, 0.0)
+	Sounds.play_on(self, &"lever", 40.0, 0.0)
 	pulled.emit()

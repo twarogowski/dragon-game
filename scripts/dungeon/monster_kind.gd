@@ -11,6 +11,13 @@ extends Resource
 @export_range(0.5, 4) var size: float = 1.0
 ## Kolor strzępów ubrania.
 @export var paint: Color = Color("5b4a6e")
+@export_group("Głos")
+## Odgłos po przebudzeniu i czasem przed ciosem. Nazwy to pliki z assets/sounds/.
+@export var voice: StringName = &"bones"
+@export var hurt_sound: StringName = &"bone_hit"
+@export var death_sound: StringName = &"bones_fall"
+## Mały potwór piszczy wyżej, a wielki mruczy niżej.
+@export_range(0.5, 2) var pitch: float = 1.0
 @export_group("Walka")
 @export_range(1, 200) var health: float = 3.0
 @export_range(0.5, 10) var speed: float = 3.0

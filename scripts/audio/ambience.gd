@@ -10,13 +10,20 @@ const FADE_TIME := 2.5
 const SILENCE := 0.01
 ## Głośność nagrań, gdy odgłos jest najbliżej.
 const LOUDNESS: Dictionary[StringName, float] = {
-	&"sea": 0.55, &"wind": 0.5, &"cold_wind": 0.4, &"rain": 0.6, &"river": 0.5, &"lava": 0.6
+	&"sea": 0.55,
+	&"wind": 0.5,
+	&"cold_wind": 0.4,
+	&"rain": 0.6,
+	&"river": 0.5,
+	&"lava": 0.6,
+	&"cave": 0.5
 }
 const CREATURES := 0.4
 
 @export var travellers: Array[Traveller] = []
 @export var weather: Weather
 @export var day: DayCycle
+@export var dungeon: Dungeon
 
 ## Jak głośny ma być każdy odgłos, od 0 do 1.
 var wanted: Dictionary[StringName, float] = {}
@@ -46,7 +53,8 @@ func listen() -> void:
 		if not traveller.rider.playing:
 			continue
 		if traveller.rider.fighter.active:
-			_hear(&"cold_wind", 0.35)
+			if dungeon.is_active():
+				_hear(dungeon.kind.ambience, 0.8)
 			continue
 		var spot := traveller.rider.global_position
 		var isle := traveller.island

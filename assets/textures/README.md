@@ -20,13 +20,13 @@ Każdy materiał ma plik `_albedo` (kolor) 1024×1024, który łączy się bez s
 | `fur`, `feathers`, `hide`, `shell` | sierść, pióra, gładka skóra i skorupa; szare, bo kolor nadaje gra | 0,85 |
 | `cloth`, `leather` | ubrania i skórzane rzeczy; szare, bo kolor nadaje gra | 0,75 |
 | `sprigs` | gałązki wystające z koron, z przezroczystością: cztery gatunki liści w wierszach (512×1024) | 0,9 |
-| `dragon_red`, `dragon_blue` | łuski smoków | 0,35 |
+| `dragon_scales` | łuski smoków; szare, bo kolory nadaje gra | 0,35 |
 
 Tekstur nie edytujemy ręcznie. Tworzy je `tools/textures/generate_textures.py`, bez obcych materiałów:
 
 ```bash
 uv run --with numpy --with pillow tools/textures/generate_textures.py             # wszystkie
-uv run --with numpy --with pillow tools/textures/generate_textures.py dragon_red  # jedna
+uv run --with numpy --with pillow tools/textures/generate_textures.py dragon_scales  # jedna
 ```
 
-Nowy kolor smoka to cztery kolory w funkcji `dragon_red` lub `dragon_blue`: cień, środek, jasny i krawędź łuski.
+Kolory smoka są w słowniku `COLORS` w `scripts/dragon_look.gd`, a wzory i rodzaj skóry w `shaders/dragon_skin.gdshader`.

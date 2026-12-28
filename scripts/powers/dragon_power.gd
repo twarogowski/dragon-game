@@ -23,3 +23,11 @@ func reaches(point: Vector3, radius: float = 1.5) -> bool:
 	if ahead < 0.0 or ahead > reach * strength + radius:
 		return false
 	return Vector2(local.x, local.y).length() <= ahead * tan(deg_to_rad(spread)) + radius
+
+
+## Smok, do którego należy ta moc.
+func owner_dragon() -> Dragon:
+	var above := get_parent()
+	while above and not above is Dragon:
+		above = above.get_parent()
+	return above

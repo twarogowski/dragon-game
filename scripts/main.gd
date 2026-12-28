@@ -40,11 +40,13 @@ func _ready() -> void:
 	_menu.quit_chosen.connect(_save_and_quit)
 	_menu.restart_chosen.connect(_start_again)
 	_menu.races_chosen.connect(_choose_races)
-	_menu.players_chosen.connect(func() -> void: set_players(3 - _save.player_count))
+	_menu.players_chosen.connect(_change_players)
 	_dungeon.entered.connect(func() -> void: _menu.is_underground = true)
 	_dungeon.left.connect(func() -> void: _menu.is_underground = false)
 	if _save.is_new_game:
 		_choose_races()
+	elif _save.file:
+		_choose_dragons()
 	# Świat rysują widoki graczy, więc główne okno nie musi robić tego trzeci raz.
 	get_tree().root.disable_3d = true
 
@@ -60,6 +62,18 @@ func _draw_map() -> void:
 func _choose_races() -> void:
 	for id in range(1, _save.player_count + 1):
 		(get_node("Hud/Player%d" % id) as PlayerHud).choose_race()
+
+
+## Kreator dla tych, którzy jeszcze nie ułożyli swojego smoka.
+func _choose_dragons() -> void:
+	for id in range(1, _save.player_count + 1):
+		(get_node("Hud/Player%d" % id) as PlayerHud).choose_dragon()
+
+
+func _change_players() -> void:
+	set_players(3 - _save.player_count)
+	if _save.file:
+		_choose_dragons()
 
 
 ## Jeden gracz dostaje cały ekran, a drugi jeździec znika, dopóki nie wróci do gry.

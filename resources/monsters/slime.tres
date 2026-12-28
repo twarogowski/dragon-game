@@ -20,3 +20,6 @@ splits_into = ExtResource("splits_into")
 split_count = 2
 xp = 6
 coins = Vector2i(2, 4)
+voice = &"slime"
+hurt_sound = &"squish"
+death_sound = &"slime_pop"

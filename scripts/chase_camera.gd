@@ -17,6 +17,10 @@ const WALL_GAP := 0.35
 @export_range(40, 100) var base_fov: float = 65.0
 @export_range(0, 40) var speed_fov: float = 16.0
 
+## Smok, wokół którego kamera krąży w kreatorze, albo null.
+var showcase: Dragon
+
+var _orbit: float = 0.0
 var _zoom: float = 0.0  # 0 widok jeźdźca, 1 widok smoka
 
 
@@ -28,6 +32,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if rider == null:
 		return
+	if showcase:
+		_circle(delta)
+		return
+	v_offset = 0.0
 	_zoom = move_toward(_zoom, 1.0 if rider.mount else 0.0, delta * 1.8)
 	var follow := 1.0 - exp(-lerpf(follow_speed * 1.6, follow_speed, _zoom) * delta)
 	global_position = global_position.lerp(_wanted_position(), follow)
@@ -40,6 +48,20 @@ func _physics_process(delta: float) -> void:
 	if rider.mount:
 		rush = clampf(rider.mount.velocity.length() / rider.mount.flight.max_speed, 0.0, 1.4)
 	fov = lerpf(fov, base_fov + speed_fov * rush, 1.0 - exp(-3.0 * delta))
+
+
+## Kołysze się przed smokiem. Smok jest na dole ekranu, bo na górze stoi okno.
+func _circle(delta: float) -> void:
+	_orbit += delta
+	var height: float = showcase.look.body().size.y
+	var side := sin(_orbit * 0.45) * 1.1 + 0.5
+	var way := -showcase.global_basis.z.rotated(Vector3.UP, side)
+	var middle := showcase.global_position + Vector3.UP * 1.7 * height
+	var wanted := middle + way * 11.5 + Vector3.UP * 2.2
+	global_position = global_position.lerp(wanted, 1.0 - exp(-5.0 * delta))
+	look_at(middle)
+	v_offset = 2.6
+	fov = lerpf(fov, base_fov, 1.0 - exp(-3.0 * delta))
 
 
 ## Od razu staje za graczem, zamiast do niego dolatywać.

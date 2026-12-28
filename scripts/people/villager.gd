@@ -13,6 +13,9 @@ const REACH := 1.8
 const HIT_TIME := 0.55  # od zamachu do trafienia
 const DOWN_TIME := 2.8
 const SAFE_TIME := 5.0  # tyle po wstaniu nikt go nie atakuje
+const CRIES: Dictionary[StringName, String] = {
+	&"fire": "Aaa! Gorące!", &"lightning": "Bzzzt!", &"gas": "Ekhe, ekhe! Co za smród!"
+}
 const CALM_TIME := 6.0  # tyle wiking odpoczywa po udanym ataku
 
 var village: Village
@@ -37,6 +40,7 @@ var _rival: Villager
 var _met: Array[Rider] = []
 var _speech_time: float = 0.0
 var _story: int = 0
+var _dancer: Node3D  # smok, na którego patrzy zahipnotyzowany
 
 
 func setup(home: Village, index: int) -> void:
@@ -94,6 +98,17 @@ func _physics_process(delta: float) -> void:
 		_think = 0.1
 		model.speed = 0.0
 		return
+	if effects.is_hypnotised():  # tańczy i o niczym nie myśli
+		_time_left += delta
+		_think = 0.1
+		model.speed = 0.0
+		model.gesture = &"hula"
+		_look_at(_dancer.global_position if is_instance_valid(_dancer) else _goal)
+		return
+	if model.gesture == &"hula" and _dancer:
+		_dancer = null
+		model.gesture = &""
+		say("Co ja tu robię?")
 	if not effects.is_shocked():
 		_act(delta)
 	_step(delta)
@@ -112,10 +127,16 @@ func power_radius() -> float:
 func receive_power(id: StringName, from: Dragon = null) -> void:
 	if state == State.DOWN:
 		return
+	if id == &"hypnosis":  # zaczarowany nawet nie wie, że ma się o co gniewać
+		_dancer = from
+		if not effects.is_hypnotised():
+			say("Ooo… jakie ładne kółka…", 3.0)
+		effects.apply(id)
+		return
 	if from and from.pilot and not culture.hostile:
 		village.anger(from.pilot)
-	if not effects.is_burned() and not effects.is_shocked():
-		say("Aaa! Gorące!" if id == &"fire" else "Bzzzt!")
+	if not effects.is_burned() and not effects.is_shocked() and not effects.is_gassed():
+		say(CRIES.get(id, "Ojej!"))
 	effects.apply(id)
 
 
@@ -218,7 +239,7 @@ func _decide() -> void:
 				_goal = village.random_place()
 				_change(State.WANDER, 8.0)
 		return
-	if effects.is_burned():
+	if effects.is_burned() or effects.is_gassed():
 		_flee_from(global_position + global_basis.z)
 		return
 	if state == State.TALK and _time_left > 0.0 and village.near_enemy(self, 11.0) == null:

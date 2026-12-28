@@ -5,6 +5,8 @@ extends CharacterBody3D
 signal took_off
 signal landed
 signal power_changed(power: DragonPower)
+## Smok zmienił wygląd, budowę albo moce.
+signal look_changed
 
 enum State { GROUNDED, FLYING }
 
@@ -15,9 +17,7 @@ const FALL_TIME := 0.2  # po tylu sekundach bez podłoża smok rozkłada skrzyd�
 
 @export_range(1, 2) var player_id: int = 1
 @export var flight: FlightSettings
-@export var skin: DragonSkin
-## Od której mocy smok zaczyna: 0 ogień, 1 iskry.
-@export_range(0, 9) var first_power: int = 0
+@export var look: DragonLook
 ## Cechy smoka zmieniają lot i ogień. Bez profilu smok lata z ustawieniami z pliku.
 @export var profile: PlayerProfile
 ## Promień świata: za tą granicą wiatr spycha smoka z powrotem.
@@ -27,11 +27,14 @@ var controls: PlayerInput
 var state := State.GROUNDED
 var speed: float = 0.0
 var is_firing: bool = false
-## Wszystkie moce smoka i ta, której teraz używa.
+## Moce, które istnieją, dwie moce tego smoka i ta, której teraz używa.
+var all_powers: Dictionary[StringName, DragonPower] = {}
 var powers: Array[DragonPower] = []
 var breath: DragonPower
 ## Jeździec, który kieruje smokiem, albo null.
 var pilot: Rider
+## Czy gracz ułożył już smoka w kreatorze.
+var is_look_chosen: bool = false
 
 var _base_flight: FlightSettings
 var _move: Vector2 = Vector2.ZERO
@@ -39,6 +42,7 @@ var _climb: float = 0.0
 var _wants_fire: bool = false
 var _turn: float = 0.0
 var _air_time: float = 0.0
+var _show_off: float = 0.0
 
 @onready var model: DragonModel = $Model
 @onready var taming: Taming = $Taming
@@ -46,20 +50,20 @@ var _air_time: float = 0.0
 @onready var effects: PowerEffects = $Effects
 @onready var autopilot: DragonAutopilot = $Autopilot
 @onready var _mouth: Node3D = $Model/Dragon/Skeleton3D/Head/Mouth
+@onready var _shape: CollisionShape3D = $Shape
+@onready var _capsule: CapsuleShape3D = _shape.shape
+@onready var _belly_height: float = _shape.position.y
 
 
 func _ready() -> void:
 	controls = PlayerInput.new(player_id)
 	for power: DragonPower in _mouth.get_children():
-		powers.append(power)
-	breath = powers[first_power % powers.size()]
-	if skin:
-		skin.apply_to(model)
+		all_powers[power.id] = power
 	taming.changed.connect(func() -> void: model.nod())
 	_base_flight = flight
 	if profile:
 		profile.dragon.changed.connect(_apply_attributes)
-		_apply_attributes()
+	wear(look)
 
 
 func _physics_process(delta: float) -> void:
@@ -74,9 +78,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		_walk(move, climb, delta)
 
-	is_firing = _wants_fire
+	_show_off = maxf(_show_off - delta, 0.0)
+	is_firing = _wants_fire or _show_off > 0.0
 	breath.active = is_firing
-	if is_firing:
+	if _wants_fire:
 		_hit_targets()
 	_update_model(delta)
 
@@ -106,6 +111,37 @@ func _decide(delta: float) -> void:
 		_move = Vector2(sin(Time.get_ticks_msec() * 0.03) * 0.8, 0.4)
 		_climb = 0.0
 		_wants_fire = false
+	if effects.is_hypnotised():
+		_move.x = -_move.x
+	if effects.is_gassed():  # kto kaszle, ten nie zieje
+		_wants_fire = false
+
+
+## Zakłada wygląd z kreatora: kolory, kształty, budowę ciała i dwie moce.
+func wear(new_look: DragonLook) -> void:
+	look = new_look
+	look.apply_to(model)
+	var body := look.body()
+	model.scale = body.size
+	model.resize_head(body.head)
+	var height: float = body.size.y
+	_shape.shape = _capsule.duplicate()
+	(_shape.shape as CapsuleShape3D).radius = _capsule.radius * height
+	(_shape.shape as CapsuleShape3D).height = _capsule.height * height
+	_shape.position.y = _belly_height * height
+	var new_powers: Array[DragonPower] = [all_powers[look.power], all_powers[look.second_power]]
+	var is_changed := new_powers != powers
+	powers = new_powers
+	_apply_attributes()
+	if is_changed:
+		use_power(0)
+	look_changed.emit()
+
+
+## Przez chwilę zieje na pokaz, nikogo nie trafiając.
+func show_power(power: DragonPower, seconds: float = 1.2) -> void:
+	use_power(powers.find(power))
+	_show_off = seconds
 
 
 ## Przenosi smoka w powietrze, przodem do celu.
@@ -125,7 +161,8 @@ func next_power() -> void:
 
 
 func use_power(index: int) -> void:
-	breath.active = false
+	if breath:
+		breath.active = false
 	breath = powers[posmod(index, powers.size())]
 	power_changed.emit(breath)
 
@@ -160,10 +197,10 @@ func forward() -> Vector3:
 
 ## Przelicza lot od wartości z pliku, więc punkty nigdy się nie nakładają.
 func _apply_attributes() -> void:
-	var growth := profile.dragon
-	var speed_bonus := growth.bonus(&"speed", ATTRIBUTE_BONUS)
-	var agility_bonus := growth.bonus(&"agility", ATTRIBUTE_BONUS)
-	var strength_bonus := growth.bonus(&"strength", ATTRIBUTE_BONUS)
+	var body := look.body()
+	var speed_bonus: float = body.speed * _bonus(&"speed", ATTRIBUTE_BONUS)
+	var agility_bonus: float = body.agility * _bonus(&"agility", ATTRIBUTE_BONUS)
+	var strength_bonus: float = body.strength * _bonus(&"strength", ATTRIBUTE_BONUS)
 	flight = _base_flight.duplicate()
 	flight.cruise_speed *= speed_bonus
 	flight.max_speed *= speed_bonus
@@ -172,7 +209,11 @@ func _apply_attributes() -> void:
 	flight.climb_speed *= strength_bonus
 	flight.dive_bonus *= strength_bonus
 	for power in powers:
-		power.strength = growth.bonus(&"power", POWER_BONUS)
+		power.strength = body.power * _bonus(&"power", POWER_BONUS)
+
+
+func _bonus(id: StringName, per_point: float) -> float:
+	return profile.dragon.bonus(id, per_point) if profile else 1.0
 
 
 func _fly(move: Vector2, climb: float, delta: float) -> void:

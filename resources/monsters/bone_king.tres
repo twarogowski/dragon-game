@@ -21,3 +21,7 @@ minion = ExtResource("3")
 xp = 40
 coins = Vector2i(20, 30)
 heart_chance = 0.0
+voice = &"king_laugh"
+hurt_sound = &"bone_hit"
+death_sound = &"bones_fall"
+pitch = 0.9

@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/torch.glb" id="2"]
 [ext_resource type="Texture2D" path="res://assets/textures/rock_albedo.webp" id="3"]
 [ext_resource type="Shader" path="res://shaders/beam.gdshader" id="4"]
+[ext_resource type="Script" path="res://scripts/quests/torch_hold.gd" id="hold"]
 
 [sub_resource type="Gradient" id="life"]
 offsets = PackedFloat32Array(0, 0.18, 0.5, 0.8, 1)
@@ -161,3 +162,8 @@ omni_range = 32.0
 position = Vector3(0, 68, 0)
 cast_shadow = 0
 mesh = SubResource("beam_mesh")
+
+[node name="Hold" type="Node3D" parent="." node_paths=PackedStringArray("torch")]
+script = ExtResource("hold")
+reach = 8.0
+torch = NodePath("..")

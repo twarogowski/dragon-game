@@ -69,3 +69,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Pięciu nowych strażników: Magmowy Golem, Zamarznięty Jarl, Wielki Kret, który atakuje spod ziemi, Królowa Pająków i Bagienny Potwór.
 - W ukrytych komnatach czeka pięć nowych broni: ognisty miecz, mroźny miecz, złoty kilof, pajęcza szabla i trójząb.
 - Wejścia do lochów widać na minimapie, a przed bramami na dalszych wyspach nie rosną drzewa.
+- Dźwięki lochów: każdy rodzaj potworów i każdy strażnik ma własny głos, a trafiony kościotrup, golem i szlam brzmią inaczej. Do tego kroki po kamieniu, wodzie i śniegu, odgłosy krat, dźwigni, skrzyń i gruzu oraz własne tło każdego lochu.
+- Kreator smoka: każdy gracz wybiera budowę, skórę, dwa kolory, wzór, rogi, grzbiet i ogon swojego smoka oraz dwie z czterech mocy. Pierwszy wybór jest za darmo, a kolejne zmiany kosztują 60 monet u sprzedawców.
+- Budowa trochę zmienia lot: duży smok jest silniejszy i wolniejszy, a mały szybki i zwinny.
+- Dwie nowe moce: trujący gaz spowalnia i wywołuje kaszel, a hipnoza każe mieszkańcom tańczyć i na chwilę zamienia drugiemu graczowi lewo z prawem.
+- Jeździec, którego smok nie zieje ogniem, zapala znicze ręcznie po wylądowaniu.

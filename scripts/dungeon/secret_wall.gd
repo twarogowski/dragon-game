@@ -38,7 +38,7 @@ func _physics_process(_delta: float) -> void:
 
 func hit() -> void:
 	_left -= 1
-	Sounds.play_on(get_parent(), &"land", 40.0, 2.0)
+	Sounds.play_on(get_parent(), &"rubble", 40.0, 2.0)
 	var middle := global_position + Vector3.UP * 1.6
 	DustBurst.at(self, middle, 0.8, Color("b9b4c4"))
 	if _left > 0:

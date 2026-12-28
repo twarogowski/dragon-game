@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/powers/gas_breath.gd" id="1"]
+
+[sub_resource type="Gradient" id="life"]
+offsets = PackedFloat32Array(0, 0.25, 0.7, 1)
+colors = PackedColorArray(0.8, 1, 0.35, 0.55, 0.55, 0.85, 0.2, 0.45, 0.35, 0.6, 0.15, 0.28, 0.25, 0.4, 0.15, 0)
+
+[sub_resource type="GradientTexture1D" id="life_texture"]
+gradient = SubResource("life")
+
+[sub_resource type="Curve" id="grow"]
+_data = [Vector2(0, 0.15), 0.0, 2.0, 0, 0, Vector2(1, 1), 0.5, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="grow_texture"]
+curve = SubResource("grow")
+
+[sub_resource type="ParticleProcessMaterial" id="process"]
+emission_shape = 1
+emission_sphere_radius = 0.08
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 0, -1)
+spread = 10.0
+initial_velocity_min = 11.0
+initial_velocity_max = 15.0
+damping_min = 8.0
+damping_max = 14.0
+gravity = Vector3(0, -0.8, 0)
+scale_min = 2.2
+scale_max = 3.8
+scale_curve = SubResource("grow_texture")
+color_ramp = SubResource("life_texture")
+
+[sub_resource type="Gradient" id="dot"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="dot_texture"]
+gradient = SubResource("dot")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="StandardMaterial3D" id="flame"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("dot_texture")
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="quad"]
+material = SubResource("flame")
+
+[node name="GasBreath" type="Node3D"]
+script = ExtResource("1")
+id = &"gas"
+label = "Trujący gaz"
+color = Color(0.6, 0.9, 0.25, 1)
+reach = 11.0
+spread = 16.0
+
+[node name="Smoke" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 90
+lifetime = 0.95
+local_coords = true
+visibility_aabb = AABB(-8, -8, -20, 16, 16, 24)
+process_material = SubResource("process")
+draw_pass_1 = SubResource("quad")

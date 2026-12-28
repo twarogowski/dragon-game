@@ -17,7 +17,7 @@ var _hint := _label(15, Color.WHITE)
 var _keys := _label(14, DIM)
 
 
-func _init() -> void:
+func _init(rows: int = ROWS) -> void:
 	var panel := StyleBoxFlat.new()
 	panel.bg_color = Color(0.07, 0.1, 0.17, 0.92)
 	panel.set_corner_radius_all(12)
@@ -32,7 +32,7 @@ func _init() -> void:
 	add_child(list)
 	list.add_child(_title)
 	list.add_child(_empty)
-	for i in ROWS:
+	for i in rows:
 		var row := HBoxContainer.new()
 		var text := _label(17, Color.WHITE)
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -69,8 +69,8 @@ func item() -> Item:
 
 
 func _draw_rows() -> void:
-	var first := clampi(selected - ROWS / 2, 0, maxi(entries.size() - ROWS, 0))
-	for i in ROWS:
+	var first := clampi(selected - _rows.size() / 2, 0, maxi(entries.size() - _rows.size(), 0))
+	for i in _rows.size():
 		var at := first + i
 		_rows[i].visible = at < entries.size()
 		if at >= entries.size():

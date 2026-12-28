@@ -2,7 +2,8 @@ class_name Item
 extends Resource
 ## Przedmiot, który można mieć w plecaku. Nowy przedmiot to nowy plik w resources/items/.
 
-enum Kind { FISH, POTION, SCROLL, GEAR }
+## SERVICE to usługa: niczego nie dostaje się do plecaka.
+enum Kind { FISH, POTION, SCROLL, GEAR, SERVICE }
 enum Slot { NONE, HAT, CAPE, AMULET, SADDLE, ARMOR, SWORD }
 
 const DRAGON_SLOTS: Array[Slot] = [Slot.SADDLE, Slot.ARMOR]

@@ -41,6 +41,11 @@ extends Resource
 @export var fog: Color = Color("0a0c16")
 @export_range(0, 1) var ambient_energy: float = 0.1
 
+@export_group("Dźwięki")
+## Tło całego lochu i odgłos kroków jeźdźca.
+@export var ambience: StringName = &"cave"
+@export var step_sound: StringName = &"step_stone"
+
 @export_group("Nagroda dla każdego gracza")
 @export_range(0, 5000) var reward_xp: int = 120
 @export_range(0, 5000) var reward_coins: int = 80

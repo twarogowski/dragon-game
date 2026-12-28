@@ -107,6 +107,7 @@ func _collect_player(id: int) -> Dictionary:
 		"bag": profile.bag.to_save(),
 		"spell": String(rider.magic.selected.id) if rider.magic.selected else "",
 		"trust": dragon.taming.trust,
+		"look": dragon.look.to_save() if dragon.is_look_chosen else {},
 		"power": dragon.powers.find(dragon.breath),
 		"rider_place": _rider_place(rider),
 		"dragon_place": _place_of(dragon),
@@ -146,6 +147,12 @@ func _restore_player(rider: Rider, data: Dictionary) -> void:
 		rider.magic.selected = spell
 	dragon.taming.trust = clampi(int(data.get("trust", 0)), 0, dragon.taming.fish_needed)
 	dragon.taming.changed.emit()
+	var saved_look: Dictionary = data.get("look", {})
+	if not saved_look.is_empty():  # starszy zapis go nie ma i gracz wybierze smoka od nowa
+		var look: DragonLook = dragon.look.duplicate()
+		look.restore(saved_look)
+		dragon.wear(look)
+		dragon.is_look_chosen = true
 	dragon.use_power(int(data.get("power", 0)))
 	_put_at(dragon, data.get("dragon_place", []))
 	_put_at(rider, data.get("rider_place", []))

@@ -9,6 +9,7 @@ enum State { SLEEP, CHASE, WINDUP, STRIKE, REST, SLAM, AIM, DIG }
 
 const GRAVITY := 22.0
 const STRIKE_TIME := 0.28
+const TALK_CHANCE := 0.4  # tak często odzywa się przed ciosem
 const SLAM_EVERY := 6.5
 const SLAM_WINDUP := 1.1
 const SOLO_HEALTH := 0.65  # strażnik ma tyle życia, gdy gra jeden gracz
@@ -104,6 +105,17 @@ func _physics_process(delta: float) -> void:
 	model.process_mode = PROCESS_MODE_DISABLED if _frozen > 0.0 else PROCESS_MODE_INHERIT
 
 
+## Odzywa się swoim głosem; strażnika słychać dalej i głośniej.
+func say() -> void:
+	_sound(kind.voice, 60.0 if kind.is_boss else 26.0, 1.0 if kind.is_boss else -6.0)
+
+
+func _sound(title: StringName, reach: float, volume: float, source: Node3D = self) -> void:
+	var player := Sounds.play_on(source, title, reach, volume)
+	if player:
+		player.pitch_scale *= kind.pitch
+
+
 ## Zwraca prędkość, z jaką potwór chce iść.
 func _think(delta: float) -> Vector3:
 	var target := _target()
@@ -152,8 +164,7 @@ func _think(delta: float) -> Vector3:
 func wake() -> void:
 	if state == State.SLEEP:
 		_enter(State.CHASE, 0.0)
-		if kind.is_boss:
-			Sounds.play_on(self, &"roar", 60.0, -4.0)
+		say()
 
 
 func _chase(target: Rider, delta: float) -> Vector3:
@@ -178,6 +189,8 @@ func _chase(target: Rider, delta: float) -> Vector3:
 			return Vector3.ZERO
 	if _gap(target) - girth() < kind.reach:
 		_enter(State.WINDUP, kind.windup)
+		if randf() < TALK_CHANCE:
+			say()
 		return Vector3.ZERO
 	return _walk_to(target.global_position, delta)
 
@@ -194,7 +207,7 @@ func _dig(target: Rider, delta: float) -> Vector3:
 	if _left <= 0.0:
 		model.visible = true
 		ShockWave.burst(self, kind.damage, kind.slam_color)
-		Sounds.play_on(self, &"roar", 60.0, -4.0)
+		say()
 		_enter(State.REST, kind.rest * 1.4)
 	if target == null or _left < DIG_WARNING or _gap(target) < 0.6:
 		return Vector3.ZERO
@@ -240,6 +253,7 @@ func take_hit(damage: float, push := Vector3.ZERO) -> bool:
 	wake()
 	health -= damage
 	_flash = 0.14
+	_sound(kind.hurt_sound, 40.0, -4.0)
 	_push += push / kind.size
 	if health <= 0.0:
 		_fall_apart()
@@ -261,7 +275,7 @@ func freeze(seconds: float) -> void:
 func _call_minions() -> void:
 	if kind.minion == null:
 		return
-	Sounds.play_on(self, &"roar", 60.0, -2.0)
+	say()
 	for i in kind.minion_count:
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var away := basis.x * side * (2.6 + i / 2)
@@ -297,13 +311,22 @@ func _spawn(new_kind: MonsterKind, away: Vector3) -> void:
 func _fall_apart() -> void:
 	remove_from_group("monster")
 	DustBurst.at(self, global_position + Vector3.UP * kind.size, kind.size, Color("ffd98a"))
-	Sounds.play_on(get_parent(), &"gust", 40.0, -8.0)
+	_sound(kind.death_sound, 45.0, 2.0 if kind.is_boss else -3.0, _echo())
 	died.emit()
 	_split()
 	var dungeon := _dungeon()
 	if dungeon:
 		dungeon.reward(self)
 	queue_free()
+
+
+## Miejsce, z którego słychać rozpad, gdy potwora już nie ma.
+func _echo() -> Node3D:
+	var spot := Node3D.new()
+	get_parent().add_child(spot)
+	spot.global_position = global_position
+	spot.child_exiting_tree.connect(func(_player: Node) -> void: spot.queue_free())
+	return spot
 
 
 func _dungeon() -> Dungeon:

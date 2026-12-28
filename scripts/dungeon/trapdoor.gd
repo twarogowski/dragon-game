@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
 		if _shaking <= 0.0:
 			_away = GONE
 			_shape.disabled = true
-			Sounds.play_on(self, &"dragon_step", 40.0, 0.0)
+			Sounds.play_on(self, &"rubble", 40.0, 0.0)
 	elif _riders_here().any(func(rider: Rider) -> bool: return rider.is_on_floor()):
 		_shaking = SHAKE
 		Sounds.play_on(self, &"land", 30.0, -4.0)

@@ -31,7 +31,7 @@ func _ready() -> void:
 func set_open(open: bool) -> void:
 	if open != is_open and (open or not _is_blocked()):
 		is_open = open
-		Sounds.play_on(self, &"dragon_step", 40.0, -4.0)
+		Sounds.play_on(self, &"stone_door", 40.0, -2.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -51,7 +51,7 @@ func can_use(_rider: Rider) -> bool:
 
 
 func use(_rider: Rider) -> void:
-	Sounds.play_on(self, &"ring", 40.0, -4.0)
+	Sounds.play_on(self, &"lever", 40.0, -2.0)
 	set_open(true)
 
 
