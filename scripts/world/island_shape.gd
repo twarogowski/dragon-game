@@ -17,6 +17,10 @@ extends Resource
 ## Równina startowa: x, y, wysokość, promień.
 @export var meadow: Vector4 = Vector4(0, 35, 5, 60)
 
+## Promień płaskiego miejsca na szczycie, gdzie stoi znicz i ląduje smok.
+@export_range(0, 30) var summit_radius: float = 7.0
+
+var _summits := PackedFloat32Array()
 var _coast := FastNoiseLite.new()
 var _hills := FastNoiseLite.new()
 var _ridges := FastNoiseLite.new()
@@ -32,10 +36,24 @@ func prepare() -> void:
 	_ridges.frequency = 0.022
 	_ridges.fractal_type = FastNoiseLite.FRACTAL_RIDGED
 	_ridges.fractal_octaves = 3
+	_summits.clear()
+	for peak in peaks:
+		_summits.append(_rough_height(peak.x, peak.y) - 4.0)
 
 
 ## Wysokość terenu w danym miejscu; morze ma wysokość 0.
 func height(x: float, z: float) -> float:
+	var ground := _rough_height(x, z)
+	for i in _summits.size():
+		var away := Vector2(x - peaks[i].x, z - peaks[i].y).length()
+		if away < summit_radius * 2.0:
+			ground = lerpf(
+				_summits[i], ground, smoothstep(summit_radius, summit_radius * 2.0, away)
+			)
+	return ground
+
+
+func _rough_height(x: float, z: float) -> float:
 	var shore := Vector2(x, z).length() / radius + _coast.get_noise_2d(x, z) * 0.22
 	var land := smoothstep(1.05, 0.62, shore)
 	var ground := lerpf(-9.0, 6.0, land) + _hills.get_noise_2d(x, z) * 7.0 * land
@@ -47,3 +65,10 @@ func height(x: float, z: float) -> float:
 			ground += peak.z * slope * rough * land
 	var near := Vector2(x - meadow.x, z - meadow.y).length() / meadow.w
 	return lerpf(meadow.z, ground, smoothstep(0.55, 1.0, near))
+
+
+func is_summit(x: float, z: float) -> bool:
+	for peak in peaks:
+		if Vector2(x - peak.x, z - peak.y).length() < summit_radius * 1.6:
+			return true
+	return false

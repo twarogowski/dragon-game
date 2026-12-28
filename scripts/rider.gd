@@ -101,6 +101,18 @@ func dismount() -> void:
 	dismounted.emit()
 
 
+func power_point() -> Vector3:
+	return global_position + Vector3.UP
+
+
+func power_radius() -> float:
+	return 1.0
+
+
+func receive_power(id: StringName) -> void:
+	effects.apply(id)
+
+
 func walk_speed() -> float:
 	return settings.walk_speed * _bonus(&"dexterity", ATTRIBUTE_BONUS)
 

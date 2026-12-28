@@ -107,12 +107,24 @@ func next_power() -> void:
 	power_changed.emit(breath)
 
 
+func power_point() -> Vector3:
+	return global_position + Vector3.UP
+
+
+func power_radius() -> float:
+	return 1.5
+
+
+func receive_power(id: StringName) -> void:
+	effects.apply(id)
+
+
 func _hit_targets() -> void:
 	for target: Node3D in get_tree().get_nodes_in_group("power_target"):
 		if target == self or target == pilot:
 			continue
-		if breath.reaches(target.global_position + Vector3.UP):
-			target.effects.apply(breath.id)
+		if breath.reaches(target.power_point(), target.power_radius()):
+			target.receive_power(breath.id)
 
 
 func is_flying() -> bool:

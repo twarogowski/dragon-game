@@ -7,6 +7,7 @@ const DIM := Color("9fb0c8")
 
 @export var profile: PlayerProfile
 @export var rider: Rider
+@export var quests: QuestLog
 @export_multiline var help_on_foot: String
 @export_multiline var help_on_dragon: String
 @export var interact_key: String
@@ -29,6 +30,7 @@ var _toast_tween: Tween
 	profile.rider: [$Bars/RiderLabel, $Bars/RiderBar],
 }
 @onready var _notice: Label = $Bars/Notice
+@onready var _quest: Label = $Quest
 @onready var _power: Label = $Bars/Power
 @onready var _fish: Label = $Bars/Fish
 @onready var _trust: Label = $Bars/Trust
@@ -49,6 +51,10 @@ func _ready() -> void:
 		growth.leveled_up.connect(_on_leveled_up.bind(growth))
 	profile.fish_changed.connect(func(_count: int) -> void: _refresh())
 	rider.dragon.taming.changed.connect(_refresh)
+	quests.quest_finished.connect(func(quest: Quest) -> void: _show_toast(quest.finish_text, 4.0))
+	quests.all_finished.connect(_show_toast.bind("Zwycięstwo! Wyspa znów świeci.", 9.0))
+	for torch: Torch in get_tree().get_nodes_in_group("torch"):
+		torch.wrong_power.connect(_on_wrong_power.bind(torch))
 	rider.dragon.taming.tamed.connect(_show_toast.bind("Smok ci zaufał!"))
 	_refresh()
 
@@ -58,6 +64,7 @@ func _process(_delta: float) -> void:
 	_stamina.visible = rider.mount == null and rider.stamina < 1.0
 	_stamina.value = rider.stamina
 	_prompt.text = _prompt_text()
+	_quest.text = _quest_text()
 	_power.visible = rider.mount != null
 	_power.text = "%s  moc: %s" % [power_key, rider.dragon.breath.label]
 	_power.modulate = rider.dragon.breath.color.lightened(0.35)
@@ -71,6 +78,31 @@ func _process(_delta: float) -> void:
 		_refresh()
 	if controls.just_pressed(&"fire") or controls.just_pressed(&"right"):
 		_rows[_selected].growth.raise(_rows[_selected].id)
+
+
+func _quest_text() -> String:
+	var quest := quests.current()
+	if quest == null:
+		return "Wszystkie questy ukończone!\nLatajcie, gdzie chcecie."
+	var done := quests.progress(quest)
+	var dots := "●".repeat(done) + "○".repeat(quest.goal - done)
+	var text := "%s  %s\n%s" % [quest.title, dots, quest.description]
+	if quest.id == &"torches":
+		text += "\nNajbliższy znicz: %d m" % _nearest_torch()
+	return text
+
+
+func _nearest_torch() -> int:
+	var best := INF
+	for torch: Torch in get_tree().get_nodes_in_group("torch"):
+		if not torch.is_lit:
+			best = minf(best, torch.global_position.distance_to(rider.global_position))
+	return 0 if best == INF else int(best)
+
+
+func _on_wrong_power(torch: Torch) -> void:
+	if torch.global_position.distance_to(rider.global_position) < 40.0:
+		_show_toast("Znicz zapali tylko ogień!", 2.5)
 
 
 func _prompt_text() -> String:
@@ -152,11 +184,11 @@ func _on_leveled_up(level: int, growth: Growth) -> void:
 	_show_toast("%s: poziom %d!" % [growth.sheet.title, level])
 
 
-func _show_toast(text: String) -> void:
+func _show_toast(text: String, seconds: float = 1.6) -> void:
 	_toast.text = text
 	if _toast_tween:
 		_toast_tween.kill()
 	_toast.modulate.a = 1.0
 	_toast_tween = create_tween()
-	_toast_tween.tween_interval(1.6)
+	_toast_tween.tween_interval(seconds)
 	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.8)

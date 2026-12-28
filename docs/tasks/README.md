@@ -14,7 +14,7 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-007 | Jeździec: ruch, podnoszenie ryb i działanie jego cech | 1 | T-004 | Zrobione |
 | T-008 | Smok: latanie, lądowanie, ogień | 1 | T-004 | Zrobione |
 | T-009 | Oswajanie rybami (proste wsiadanie i zsiadanie gotowe w T-007) | 1 | T-007, T-008 | Zrobione |
-| T-010 | System questów i quest „pięć pochodni”, z nagrodą w doświadczeniu | 1 | T-008 | Do zrobienia |
+| T-010 | System questów i quest „pięć pochodni”, z nagrodą w doświadczeniu | 1 | T-008 | Zrobione |
 | T-011 | Rozwój: cechy, doświadczenie i poziomy jeźdźca oraz smoka | 1 | T-008 | Zrobione |
 | T-012 | Podzielony ekran (podstawa gotowa w T-008) i złożenie całości | 1 | T-006, T-009, T-010, T-011 | Do zrobienia |
 | T-013 | Tekstury świata i smoków oraz ich generator | 1 | – | Zrobione |

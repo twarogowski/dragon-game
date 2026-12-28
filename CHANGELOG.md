@@ -22,3 +22,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Moce smoków: ogień i iskry elektryczne, zmieniane klawiszem R lub I. Trafiony gracz jest na chwilę osmalony albo porażony.
 - Pory dnia: słońce i chmury, zachód i wschód, a w nocy księżyc, gwiazdy, Droga Mleczna, zorza i meteory. Doba trwa 12 minut.
 - Realistyczne morze: falująca powierzchnia, przybój z pianą, przejrzysta płycizna oraz odbicie nieba i słońca.
+- Questy: oswojenie smoków i pięć zniczy na szczytach, wspólne dla obu graczy, z finałem i fajerwerkami.
+- Szybsze rysowanie cieni i łuski smoków bez ciemnych plam.
