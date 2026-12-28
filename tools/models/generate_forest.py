@@ -4,7 +4,6 @@ Użycie: blender --background --factory-startup --python tools/models/generate_f
 Materiały: leaves, bark, flower, fruit mają kolory z gry, a frost (biały), dark i stem są stałe.
 """
 
-import random
 import sys
 from math import cos, pi, sin
 from pathlib import Path
@@ -12,25 +11,7 @@ from pathlib import Path
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
-from mesh_parts import Part, blob, empty, export, frond, start  # noqa: E402
-
-MODELS = Path(__file__).resolve().parents[2] / "assets" / "models"
-SLOTS = ["leaves", "bark", "flower", "fruit", "frost", "dark", "stem"]
-
-
-def plant(name):
-    """Dekorator: buduje model i zapisuje tylko te materiały, których używa."""
-    def run(shape):
-        for slots in (SLOTS, None):
-            if slots is None:
-                slots = [SLOTS[i] for i in sorted(set(part.mats))]
-            start(slots)
-            part = Part(name.capitalize(), empty("Root"))
-            shape(part, random.Random(name))
-        part.build()
-        export(MODELS / f"{name}.glb")
-    return run
-
+from mesh_parts import blob, frond, leafy_tube, plant, skirt  # noqa: E402
 
 def trunk(p, points, mat="bark", sides=7, steps=2):
     p.tube([(x, y, z, r, r) for x, y, z, r in points], sides=sides, steps=steps, mat=mat, around=1)
@@ -52,7 +33,7 @@ def on_blob(rng, at, r):
     return at[0] + r * flat * cos(a), at[1] + r * flat * sin(a), at[2] + r * 0.85 * up
 
 
-@plant("birch")
+@plant("birch", 3, big=0.45, small={"leaves": 0.22, "frost": 0.02}, lean=0.03)
 def birch(p, rng):
     trunk(p, [(0, 0, -0.5, 0.2), (0.05, 0, 1.5, 0.15), (-0.05, 0.05, 3.6, 0.11), (0.05, 0, 6.0, 0.04)], "frost")
     for k in range(9):  # ciemne kreski na białej korze
@@ -60,24 +41,27 @@ def birch(p, rng):
         r = 0.175 - 0.016 * z
         bud(p, (r * cos(a) * 0.85, r * sin(a) * 0.85, z), 0.06, "dark")
     for k, a in around(5):
-        z = 2.7 + 0.55 * k
-        r = 1.2 - 0.12 * k
+        z = 2.7 + 0.55 * k + rng.uniform(-0.2, 0.2)
+        r = (1.2 - 0.12 * k) * rng.uniform(0.75, 1.15)
+        a += rng.uniform(-0.25, 0.25)
         trunk(p, [(0, 0, z - 0.6, 0.05), (r * 0.8 * cos(a * 2), r * 0.8 * sin(a * 2), z, 0.02)], "frost", 5, 1)
         blob(p, (r * 0.75 * cos(a * 2), r * 0.75 * sin(a * 2), z), r * 0.85, "leaves", rng, 0.8)
     blob(p, (0, 0, 5.4), 1.0, "leaves", rng, 1.2)
 
 
-@plant("oak")
+@plant("oak", 2, big=0.6, small={"leaves": 0.35, "bark": 0.09})
 def oak(p, rng):
     trunk(p, [(0, 0, -0.6, 0.85), (0, 0, 0.35, 0.5), (0.1, 0, 1.6, 0.42), (0, 0, 2.6, 0.36)], sides=9)
     for k, a in around(6):
-        tip = (2.0 * cos(a), 2.0 * sin(a), 3.7 + 0.35 * (k % 2))
+        a += rng.uniform(-0.35, 0.35)
+        out = rng.uniform(1.5, 2.5)
+        tip = (out * cos(a), out * sin(a), rng.uniform(3.2, 4.5))
         trunk(p, [(0, 0, 2.0, 0.26), (1.0 * cos(a), 1.0 * sin(a), 2.9, 0.17), (*tip, 0.08)], sides=5, steps=1)
-        blob(p, tip, rng.uniform(1.25, 1.5), "leaves", rng, 0.75)
+        blob(p, tip, rng.uniform(1.0, 1.65), "leaves", rng, 0.75)
     blob(p, (0, 0, 5.0), 2.0, "leaves", rng, 0.75)
 
 
-@plant("willow")
+@plant("willow", 2, big=0.4, small={"leaves": 0.1, "bark": 0.06}, thin=True, lean=0.03)
 def willow(p, rng):
     trunk(p, [(0, 0, -0.5, 0.5), (0.1, 0, 1.0, 0.33), (0.3, 0.1, 2.6, 0.26), (0.1, 0, 3.6, 0.15)], sides=8)
     blob(p, (0.1, 0, 4.0), 1.5, "leaves", rng, 0.6)
@@ -95,10 +79,13 @@ def willow(p, rng):
                 p.face([b, b + 1, b + 3, b + 2], [(0, i / 2), (0.5, i / 2), (0.5, (i + 1) / 2), (0, (i + 1) / 2)], "leaves")
 
 
-@plant("appletree")
+@plant("appletree", 2, big=0.35, small={"leaves": 0.2, "bark": 0.04}, lean=0.03)
 def appletree(p, rng):
     trunk(p, [(0, 0, -0.5, 0.32), (0.08, 0, 0.8, 0.2), (0, 0.05, 1.8, 0.15)])
-    crowns = [((0, 0, 2.9), 1.15)] + [((0.85 * cos(a), 0.85 * sin(a), 2.3), 0.85) for _, a in around(4)]
+    crowns = [((0, 0, 2.9), 1.15)]
+    for _, a in around(4):
+        a, out = a + rng.uniform(-0.5, 0.5), rng.uniform(0.65, 1.1)
+        crowns.append(((out * cos(a), out * sin(a), rng.uniform(2.0, 2.7)), rng.uniform(0.65, 1.0)))
     for at, r in crowns:
         blob(p, at, r, "leaves", rng)
     for k in range(20):
@@ -106,35 +93,32 @@ def appletree(p, rng):
         bud(p, on_blob(rng, at, r * 1.0), 0.13, "fruit")
 
 
-@plant("poplar")
+@plant("poplar", 2, big=0.35, small={"leaves": 0.24, "bark": 0.03})
 def poplar(p, rng):
     trunk(p, [(0, 0, -0.5, 0.26), (0, 0, 1.4, 0.17)])
-    p.tube([(0, 0, 0.8, 0.12, 0.12), (0.05, 0, 1.6, 0.62, 0.6), (-0.04, 0.05, 3.2, 0.85, 0.8), (0.04, 0, 5.0, 0.68, 0.72),
-            (0, 0, 6.8, 0.36, 0.34), (0, 0, 8.0, 0.02, 0.02)], sides=9, steps=2, mat="leaves", around=2)
+    leafy_tube(p, [(0, 0, 0.8, 0.12), (0.05, 0, 1.6, 0.62), (-0.04, 0.05, 3.2, 0.85), (0.04, 0, 5.0, 0.7),
+                   (0, 0, 6.8, 0.36), (0, 0, 8.0, 0.02)], 7, 54, 1.0, rng)
 
 
-@plant("deadtree")
+@plant("deadtree", 3, big=0.6, small={"bark": 0.05}, lean=0.04)
 def deadtree(p, rng):
     trunk(p, [(0, 0, -0.5, 0.42), (0.05, 0, 0.8, 0.25), (-0.1, 0.1, 2.4, 0.17), (0.2, 0, 4.0, 0.05)])
     for k, a in around(6):
-        z, r = 1.3 + 0.4 * k, 1.5 - 0.14 * k
-        a *= 2.3
+        z, r = 1.3 + 0.4 * k + rng.uniform(-0.2, 0.2), (1.5 - 0.14 * k) * rng.uniform(0.6, 1.25)
+        a = 2.3 * a + rng.uniform(-0.6, 0.6)
         mid, tip = (0.5 * r * cos(a), 0.5 * r * sin(a), z + 0.35), (r * cos(a + 0.3), r * sin(a + 0.3), z + 1.1)
         trunk(p, [(0, 0, z, 0.1), (*mid, 0.065), (*tip, 0.015)], sides=5)
         trunk(p, [(*mid, 0.05), (mid[0] + 0.5 * cos(a - 0.9), mid[1] + 0.5 * sin(a - 0.9), z + 0.85, 0.01)], sides=4, steps=1)
 
 
-@plant("snowpine")
+@plant("snowpine", 3, big=0.35, small={"leaves": 0.08, "frost": 0.08, "bark": 0.04}, lean=0.012)
 def snowpine(p, rng):
     trunk(p, [(0, 0, -0.6, 0.3), (0, 0, 1.4, 0.2)], steps=1)
     for z, r, h in ((0.9, 1.6, 2.0), (2.1, 1.3, 1.9), (3.3, 0.98, 1.7), (4.4, 0.62, 1.6)):
-        p.tube([(0, 0, z + 0.12, r * 0.3, r * 0.3), (0, 0, z, r, r), (0, 0, z + h * 0.45, r * 0.5, r * 0.5),
-                (0, 0, z + h, 0.02, 0.02)], sides=9, steps=1, mat="leaves", around=2)
-        p.tube([(0, 0, z + h * 0.2, r * 0.6, r * 0.6), (0, 0, z + h * 0.17, r * 0.84, r * 0.84), (0, 0, z + h * 0.52, r * 0.52, r * 0.52),
-                (0, 0, z + h * 1.06, 0.03, 0.03)], sides=9, steps=1, mat="frost", around=1)
+        skirt(p, z + rng.uniform(-0.12, 0.12), r * rng.uniform(0.88, 1.12), h, rng, snow=True)
 
 
-@plant("berrybush")
+@plant("berrybush", 2, big=0.2, small={"leaves": 0.14})
 def berrybush(p, rng):
     parts = [((0, 0, 0.5), 0.72), ((0.55, 0.2, 0.35), 0.5), ((-0.5, 0.25, 0.36), 0.52), ((0.1, -0.5, 0.33), 0.48)]
     for at, r in parts:
@@ -144,14 +128,15 @@ def berrybush(p, rng):
         bud(p, on_blob(rng, at, r), 0.085, "fruit")
 
 
-@plant("juniper")
+@plant("juniper", 2, big=0.25, small={"leaves": 0.13}, lean=0.05)
 def juniper(p, rng):
     for x, y, h, r in ((0, 0, 2.1, 0.4), (0.45, 0.1, 1.4, 0.32), (-0.35, 0.3, 1.6, 0.33), (0.05, -0.42, 1.2, 0.3)):
-        p.tube([(x, y, -0.2, r * 0.6, r * 0.6), (x, y, h * 0.35, r, r), (x * 1.3, y * 1.3, h * 0.75, r * 0.6, r * 0.6),
-                (x * 1.4, y * 1.4, h, 0.02, 0.02)], sides=8, steps=1, mat="leaves", around=1)
+        h *= rng.uniform(0.75, 1.2)
+        leafy_tube(p, [(x, y, -0.2, r * 0.6), (x, y, h * 0.35, r), (x * 1.3, y * 1.3, h * 0.75, r * 0.6),
+                       (x * 1.4, y * 1.4, h, 0.02)], 5, 12, 0.5, rng)
 
 
-@plant("lavender")
+@plant("lavender", 1, big=0.12, small={"leaves": 0.12})
 def lavender(p, rng):
     blob(p, (0, 0, 0.12), 0.42, "leaves", rng, 0.7)
     for k in range(15):
@@ -163,7 +148,7 @@ def lavender(p, rng):
                sides=5, steps=1, mat="flower", around=1)
 
 
-@plant("reeds")
+@plant("reeds", 1, big=0.25)
 def reeds(p, rng):
     for k in range(11):
         a, d = 2.4 * k, 0.13 * k ** 0.5
@@ -175,7 +160,7 @@ def reeds(p, rng):
                     (x * 1.3, y * 1.3, h, 0.055, 0.055), (x * 1.3, y * 1.3, h + 0.04, 0.012, 0.012)], sides=6, steps=1, mat="dark")
 
 
-@plant("mushrooms")
+@plant("mushrooms", 2, big=0.12, small={"flower": 0.025}, shade=0.25)
 def mushrooms(p, rng):
     for x, y, h, r in ((0, 0, 0.42, 0.26), (0.36, 0.12, 0.27, 0.18), (-0.24, 0.28, 0.2, 0.13), (0.1, -0.33, 0.24, 0.16)):
         p.tube([(x, y, -0.08, r * 0.38, r * 0.38), (x, y, h, r * 0.25, r * 0.25)], sides=7, steps=1, mat="frost")
@@ -185,7 +170,7 @@ def mushrooms(p, rng):
             bud(p, (x + r * 0.72 * cos(a), y + r * 0.72 * sin(a), h + r * 0.4), r * 0.15, "frost")
 
 
-@plant("wildflowers")
+@plant("wildflowers", 2, big=0.12, shade=0.2)
 def wildflowers(p, rng):
     for k in range(8):
         a, d = 2.4 * k, 0.2 * k ** 0.5
@@ -195,12 +180,12 @@ def wildflowers(p, rng):
         bud(p, (x, y, h + 0.03), 0.035, "dark")
 
 
-@plant("banana")
+@plant("banana", 2, big=0.35, small={"leaves": 0.09}, thin=True)
 def banana(p, rng):
     for x, y, h in ((0, 0, 2.3), (0.7, 0.3, 1.6)):
         trunk(p, [(x, y, -0.4, 0.24), (x, y, h * 0.6, 0.17), (x, y, h, 0.1)], "stem")
         for k, a in around(7, x):
-            frond(p, (x, y, h - 0.1), a, 1.75 + 0.25 * (k % 2), 0.36, 0.6 + 0.45 * (k % 3), "leaves", 5)
+            frond(p, (x, y, h - 0.1), a + rng.uniform(-0.3, 0.3), rng.uniform(1.4, 2.2), rng.uniform(0.28, 0.4), rng.uniform(0.5, 1.8), "leaves", 5)
     for row in range(4):  # kiść bananów
         for k, a in around(6, row * 0.5):
             r, z = 0.15 - 0.015 * row, 1.75 - 0.16 * row
@@ -209,11 +194,12 @@ def banana(p, rng):
     trunk(p, [(0, 0, 2.2, 0.05), (0.35, -0.1, 2.25, 0.045), (0.4, -0.12, 1.1, 0.03)], "stem", 5)
 
 
-@plant("banyan")
+@plant("banyan", 2, big=0.6, small={"leaves": 0.35, "bark": 0.07})
 def banyan(p, rng):
     trunk(p, [(0, 0, -0.6, 1.0), (0, 0, 0.6, 0.55), (0, 0, 2.6, 0.45)], sides=9)
     for k, a in around(7):
-        x, y = 2.3 * cos(a), 2.3 * sin(a)
+        a, out = a + rng.uniform(-0.3, 0.3), rng.uniform(1.8, 2.8)
+        x, y = out * cos(a), out * sin(a)
         trunk(p, [(0, 0, 2.2, 0.28), (0.5 * x, 0.5 * y, 3.1, 0.18), (x, y, 3.5, 0.1)], sides=5, steps=1)
         blob(p, (x, y, 4.0), rng.uniform(1.2, 1.45), "leaves", rng, 0.6)
         for d in (0.55, 0.95):  # korzenie powietrzne schodzące z gałęzi
@@ -222,7 +208,7 @@ def banyan(p, rng):
     blob(p, (0, 0, 4.7), 2.1, "leaves", rng, 0.6)
 
 
-@plant("bamboo")
+@plant("bamboo", 2, big=0.45, small={"leaves": 0.05}, thin=True)
 def bamboo(p, rng):
     for k in range(9):
         a, d = 2.4 * k, 0.24 * k ** 0.5
@@ -240,26 +226,27 @@ def bamboo(p, rng):
                     frond(p, q[:3], a + 1.3 * i + s, 0.8, 0.13, 0.55, "leaves", 2)
 
 
-@plant("bigleaf")
+@plant("bigleaf", 2, big=0.15, small={"leaves": 0.07}, thin=True)
 def bigleaf(p, rng):
     for k in range(10):
         a, up = 2.4 * k, 0.5 + 0.06 * k
         r = 0.75 - 0.04 * k
         x, y = 0.35 * r * cos(a), 0.35 * r * sin(a)
         trunk(p, [(0, 0, -0.05, 0.03), (x, y, up, 0.015)], "stem", 4, 1)
-        frond(p, (x, y, up), a, r * 1.25, 0.36, 0.55, "leaves", 4)
+        frond(p, (x, y, up), a + rng.uniform(-0.3, 0.3), r * rng.uniform(1.0, 1.5), rng.uniform(0.28, 0.42), rng.uniform(0.4, 0.8), "leaves", 4)
 
 
-@plant("agave")
+@plant("agave", 2, big=0.15, small={"leaves": 0.05}, shade=0.35)
 def agave(p, rng):
     for ring, (n, tilt) in enumerate(((10, 0.35), (8, 0.8), (5, 1.4))):
         for k, a in around(n, ring * 0.35):
-            out, up = 0.95 * cos(tilt), 0.95 * sin(tilt)
+            long, a = rng.uniform(0.75, 1.1), a + rng.uniform(-0.12, 0.12)
+            out, up = long * cos(tilt), long * sin(tilt)
             p.tube([(0.08 * cos(a), 0.08 * sin(a), 0, 0.07, 0.04), (0.5 * out * cos(a), 0.5 * out * sin(a), 0.4 * up, 0.1, 0.035),
                     (out * cos(a), out * sin(a), up + 0.05, 0.006, 0.006)], sides=4, steps=1, mat="leaves", around=1)
 
 
-@plant("frostbush")
+@plant("frostbush", 2, big=0.25, small={"bark": 0.03}, shade=0.3)
 def frostbush(p, rng):
     """Zimowy krzew: gołe gałązki, czapa śniegu i czerwone jagody."""
     for k in range(13):

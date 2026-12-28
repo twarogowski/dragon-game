@@ -46,7 +46,8 @@ func _ready() -> void:
 		add_child(view)
 		view.global_position = spot
 		view.scale = Vector3.ONE * size * _rng.randf_range(0.8, 1.2)
-		_paint(view, main_colors[i % main_colors.size()])
+		_vary(view)
+		_paint(view, main_colors[i % main_colors.size()] * _rng.randf_range(1.0, 1.3))
 		var limbs: Array[Node3D] = []
 		for n in LIMBS:
 			var limb: Node3D = view.find_child("Limb%d" % (n + 1), true, false)
@@ -256,6 +257,13 @@ func _find_place() -> Vector3:
 	return Vector3.INF
 
 
+## Każde zwierzę jest trochę inne: chudsze lub grubsze, z większą albo mniejszą głową.
+func _vary(view: Node3D) -> void:
+	view.scale *= Vector3(_rng.randf_range(0.9, 1.12), 1.0, _rng.randf_range(0.94, 1.08))
+	var head: Node3D = view.find_child("Head", true, false)
+	head.scale = Vector3.ONE * _rng.randf_range(0.92, 1.1)
+
+
 func _paint(view: Node3D, main: Color) -> void:
 	var colors := {
 		"main": main, "second": second_color, "dark": Color("16161c"), "beak": Color("e8a233")
@@ -266,5 +274,6 @@ func _paint(view: Node3D, main: Color) -> void:
 		for i in part.mesh.get_surface_count():
 			var material := StandardMaterial3D.new()
 			material.albedo_color = colors[part.mesh.surface_get_material(i).resource_name]
-			material.roughness = 0.7
+			material.vertex_color_use_as_albedo = true
+			material.roughness = 0.85
 			part.set_surface_override_material(i, material)

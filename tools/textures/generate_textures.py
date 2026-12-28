@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "textures"
 SIZE = 1024  # rozmiar pliku
@@ -353,6 +353,45 @@ def leaves() -> str:
     return finish("leaves", canvas.c, canvas.h, 0.022)
 
 
+def sprigs() -> str:
+    """Gałązki z przezroczystym tłem: po lewej liście, po prawej igły."""
+    rng = np.random.default_rng(97)
+    big = 1024
+    img = Image.new("RGBA", (big * 2, big), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+
+    def color(t, light=1.0):
+        return (*(np.clip(ramp(np.array(t), "1f6b3d", "3f9a45", "7cc24c", "bfe05f") * light, 0, 1) * 255).astype(int), 255)
+
+    for i in range(54):  # liście od ciemnych pod spodem do jasnych na wierzchu
+        z = i / 53
+        a, d = rng.random() * 2 * np.pi, 330 * rng.random() ** 0.6 * (1 - 0.25 * z)
+        x, y = big / 2 + d * np.cos(a), big / 2 + d * np.sin(a)
+        way, long = a + rng.normal(0, 0.6), rng.uniform(120, 175)
+        along, side = np.array([np.cos(way), np.sin(way)]), np.array([-np.sin(way), np.cos(way)])
+        s = np.linspace(0, 1, 12)
+        wide = long * 0.27 * np.sin(np.pi * s**0.8) ** 0.8
+        middle = np.array([x, y]) + s[:, None] * along * long
+        tone = 0.1 + 0.6 * z + 0.25 * rng.random()
+        for sign, light in ((1, 0.95), (-1, 0.78)):
+            edge = middle + (wide * sign)[:, None] * side
+            draw.polygon([tuple(p) for p in np.vstack([middle, edge[::-1]])], fill=color(tone, light * (0.75 + 0.3 * z)))
+        draw.line([tuple(p) for p in middle], fill=color(min(tone + 0.2, 1)), width=5)
+    for i in range(7):  # gałązka świerku: pędy z igłami, nasada na dole
+        way = -np.pi / 2 + (i - 3) * 0.27
+        root = np.array([big * 1.5, big * 0.97])
+        long = big * (0.9 - 0.075 * abs(i - 3))
+        for k in range(46):
+            s = k / 45
+            spot = root + long * (0.1 + 0.88 * s) * np.array([np.cos(way), np.sin(way)])
+            for sign in (-1, 1):
+                needle = way + sign * rng.uniform(0.5, 0.85)
+                tip = spot + (95 - 50 * s) * np.array([np.cos(needle), np.sin(needle)])
+                draw.line([tuple(spot), tuple(tip)], fill=color(0.15 + 0.5 * s + 0.2 * rng.random(), 0.9), width=15)
+    img.resize((512, 256), Image.LANCZOS).save(OUT / "sprigs_albedo.webp", method=6, quality=90, exact=True)
+    return "sprigs"
+
+
 def dragon(name: str, seed: int, dark: str, mid: str, bright: str, glow: str) -> str:
     rng = np.random.default_rng(seed)
     cols, rows = 12, 16
@@ -393,7 +432,7 @@ def dragon_blue() -> str:
 
 MATERIALS = {
     f.__name__: f
-    for f in (grass, rock, sand, water, ocean, foam, thatch, planks, tapa, bark, leaves, dragon_red, dragon_blue)
+    for f in (grass, rock, sand, water, ocean, foam, thatch, planks, tapa, bark, leaves, sprigs, dragon_red, dragon_blue)
 }
 
 

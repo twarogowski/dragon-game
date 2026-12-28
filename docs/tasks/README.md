@@ -29,3 +29,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-022 | Przywoływanie smoka gwizdnięciem | 1 | T-009 | Zrobione |
 | T-023 | Wilki, lisy, niedźwiedzie brunatne oraz orły, gęsi i małe ptaki | 1 | T-019 | Zrobione |
 | T-024 | Różne gatunki drzew, krzaków i kwiatów w każdej strefie | 1 | T-006, T-017 | Zrobione |
+| T-025 | Bardziej naturalne modele roślin, skał, zwierząt i domów w tym samym budżecie trójkątów | 1 | T-023, T-024 | Zrobione |

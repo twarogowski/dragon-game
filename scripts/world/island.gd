@@ -8,6 +8,7 @@ const CELLS := 256
 const CELL_SIZE := 2.5
 const SIZE := CELLS * CELL_SIZE
 const CHUNKS := 8
+const LEAVES: Shader = preload("res://shaders/leaves.gdshader")
 const FOAM: Texture2D = preload("res://assets/textures/foam_albedo.webp")
 const MAP_SIZE := 512  # piksele mapy rzek i czarnego piasku
 const TREE_LAYER := 2  # z drzewami zderzają się tylko jeźdźcy
@@ -15,6 +16,8 @@ const SEA_TILES := 8
 const SEA_CELL := 2.5
 const SEA_DETAIL := 230.0
 const PLANT_DISTANCE := 260.0
+const MAX_LEAN := 0.09  # radiany
+const SHADE_MAKEUP := 1.3  # wyrównuje przyciemnienie z wierzchołków
 const TREE_ROOM := 3.2
 const RIVER_BANK := 11.0
 ## Materiały o stałym kolorze, takim samym w każdej strefie.
@@ -488,8 +491,20 @@ func _find_spots(
 
 func _plant_transform(rng: RandomNumberGenerator, spot: Vector3, big: float) -> Transform3D:
 	var turn := Basis(Vector3.UP, rng.randf() * TAU)
-	var tall := Vector3(big, big * rng.randf_range(0.85, 1.2), big)
-	return Transform3D(turn.scaled(tall), spot)
+	var wide := rng.randf_range(0.86, 1.16)
+	var tall := Vector3(big * wide, big * rng.randf_range(0.8, 1.25), big / wide)
+	var lean_way := Vector3.RIGHT.rotated(Vector3.UP, rng.randf() * TAU)
+	var lean := Basis(lean_way, rng.randf_range(0.0, MAX_LEAN))
+	return Transform3D(lean * turn * Basis.from_scale(tall), spot)
+
+
+## Każda roślina ma trochę inny odcień: jaśniejszy, ciemniejszy, cieplejszy albo chłodniejszy.
+func _shade_of(place: Vector3) -> Color:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(place)
+	var light := rng.randf_range(0.76, 1.0)
+	var warm := rng.randf_range(-0.1, 0.1)
+	return Color(minf(light * (1.0 + warm), 1.0), light, maxf(light * (1.0 - warm), 0.0))
 
 
 ## Rysuje wiele kopii jednej rośliny naraz, w kawałkach mapy.
@@ -502,27 +517,11 @@ func _plant(
 	view := 0.0,
 	is_tree := true
 ) -> void:
-	var scene: Node = load("res://assets/models/%s.glb" % model).instantiate()
-	var source: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
-	var mesh: Mesh = source.mesh.duplicate()
-	scene.free()
-	for i in mesh.get_surface_count():
-		var slot := only_slot if only_slot else mesh.surface_get_material(i).resource_name
-		var material := StandardMaterial3D.new()
-		if slot in ["leaves", "bark", "rock"]:
-			material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % slot)
-		material.albedo_color = Color.WHITE if slot == "bark" else tint
-		if slot in ["flower", "fruit"]:
-			material.albedo_color = accent if accent.a > 0.0 else climate.flower_tint
-		if PLAIN_COLORS.has(slot):
-			material.albedo_color = PLAIN_COLORS[slot]
-		material.roughness = 0.35 if slot == "snow" else 0.9
-		if model == "icecrystals":
-			material.emission_enabled = true
-			material.emission = Color(0.12, 0.32, 0.45)
-		if model in THIN_LEAVES:
-			material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mesh.surface_set_material(i, material)
+	var meshes: Array[Mesh] = []
+	for variant: String in ["", "_b", "_c"]:  # warianty jednego gatunku z assets/models/
+		var path := "res://assets/models/%s%s.glb" % [model, variant]
+		if ResourceLoader.exists(path):
+			meshes.append(_plant_mesh(path, model, tint, only_slot, accent))
 	var groups: Dictionary[Vector2i, Array] = {}
 	var parts := 5.0
 	if view > 0.0 and view <= 120.0:
@@ -538,11 +537,13 @@ func _plant(
 		var middle := Vector3((key.x + 0.5) * cell, 0, (key.y + 0.5) * cell)
 		var multi := MultiMesh.new()
 		multi.transform_format = MultiMesh.TRANSFORM_3D
-		multi.mesh = mesh
+		multi.use_colors = true
+		multi.mesh = meshes[posmod(hash(key), meshes.size())]
 		multi.instance_count = groups[key].size()
 		for i in multi.instance_count:
 			var place: Transform3D = groups[key][i]
 			multi.set_instance_transform(i, place.translated(-middle))
+			multi.set_instance_color(i, _shade_of(place.origin))
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = multi
 		node.position = middle
@@ -554,3 +555,43 @@ func _plant(
 		if view > 0.0:
 			node.visibility_range_end = view + cell
 		_parts.add_child(node)
+
+
+func _plant_mesh(
+	path: String, model: String, tint: Color, only_slot: String, accent: Color
+) -> Mesh:
+	var scene: Node = load(path).instantiate()
+	var source: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
+	var mesh: Mesh = source.mesh.duplicate()
+	scene.free()
+	for i in mesh.get_surface_count():
+		var slot := only_slot if only_slot else mesh.surface_get_material(i).resource_name
+		if slot == "sprig":
+			mesh.surface_set_material(i, _sprig_material(tint))
+			continue
+		var material := StandardMaterial3D.new()
+		if slot in ["leaves", "bark", "rock"]:
+			material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % slot)
+		material.albedo_color = Color.WHITE if slot == "bark" else tint
+		if slot in ["flower", "fruit"]:
+			material.albedo_color = accent if accent.a > 0.0 else climate.flower_tint
+		if PLAIN_COLORS.has(slot):
+			material.albedo_color = PLAIN_COLORS[slot]
+		material.vertex_color_use_as_albedo = true
+		material.albedo_color *= Color(SHADE_MAKEUP, SHADE_MAKEUP, SHADE_MAKEUP)
+		material.roughness = 0.35 if slot == "snow" else 0.9
+		if model == "icecrystals":
+			material.emission_enabled = true
+			material.emission = Color(0.12, 0.32, 0.45)
+		if model in THIN_LEAVES:
+			material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mesh.surface_set_material(i, material)
+	return mesh
+
+
+func _sprig_material(tint: Color) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = LEAVES
+	material.set_shader_parameter("sprigs", load("res://assets/textures/sprigs_albedo.webp"))
+	material.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * SHADE_MAKEUP)
+	return material

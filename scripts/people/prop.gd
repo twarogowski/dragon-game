@@ -55,6 +55,7 @@ static func _material(slot: String, paint: Color, tapa: bool) -> StandardMateria
 		return _painted[key]
 	var material := StandardMaterial3D.new()
 	material.roughness = 0.9
+	material.vertex_color_use_as_albedo = true
 	if slot == "cloth":
 		material.albedo_color = Color.WHITE if tapa else paint
 		if tapa:
@@ -71,5 +72,7 @@ static func _material(slot: String, paint: Color, tapa: bool) -> StandardMateria
 		material.emission_energy_multiplier = 1.6 if slot == "flame" else 0.9
 	if slot in ["water", "iron"]:
 		material.roughness = 0.25
+	if slot not in ["flame", "rune"]:
+		material.albedo_color *= Color(1.15, 1.15, 1.15)  # wyrównuje cienie z wierzchołków
 	_painted[key] = material
 	return material

@@ -14,6 +14,7 @@ Prawie każdy materiał ma dwa pliki 1024×1024, które łączą się bez szwów
 | `foam` | piana (tylko `_albedo`) | – |
 | `bark` | pnie drzew | 0,95 |
 | `leaves` | korony drzew i krzewy | 0,7 |
+| `sprigs` | gałązki wystające z koron, z przezroczystością (tylko `_albedo`, 512×256) | 0,9 |
 | `dragon_red`, `dragon_blue` | łuski smoków | 0,35 |
 
 Tekstur nie edytujemy ręcznie. Tworzy je `tools/textures/generate_textures.py`, bez obcych materiałów:

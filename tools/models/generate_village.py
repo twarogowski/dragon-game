@@ -10,7 +10,7 @@ from pathlib import Path
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
-from mesh_parts import Part, empty, export, start  # noqa: E402
+from mesh_parts import Part, empty, export, natural, start  # noqa: E402
 
 MODELS = Path(__file__).resolve().parents[2] / "assets" / "models"
 SLOTS = ["wood", "thatch", "dark", "snow", "cloth", "paint", "stone", "bone", "plank", "leaf", "water", "iron", "flame", "rune", "fish", "turf"]
@@ -54,6 +54,7 @@ def make(name, build):
     start(SLOTS)
     part = Part(name.capitalize(), empty("Root"))
     build(part)
+    natural(part, name, big=0.16, shade=0.3)  # krzywe belki i ściany, jak robione ręcznie
     part.build()
     export(MODELS / f"{name}.glb")
 
@@ -401,6 +402,9 @@ def turfhouse(p):
         box(p, (s * 2.6 - 0.75, -4.2, -0.8), (s * 2.6 + 0.75, 4.0, 1.7), "turf")
     box(p, (-2.6, -4.6, -0.8), (2.6, -3.4, 2.4), "turf")
     roof(p, 3.2, 8.4, 1.5, 4.0, "turf", bulge=0.35, thick=0.4)
+    a = len(p.verts)  # tylny szczyt
+    p.verts += [Vector(v) for v in ((-3.1, -4.0, 1.65), (3.1, -4.0, 1.65), (1.6, -4.0, 3.3), (0, -4.0, 4.2), (-1.6, -4.0, 3.3))]
+    p.face([a, a + 1, a + 2, a + 3, a + 4], [(0, 0), (2, 0), (1.5, 0.6), (1, 1), (0.5, 0.6)], "turf")
     a = len(p.verts)
     p.verts += [Vector(v) for v in ((-2.0, 3.8, 0), (2.0, 3.8, 0), (2.0, 3.8, 2.3), (0, 3.8, 4.0), (-2.0, 3.8, 2.3))]
     p.face([a + 4, a + 3, a + 2, a + 1, a], [(0, 1), (0.5, 1.6), (1, 1), (1, 0), (0, 0)], "plank")
@@ -409,7 +413,7 @@ def turfhouse(p):
         box(p, (0.58 * s - 0.08, 3.8, 0), (0.58 * s + 0.08, 4.0, 2.05), "paint")
         box(p, (1.35 * s - 0.22, 3.8, 1.1), (1.35 * s + 0.22, 3.88, 1.5), "flame")
         p.tube([(0.15 * s, 4.1, 4.3, 0.07, 0.07), (-0.5 * s, 4.15, 5.2, 0.05, 0.05)], sides=5, steps=1, mat="wood")
-    for k in range(26):  # kępki trawy na dachu
+    for k in range(25):  # kępki trawy na dachu
         t = 0.15 + 0.75 * ((k * 7) % 13) / 13
         side = -1 if k % 2 else 1
         x, y = side * 3.2 * (1 - t), -3.8 + 0.3 * k
