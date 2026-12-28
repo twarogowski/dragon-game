@@ -44,6 +44,7 @@ var _air_time: float = 0.0
 @onready var taming: Taming = $Taming
 @onready var seat: Marker3D = $Model/Dragon/Seat
 @onready var effects: PowerEffects = $Effects
+@onready var autopilot: DragonAutopilot = $Autopilot
 @onready var _mouth: Node3D = $Model/Dragon/Head/Mouth
 
 
@@ -62,7 +63,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_decide()
+	_decide(delta)
 	var move := _move
 	var climb := _climb
 	_turn = move_toward(_turn, move.x, 4.0 * delta)
@@ -81,11 +82,17 @@ func _physics_process(delta: float) -> void:
 
 
 ## Ustala, co smok chce zrobić. Lot nie wie, kto o tym decyduje: gracz czy sam smok.
-func _decide() -> void:
+func _decide(delta: float) -> void:
 	_move = Vector2(0.0, 1.0 if is_flying() else 0.0)
 	_climb = 0.0
 	_wants_fire = false
-	if pilot == null:
+	if pilot:
+		autopilot.cancel()
+	if pilot == null and autopilot.is_active:
+		autopilot.steer(delta)
+		_move = autopilot.move
+		_climb = autopilot.climb
+	elif pilot == null:
 		_climb = -0.5 if is_flying() else 0.0  # bez jeźdźca spokojnie ląduje
 		if taming.is_scared() and not is_flying():
 			_move = Vector2(0.0, 0.45)  # spłoszony cofa się
@@ -99,6 +106,18 @@ func _decide() -> void:
 		_move = Vector2(sin(Time.get_ticks_msec() * 0.03) * 0.8, 0.4)
 		_climb = 0.0
 		_wants_fire = false
+
+
+## Przenosi smoka w powietrze, przodem do celu.
+func start_flying_at(point: Vector3, target: Vector3) -> void:
+	global_position = point
+	var way := target - point
+	rotation.y = atan2(-way.x, -way.z)
+	speed = flight.max_speed
+	velocity = forward() * speed
+	if not is_flying():
+		_take_off(0.0)
+	reset_physics_interpolation()
 
 
 func next_power() -> void:

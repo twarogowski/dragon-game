@@ -32,3 +32,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Dymki na ekranie: mieszkańcy rozmawiają ze sobą, a wyspiarza można zagadnąć klawiszem akcji.
 - Więcej przyrody: rzeki z wodospadami, lawa płynąca do morza, czarna plaża, rafa koralowa, kwitnące drzewa, paprocie, trawa 3D, bazaltowe kolumny, jaskinia lodowa, maskonury i wieloryby.
 - Wioski mają różne domy: dom wodza, okrągłe chatki i domy z darni.
+- Przywoływanie smoka: gwizdnięcie klawiszem R lub I sprawia, że oswojony smok przylatuje i ląduje obok jeźdźca.

@@ -6,9 +6,12 @@ signal mounted
 signal dismounted
 ## Wiking trafił jeźdźca; stolen mówi, czy zabrał rybę.
 signal was_hit(stolen: bool)
+## Jeździec gwizdnął; heard mówi, czy smok posłucha.
+signal whistled(heard: bool)
 
 const ATTRIBUTE_BONUS := 0.06  # za każdy dołożony punkt cechy
 const STAMINA_BONUS := 0.2
+const CALL_DISTANCE := 9.0
 const TALK_DISTANCE := 3.6
 const DIZZY_TIME := 1.5
 const SAFE_TIME := 7.0
@@ -60,6 +63,8 @@ func _physics_process(delta: float) -> void:
 			dragon.taming.feed(profile)
 		elif talk_partner():
 			talk_partner().talk_to(self)
+	if mount == null and controls.just_pressed(&"power") and not resting and _dizzy == 0.0:
+		call_dragon()
 	if mount == null:
 		_move(delta)
 		_scare_wary_dragon()
@@ -69,6 +74,23 @@ func _physics_process(delta: float) -> void:
 	model.sitting = mount != null
 	model.speed = 0.0 if mount else Vector2(velocity.x, velocity.z).length()
 	model.airborne = mount == null and not is_on_floor()
+
+
+## Czy smok jest na tyle daleko, że warto go zawołać.
+func can_call_dragon() -> bool:
+	if mount or dragon == null or dragon.pilot or dragon.autopilot.is_active:
+		return false
+	return global_position.distance_to(dragon.global_position) > CALL_DISTANCE
+
+
+## Gwiżdże na smoka. Oswojony przylatuje i ląduje obok, nieufny nie słucha.
+func call_dragon() -> void:
+	if not can_call_dragon():
+		return
+	var heard := dragon.taming.is_tame()
+	if heard:
+		dragon.autopilot.call_to(self)
+	whistled.emit(heard)
 
 
 ## Najbliższy mieszkaniec, z którym można porozmawiać, albo null.
