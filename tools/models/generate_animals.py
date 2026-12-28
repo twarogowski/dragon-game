@@ -1,4 +1,4 @@
-"""Buduje zwierzęta: turtle, seal, bear, bird, whale oraz kryształy lodu icecrystals (.glb).
+"""Buduje zwierzęta: turtle, seal, bear, wolf, fox, bird, eagle, goose, whale oraz kryształy lodu icecrystals (.glb).
 
 Użycie: blender --background --factory-startup --python tools/models/generate_animals.py
 Każde zwierzę ma części Body, Head i kończyny Limb1..Limb4, którymi porusza gra.
@@ -15,7 +15,7 @@ MODELS = Path(__file__).resolve().parents[2] / "assets" / "models"
 
 
 def animal(name, body, head, head_at, limbs):
-    start(["main", "second", "dark"])
+    start(["main", "second", "dark", "beak"])
     root = empty("Animal")
     trunk = Part("Body", root)
     body(trunk)
@@ -122,6 +122,104 @@ def bird_wing(s):
 
 
 animal("bird", bird_body, bird_head, (0, 0.24, 0.05), [((0.06, 0.05, 0.03), bird_wing(1)), ((-0.06, 0.05, 0.03), bird_wing(-1))])
+
+
+def eagle_body(p):
+    p.tube([(0, -0.42, 0, 0.07, 0.05), (0, -0.15, 0, 0.13, 0.12), (0, 0.18, 0, 0.15, 0.14), (0, 0.42, 0.04, 0.08, 0.08)],
+           sides=10, steps=3, mat="main", around=1)
+    p.tube([(0, -0.34, 0, 0.07, 0.03), (0, -0.6, 0, 0.17, 0.02), (0, -0.74, -0.01, 0.13, 0.01)], sides=8, steps=3, mat="second")
+
+
+def eagle_head(p):
+    p.tube([(0, -0.08, -0.02, 0.09, 0.09), (0, 0.06, 0.02, 0.1, 0.095), (0, 0.16, 0.01, 0.05, 0.05)], sides=9, steps=3, mat="second")
+    p.cone((0, 0.13, 0.01), (0, 0.29, -0.07), 0.045, "beak", bend=(0, 0.03, 0.03))
+    eyes(p, 0.075, 0.1, 0.05, 0.018)
+
+
+def eagle_wing(s):
+    def shape(p):
+        p.tube([(0, 0, 0, 0.2, 0.035), (0.45 * s, 0.07, 0.05, 0.23, 0.028), (0.95 * s, 0.02, 0.06, 0.18, 0.016)],
+               sides=8, steps=4, mat="main")
+        for k in range(5):  # rozłożone lotki na końcu skrzydła
+            y = 0.15 - 0.075 * k
+            p.tube([(0.88 * s, y, 0.06, 0.04, 0.012), (1.12 * s, y * 1.5 - 0.02, 0.09, 0.035, 0.008),
+                    (1.36 * s - 0.05 * k * s, y * 2.0 - 0.06, 0.15, 0.008, 0.004)], sides=6, steps=2, mat="dark")
+    return shape
+
+
+animal("eagle", eagle_body, eagle_head, (0, 0.46, 0.06), [((0.1, 0.1, 0.05), eagle_wing(1)), ((-0.1, 0.1, 0.05), eagle_wing(-1))])
+
+
+def goose_body(p):
+    p.tube([(0, -0.5, 0.02, 0.09, 0.015), (0, -0.25, 0, 0.12, 0.1), (0, 0.08, 0, 0.16, 0.15), (0, 0.32, 0.03, 0.08, 0.08),
+            (0, 0.62, 0.06, 0.04, 0.045)], sides=10, steps=3, mat="main", around=1)
+    p.tube([(0, -0.3, -0.05, 0.05, 0.05), (0, 0.05, -0.04, 0.13, 0.125), (0, 0.28, 0, 0.05, 0.05)], sides=9, steps=3, mat="second")
+
+
+def goose_head(p):
+    p.tube([(0, -0.06, 0, 0.04, 0.045), (0, 0.05, 0.01, 0.06, 0.06), (0, 0.12, 0, 0.035, 0.03)], sides=8, steps=3, mat="dark")
+    p.cone((0, 0.1, 0), (0, 0.23, -0.02), 0.032, "beak")
+
+
+def goose_wing(s):
+    def shape(p):
+        p.tube([(0, 0, 0, 0.15, 0.03), (0.35 * s, 0.05, 0.04, 0.14, 0.02), (0.65 * s, -0.04, 0.03, 0.1, 0.012)], sides=7, steps=3, mat="main")
+        p.tube([(0.6 * s, -0.03, 0.03, 0.1, 0.012), (0.98 * s, -0.22, 0, 0.01, 0.005)], sides=7, steps=3, mat="dark")
+    return shape
+
+
+animal("goose", goose_body, goose_head, (0, 0.66, 0.07), [((0.09, 0.1, 0.05), goose_wing(1)), ((-0.09, 0.1, 0.05), goose_wing(-1))])
+
+
+def canine(name, height, slim, tail, ear, muzzle, socks, skull):
+    """Wilk i lis: ta sama budowa, inne proporcje."""
+    h = height
+
+    def body(p):
+        p.tube([(0, -0.6, h, 0.08 * slim, 0.09 * slim), (0, -0.45, h + 0.01, 0.17 * slim, 0.19 * slim), (0, -0.1, h - 0.01, 0.16 * slim, 0.18 * slim),
+                (0, 0.28, h, 0.2 * slim, 0.25 * slim), (0, 0.48, h + 0.1, 0.19 * slim, 0.23 * slim), (0, 0.66, h + 0.2, 0.15 * slim, 0.17 * slim)],
+               sides=14, steps=4, mat="main", around=1)
+        p.tube([(0, -0.3, h - 0.1 * slim, 0.09 * slim, 0.08 * slim), (0, 0.25, h - 0.08 * slim, 0.15 * slim, 0.2 * slim),
+                (0, 0.5, h + 0.02, 0.16 * slim, 0.2 * slim), (0, 0.66, h + 0.12, 0.11 * slim, 0.13 * slim)], sides=12, steps=4, mat="second", around=1)
+        p.tube([(0, -0.55, h + 0.04, 0.05, 0.05), (0, -0.55 - 0.45 * tail, h - 0.16, 0.12 * tail, 0.12 * tail),
+                (0, -0.55 - 0.72 * tail, h - 0.3, 0.09 * tail, 0.09 * tail)], sides=10, steps=4, mat="main", around=1)
+        p.tube([(0, -0.55 - 0.7 * tail, h - 0.29, 0.092 * tail, 0.092 * tail), (0, -0.55 - 1.0 * tail, h - 0.38, 0.01, 0.01)],
+               sides=10, steps=3, mat="second", around=1)
+
+    def head(p):
+        p.tube([(0, -0.1, -0.02, 0.11, 0.12), (0, 0.06, 0.03, 0.135, 0.125), (0, 0.18, 0.01, 0.09, 0.085), (0, 0.2 + muzzle * 0.6, -0.025, 0.052, 0.05),
+                (0, 0.2 + muzzle, -0.03, 0.035, 0.035)], sides=12, steps=4, mat="main", around=1)
+        p.tube([(0, 0.04, -0.05, 0.12, 0.08), (0, 0.18, -0.045, 0.082, 0.055), (0, 0.19 + muzzle, -0.055, 0.03, 0.025)],
+               sides=10, steps=3, mat="second", around=1)
+        p.ball((0, 0.205 + muzzle, -0.014), 0.024, "dark")
+        eyes(p, 0.075, 0.155, 0.065, 0.02)
+        for s in (-1, 1):  # futro na policzkach i uszy
+            p.cone((0.09 * s, 0.06, -0.03), (0.19 * s, -0.08, -0.09), 0.075, "second")
+            p.tube([(0.08 * s, 0.02, 0.09, 0.055, 0.035), (0.095 * s, 0.01, 0.09 + ear * 0.6, 0.038, 0.02), (0.1 * s, 0, 0.1 + ear, 0.004, 0.004)],
+                   sides=8, steps=3, mat="main")
+            p.tube([(0.082 * s, 0.045, 0.1, 0.03, 0.012), (0.098 * s, 0.026, 0.09 + ear * 0.75, 0.008, 0.005)], sides=6, steps=2, mat="dark")
+
+    def leg(back):
+        def shape(p):
+            thick = 1.35 if back else 1.0
+            p.tube([(0, 0, 0.04, 0.075 * thick * slim, 0.11 * thick * slim), (0, 0.03 * back, -0.35 * h, 0.05 * slim, 0.065 * thick * slim),
+                    (0, -0.07 * back, -0.62 * h, 0.042 * slim, 0.05 * slim), (0, -0.02 * back, -h + 0.05, 0.042 * slim, 0.044 * slim)], sides=8, steps=3, mat="main", around=1)
+            p.tube([(0, -0.05, -h + 0.045, 0.036, 0.03), (0, 0.05, -h + 0.035, 0.045, 0.033), (0, 0.1, -h + 0.025, 0.02, 0.015)],
+                   sides=8, steps=2, mat=socks)
+        return shape
+
+    def big_head(p):
+        head(p)
+        p.verts = [v * skull for v in p.verts]
+
+    w = 0.12 * slim
+    animal(name, body, big_head, (0, 0.72, h + 0.27), [
+        ((w, 0.36, h - 0.04), leg(0)), ((-w, 0.36, h - 0.04), leg(0)), ((w, -0.44, h - 0.02), leg(1)), ((-w, -0.44, h - 0.02), leg(1))])
+
+
+canine("wolf", 0.72, 1.12, 0.75, 0.13, 0.17, "main", 1.38)
+canine("fox", 0.5, 0.78, 1.05, 0.19, 0.17, "dark", 1.12)
+
 
 def whale_body(p):
     p.tube([(0, -4.6, 0.2, 0.18, 0.2), (0, -3.2, 0.1, 0.55, 0.65), (0, -0.8, 0, 1.25, 1.3), (0, 1.8, 0, 1.4, 1.4),

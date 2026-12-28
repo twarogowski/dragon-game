@@ -27,3 +27,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-020 | Wojownicy wyspiarzy, rozmowy i dymki na ekranie | 1 | T-019 | Zrobione |
 | T-021 | Rzeki, lawa, czarna plaża, rafa, jaskinia lodowa, wieloryby i różne domy | 1 | T-019 | Zrobione |
 | T-022 | Przywoływanie smoka gwizdnięciem | 1 | T-009 | Zrobione |
+| T-023 | Wilki, lisy, niedźwiedzie brunatne oraz orły, gęsi i małe ptaki | 1 | T-019 | Zrobione |

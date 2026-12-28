@@ -9,7 +9,7 @@ Założenia przyjęte 2026-12-27:
 - **Latające wyspy:** siedliska dzikich smoków.
 - **Rasy:** ludzie, elfy i krasnoludy.
 - **Magia:** czarodzieje i czary.
-- **Dzikie zwierzęta.**
+- **Dzikie zwierzęta.** Na razie nie da się ich oswajać, oswajamy tylko smoki.
 - **Różne waluty.**
 
 ### Smoki
@@ -66,7 +66,6 @@ Część założeń z etapów 3 i 4 powstała wcześniej, już w etapie 1: dwie 
 - Czy magii uczy się każdy, czy tylko czarodzieje?
 - Ile dokładnie mocy może mieć jeden smok i jak się je zdobywa?
 - Co się dzieje ze smokiem trafionym mocą drugiego gracza i czy da się to wyłączyć?
-- Czy zwierzęta są tylko do oglądania, czy można je oswajać?
 
 ## Pomysły
 Niezobowiązująca lista. Do gry dokładamy po jednym.
