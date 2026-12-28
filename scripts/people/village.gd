@@ -22,6 +22,8 @@ var villagers: Array[Villager] = []
 var _blocks: Array[Vector3] = []  # x i y to miejsce, z to promień
 var _next_brawl: float = 0.0
 var _check: float = 0.0
+var _boat_place := Vector3.INF
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -31,9 +33,12 @@ func _ready() -> void:
 	global_position = island.global_position + Vector3(middle.x, 0, middle.y)
 	global_position.y = island.height_at(global_position)
 	_next_brawl = randf_range(brawl_pause.x, brawl_pause.y)
+	_rng.seed = hash(name)
 	_build_fire()
 	_build_houses()
 	_build_boat()
+	_build_items()
+	_build_fence()
 	for i in people:
 		var person := Villager.new()
 		person.name = "Person%d" % (i + 1)
@@ -172,13 +177,76 @@ func _build_fire() -> void:
 
 func _build_houses() -> void:
 	for i in houses:
-		var turn := (i + 0.5) * TAU / houses
-		var spot := global_position + Vector3(cos(turn), 0, sin(turn)) * radius
-		_place(culture.house, spot, atan2(-cos(turn), -sin(turn)), culture.house_size)
-		if culture.totem and i % 2 == 0:
-			var side := (i + 1.0) * TAU / houses
-			var stand := global_position + Vector3(cos(side), 0, sin(side)) * radius * 0.55
-			_place(culture.totem, stand, atan2(-cos(side), -sin(side)), Vector3(1.1, 3.4, 1.1))
+		var turn := (i + 0.5) * TAU / houses + _rng.randf_range(-0.1, 0.1)
+		var away := radius * _rng.randf_range(0.92, 1.12)
+		var spot := global_position + Vector3(cos(turn), 0, sin(turn)) * away
+		var house := _place(culture.house, spot, _facing(spot), culture.house_size)
+		house.scale = Vector3.ONE * _rng.randf_range(0.88, 1.12)
+
+
+## Rozstawia sprzęty tam, gdzie jest jeszcze wolne miejsce.
+func _build_items() -> void:
+	if houses == 0:
+		return
+	for item in culture.items:
+		for i in item.count:
+			var spot := _free_spot(item)
+			if spot == Vector3.INF:
+				continue
+			var heading := _facing(spot)
+			if item.facing == VillageItem.Facing.AWAY:
+				heading += PI
+			elif item.facing == VillageItem.Facing.ANY:
+				heading = _rng.randf() * TAU
+			var prop := _place(item.model, spot, heading, item.size, item.room)
+			if item.smoke_height > 0.0:
+				var smoke: Node3D = preload("res://scenes/chimney_smoke.tscn").instantiate()
+				prop.add_child(smoke)
+				smoke.position = Vector3(item.smoke_spot.x, item.smoke_height, item.smoke_spot.y)
+
+
+func _free_spot(item: VillageItem) -> Vector3:
+	for attempt in 60:
+		var turn := _rng.randf() * TAU
+		var spot := global_position
+		if item.by_boat:
+			if _boat_place == Vector3.INF:
+				return Vector3.INF
+			var inland := (global_position - _boat_place).normalized()
+			spot = _boat_place + inland * _rng.randf_range(9.0, 30.0)
+			spot += Vector3(cos(turn), 0, sin(turn)) * _rng.randf_range(0.0, 14.0)
+		else:
+			spot += (
+				Vector3(cos(turn), 0, sin(turn)) * radius * _rng.randf_range(item.near, item.far)
+			)
+		if island.height_at(spot) < 0.9:
+			continue
+		var is_free := func(block: Vector3) -> bool:
+			return Vector2(spot.x - block.x, spot.z - block.y).length() > block.z + item.room
+		if _blocks.all(is_free):
+			return spot
+	return Vector3.INF
+
+
+## Palisada z czterema bramami.
+func _build_fence() -> void:
+	if culture.fence == null or houses == 0:
+		return
+	var ring := radius * 1.5
+	var pieces := int(TAU * ring / 4.1)
+	for i in pieces:
+		if i % (pieces / 4) < 3:
+			continue
+		var turn := i * TAU / pieces
+		var spot := global_position + Vector3(cos(turn), 0, sin(turn)) * ring
+		if island.height_at(spot) > 0.9:
+			_place(culture.fence, spot, _facing(spot), Vector3(4.2, 3.0, 0.6), 1.4)
+
+
+## Kąt, pod którym przód budynku patrzy na ognisko.
+func _facing(spot: Vector3) -> float:
+	var way := global_position - spot
+	return atan2(-way.x, -way.z)
 
 
 ## Szuka najbliższego brzegu i stawia tam łódź dziobem do morza.
@@ -195,6 +263,7 @@ func _build_boat() -> void:
 			if island.height_at(spot) < 0.25:
 				if best == Vector3.INF or step < best.distance_to(global_position):
 					best = Vector3(spot.x, global_position.y, spot.z)
+					_boat_place = best
 					heading = atan2(-way.x, -way.z)
 				break
 	if best != Vector3.INF:
@@ -202,11 +271,16 @@ func _build_boat() -> void:
 		boat.global_position.y = -0.15
 
 
-func _place(model: PackedScene, spot: Vector3, heading: float, size: Vector3) -> Prop:
-	var prop := Prop.create(model, size, culture.paint)
+func _place(model: PackedScene, spot: Vector3, heading: float, size: Vector3, room := 0.0) -> Prop:
+	var hue := _rng.randf_range(-0.05, 0.05)
+	var paint := Color.from_hsv(
+		fposmod(culture.paint.h + hue, 1.0), culture.paint.s, culture.paint.v
+	)
+	var prop := Prop.create(model, size, paint, culture.tapa)
 	add_child(prop)
 	spot.y = island.height_at(spot)
 	prop.global_position = spot
 	prop.global_rotation.y = heading
-	_blocks.append(Vector3(spot.x, spot.z, maxf(size.x, size.z) * 0.5 + 0.7))
+	var taken := room if room > 0.0 else maxf(size.x, size.z) * 0.5 + 0.7
+	_blocks.append(Vector3(spot.x, spot.z, taken))
 	return prop

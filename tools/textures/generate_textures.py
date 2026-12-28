@@ -262,6 +262,59 @@ def foam() -> str:
     return finish("foam", np.repeat(t[..., None], 3, -1), t, 0.0, light=0, ao=0, only="albedo")
 
 
+def thatch() -> str:
+    """Strzecha: rzędy źdźbeł, każdy rząd przykrywa niższy."""
+    rng = np.random.default_rng(161)
+    canvas = Canvas(np.zeros((N, N)), np.broadcast_to(rgb("4a3418"), (N, N, 3)))
+    rows = 10
+    for row in range(rows):
+        for _ in range(300):
+            x, y = rng.random(), (row + rng.uniform(0.2, 0.8)) / rows
+            tone = rng.random()
+            tip, root = ramp(np.array(tone), "a37a38", "d9b060", "f2d58c"), ramp(np.array(tone), "6b4a20", "94692f")
+            z = rng.uniform(0, 0.25)
+
+            def straw(s, t, tip=tip, root=root, z=z):
+                k = np.clip((s + 1) / 2, 0, 1)
+                col = root + (tip - root) * k[..., None]
+                return (np.abs(s) < 1) & (np.abs(t) < 1), k * 0.8 + z + 0.1 * (1 - t**2), col
+
+            canvas.stamp(x, y, np.pi / 2 + rng.normal(0, 0.07), 0.75 / rows, rng.uniform(0.0022, 0.004), straw)
+    return finish("thatch", canvas.c, canvas.h, 0.02, light=0.4, only="albedo")
+
+
+def planks() -> str:
+    """Deski z sękami i szparami."""
+    count = 7
+    board = np.floor(U * count).astype(int)
+    rng = np.random.default_rng(171)
+    shift, tone = rng.random(count), rng.random(count)
+    grain = noise(172, 6, 260, 0.9, stretch=11)
+    swirl = 0.5 + 0.5 * np.sin((U * count * 5 + noise(173, 1, 8) * 5 + shift[board] * 9) * 2 * np.pi / 2)
+    gap = np.abs(U * count - np.round(U * count))
+    joint = np.abs(((V + shift[board]) % 1) - 0.5)
+    edge = smooth(0.0, 0.035, gap) * smooth(0.0, 0.004, joint)
+    t = np.clip(0.18 + grain * 0.5 + swirl * 0.14 + tone[board] * 0.3, 0, 1)
+    color = ramp(t, "4a2f1c", "7a5230", "a87a48", "cfa56c") * (0.25 + 0.75 * edge)[..., None]
+    return finish("planks", color, edge * 0.6 + grain * 0.2, 0.02, only="albedo")
+
+
+def tapa() -> str:
+    """Geometryczny wzór polinezyjskiej tkaniny z kory."""
+    n = 6
+    x, y = (U * n) % 1 - 0.5, (V * n) % 1 - 0.5
+    cell = (np.floor(U * n) + np.floor(V * n)).astype(int) % 2
+    diamond = np.abs(x) + np.abs(y)
+    rays = np.sin(np.arctan2(y, x) * 8)
+    dark = np.where(cell == 0, (diamond < 0.42) & ((diamond > 0.32) | (diamond < 0.16)),
+                    (np.hypot(x, y) < 0.4) & (rays > 0))
+    zig = np.abs(((V * n * 4) % 1) - 0.5) < np.abs(((U * n * 2) % 1) - 0.5)
+    dark = np.where(np.maximum(np.abs(x), np.abs(y)) > 0.44, zig, dark)
+    fibre = noise(181, 20, 300, 0.7)
+    color = mix(ramp(fibre, "d8bd8c", "f3e2bd"), ramp(fibre, "5c2c18", "7c3f22"), dark.astype(float))
+    return finish("tapa", color, fibre * 0.1, 0.01, only="albedo")
+
+
 def bark() -> str:
     u = U + (noise(51, 1, 10) - 0.5) * 0.11
     f1, f2, cell, ox, _ = voronoi(52, 11, 4, u, V + (noise(53, 2, 12) - 0.5) * 0.12, 0.95)
@@ -340,7 +393,7 @@ def dragon_blue() -> str:
 
 MATERIALS = {
     f.__name__: f
-    for f in (grass, rock, sand, water, ocean, foam, bark, leaves, dragon_red, dragon_blue)
+    for f in (grass, rock, sand, water, ocean, foam, thatch, planks, tapa, bark, leaves, dragon_red, dragon_blue)
 }
 
 

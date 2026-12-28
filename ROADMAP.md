@@ -49,6 +49,8 @@ Etapy nie mają dat. Kolejność etapów 2–5 potwierdzamy po zagraniu w poprze
 
 **Teraz: etap 0.** Szczegóły etapu 1: [plan](docs/plans/2026-12-26-smocza-wyspa.review.md).
 
+Część założeń z etapów 3 i 4 powstała wcześniej, już w etapie 1: dwie strefy klimatyczne (tropiki i lód), ich mieszkańcy oraz dzikie zwierzęta.
+
 ## Co uwzględniamy już teraz
 Żeby późniejsze etapy nie wymagały przebudowy:
 

@@ -38,6 +38,12 @@
 [ext_resource type="Script" path="res://scripts/people/village.gd" id="51"]
 [ext_resource type="Resource" path="res://resources/people/islanders.tres" id="52"]
 [ext_resource type="Resource" path="res://resources/people/vikings.tres" id="53"]
+[ext_resource type="Script" path="res://scripts/wildlife/wildlife.gd" id="54"]
+[ext_resource type="PackedScene" path="res://scenes/geyser.tscn" id="55"]
+[ext_resource type="PackedScene" path="res://assets/models/turtle.glb" id="a_turtle"]
+[ext_resource type="PackedScene" path="res://assets/models/seal.glb" id="a_seal"]
+[ext_resource type="PackedScene" path="res://assets/models/bear.glb" id="a_bear"]
+[ext_resource type="PackedScene" path="res://assets/models/bird.glb" id="a_bird"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -288,6 +294,75 @@ center = Vector2(105, 118)
 people = 3
 houses = 0
 radius = 14.0
+
+[node name="Turtles" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../VolcanoIsland")
+model = ExtResource("a_turtle")
+habitat = 0
+count = 14
+pace = 0.35
+size = 1.3
+main_colors = PackedColorArray(0.490, 0.604, 0.290, 1, 0.541, 0.647, 0.322, 1, 0.424, 0.541, 0.271, 1)
+second_color = Color(0.353, 0.290, 0.173, 1)
+shy = 0
+
+[node name="Parrots" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../VolcanoIsland")
+model = ExtResource("a_bird")
+habitat = 2
+count = 16
+pace = 8.0
+size = 1.8
+main_colors = PackedColorArray(0.886, 0.231, 0.180, 1, 0.184, 0.561, 0.878, 1, 0.949, 0.710, 0.165, 1, 0.216, 0.702, 0.353, 1)
+second_color = Color(0.941, 0.627, 0.165, 1)
+shy = 0
+
+[node name="Seals" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../IceIsland")
+model = ExtResource("a_seal")
+habitat = 0
+count = 14
+pace = 0.4
+size = 1.1
+main_colors = PackedColorArray(0.498, 0.533, 0.580, 1, 0.365, 0.392, 0.431, 1, 0.655, 0.682, 0.714, 1)
+second_color = Color(0.278, 0.302, 0.341, 1)
+shy = 4
+
+[node name="Bears" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../IceIsland")
+model = ExtResource("a_bear")
+habitat = 1
+count = 5
+pace = 1.1
+size = 1.25
+main_colors = PackedColorArray(0.957, 0.941, 0.894, 1, 0.922, 0.898, 0.835, 1)
+second_color = Color(0.851, 0.812, 0.729, 1)
+shy = 0
+
+[node name="Gulls" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../IceIsland")
+model = ExtResource("a_bird")
+habitat = 2
+count = 14
+pace = 9.0
+size = 1.7
+main_colors = PackedColorArray(0.969, 0.973, 0.980, 1, 0.910, 0.922, 0.937, 1)
+second_color = Color(0.941, 0.627, 0.165, 1)
+shy = 0
+
+[node name="Geyser1" parent="World" instance=ExtResource("55")]
+position = Vector3(-250, 0, -585)
+
+[node name="Geyser2" parent="World" instance=ExtResource("55")]
+position = Vector3(-395, 0, -530)
+
+[node name="Geyser3" parent="World" instance=ExtResource("55")]
+position = Vector3(-300, 0, -690)
 
 [node name="Screen" type="HBoxContainer" parent="."]
 anchors_preset = 15

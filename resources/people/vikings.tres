@@ -8,6 +8,72 @@
 [ext_resource type="Resource" path="res://resources/people/viking_3.tres" id="6"]
 [ext_resource type="PackedScene" path="res://assets/models/longhouse.glb" id="7"]
 [ext_resource type="PackedScene" path="res://assets/models/longship.glb" id="8"]
+[ext_resource type="Script" path="res://scripts/people/village_item.gd" id="item"]
+[ext_resource type="PackedScene" path="res://assets/models/watchtower.glb" id="m_watchtower"]
+[ext_resource type="PackedScene" path="res://assets/models/forge.glb" id="m_forge"]
+[ext_resource type="PackedScene" path="res://assets/models/runestone.glb" id="m_runestone"]
+[ext_resource type="PackedScene" path="res://assets/models/feast.glb" id="m_feast"]
+[ext_resource type="PackedScene" path="res://assets/models/fishrack.glb" id="m_fishrack"]
+[ext_resource type="PackedScene" path="res://assets/models/sledge.glb" id="m_sledge"]
+[ext_resource type="PackedScene" path="res://assets/models/palisade.glb" id="m_fence"]
+
+[sub_resource type="Resource" id="watchtower"]
+script = ExtResource("item")
+model = ExtResource("m_watchtower")
+count = 2
+size = Vector3(3, 7, 3)
+room = 2.8
+near = 1.15
+far = 1.35
+
+[sub_resource type="Resource" id="forge"]
+script = ExtResource("item")
+model = ExtResource("m_forge")
+size = Vector3(4.8, 3, 4)
+room = 3.9
+near = 0.5
+far = 0.85
+smoke_height = 5.1
+smoke_spot = Vector2(-1.2, 1)
+
+[sub_resource type="Resource" id="runestone"]
+script = ExtResource("item")
+model = ExtResource("m_runestone")
+count = 3
+size = Vector3(1.9, 2.8, 0.8)
+room = 1.5
+near = 0.35
+far = 0.7
+
+[sub_resource type="Resource" id="feast"]
+script = ExtResource("item")
+model = ExtResource("m_feast")
+count = 2
+size = Vector3(2.4, 0.8, 4.4)
+room = 3.2
+near = 0.25
+far = 0.6
+facing = 2
+
+[sub_resource type="Resource" id="fishrack"]
+script = ExtResource("item")
+model = ExtResource("m_fishrack")
+count = 3
+size = Vector3(1.6, 2.2, 3.8)
+room = 2.4
+near = 0.6
+far = 1.3
+facing = 2
+
+[sub_resource type="Resource" id="sledge"]
+script = ExtResource("item")
+model = ExtResource("m_sledge")
+count = 2
+size = Vector3(1.1, 0.8, 2.6)
+room = 1.7
+near = 0.5
+far = 1.2
+facing = 2
 
 [resource]
 script = ExtResource("1")
@@ -23,3 +89,5 @@ house = ExtResource("7")
 house_size = Vector3(4.8, 4.5, 10.0)
 boat = ExtResource("8")
 paint = Color(0.647, 0.188, 0.165, 1)
+items = Array[ExtResource("item")]([SubResource("watchtower"), SubResource("forge"), SubResource("runestone"), SubResource("feast"), SubResource("fishrack"), SubResource("sledge")])
+fence = ExtResource("m_fence")

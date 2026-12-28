@@ -17,5 +17,9 @@ extends Resource
 @export var house: PackedScene
 @export var house_size: Vector3 = Vector3(5, 4, 6)
 @export var boat: PackedScene
-@export var totem: PackedScene
+@export var items: Array[VillageItem] = []
+## Fragment ogrodzenia wokół wioski; puste oznacza wioskę otwartą.
+@export var fence: PackedScene
+## Czy tkaniny mają polinezyjski wzór tapa.
+@export var tapa: bool = false
 @export var paint: Color = Color("b3392f")
