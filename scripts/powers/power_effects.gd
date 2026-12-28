@@ -13,6 +13,8 @@ const BURN_SLOWDOWN := 0.6
 static var allowed: bool = true
 
 @export var model: Node3D
+## Mieszkańców wiosek moce trafiają zawsze, wyłącznik dotyczy tylko graczy.
+@export var always: bool = false
 
 var _left: Dictionary[StringName, float] = {}
 var _shock_rest: float = 0.0
@@ -38,8 +40,15 @@ func _physics_process(delta: float) -> void:
 	_paint()
 
 
+## Zdejmuje nakładkę, zanim zniknie jej materiał.
+func _exit_tree() -> void:
+	for part in _parts:
+		if is_instance_valid(part):
+			part.material_overlay = null
+
+
 func apply(id: StringName) -> void:
-	if not allowed or not DURATION.has(id):
+	if not (allowed or always) or not DURATION.has(id):
 		return
 	if id == &"lightning":
 		if _shock_rest > 0.0:

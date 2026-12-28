@@ -4,9 +4,13 @@ extends CharacterBody3D
 
 signal mounted
 signal dismounted
+## Wiking trafił jeźdźca; stolen mówi, czy zabrał rybę.
+signal was_hit(stolen: bool)
 
 const ATTRIBUTE_BONUS := 0.06  # za każdy dołożony punkt cechy
 const STAMINA_BONUS := 0.2
+const DIZZY_TIME := 1.5
+const SAFE_TIME := 7.0
 const REST_TIME := 3.0  # tyle sekund trwa pełny odpoczynek
 const TIRED_UNTIL := 0.3  # zmęczony jeździec pobiegnie dopiero od tego poziomu sił
 
@@ -26,6 +30,8 @@ var stamina: float = 1.0
 var is_sprinting: bool = false
 
 var _tired: bool = false
+var _dizzy: float = 0.0
+var _safe: float = 0.0
 
 @onready var model: RiderModel = $Model
 @onready var effects: PowerEffects = $Effects
@@ -44,7 +50,7 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if controls.just_pressed(&"interact") and not resting:
+	if controls.just_pressed(&"interact") and not resting and _dizzy == 0.0:
 		if can_dismount():
 			dismount()
 		elif can_mount():
@@ -54,6 +60,9 @@ func _physics_process(delta: float) -> void:
 	if mount == null:
 		_move(delta)
 		_scare_wary_dragon()
+	_safe = maxf(_safe - delta, 0.0)
+	_dizzy = maxf(_dizzy - delta, 0.0)
+	model.fallen = _dizzy > 0.5
 	model.sitting = mount != null
 	model.speed = 0.0 if mount else Vector2(velocity.x, velocity.z).length()
 	model.airborne = mount == null and not is_on_floor()
@@ -101,6 +110,26 @@ func dismount() -> void:
 	dismounted.emit()
 
 
+func can_be_hit() -> bool:
+	return mount == null and _safe == 0.0
+
+
+## Cios wikinga: odrzuca, zabiera rybę i na chwilę ogłusza. Potem jest czas na ucieczkę.
+func get_hit(by: Node3D) -> bool:
+	if not can_be_hit():
+		return false
+	_dizzy = DIZZY_TIME
+	_safe = SAFE_TIME
+	var away := global_position - by.global_position
+	away.y = 0.0
+	velocity = away.normalized() * 7.0 + Vector3.UP * 4.5
+	var stolen := profile != null and profile.fish > 0
+	if stolen:
+		profile.fish -= 1
+	was_hit.emit(stolen)
+	return true
+
+
 func power_point() -> Vector3:
 	return global_position + Vector3.UP
 
@@ -130,7 +159,7 @@ func sprint_time() -> float:
 
 
 func _move(delta: float) -> void:
-	var stunned := resting or effects.is_shocked()
+	var stunned := resting or effects.is_shocked() or _dizzy > 0.0
 	var move := Vector2.ZERO if stunned else controls.move()
 	rotate_y(-move.x * deg_to_rad(settings.turn_speed) * delta)
 
@@ -149,6 +178,8 @@ func _move(delta: float) -> void:
 		target *= 0.6  # tyłem idzie się wolniej
 	var flat := -global_basis.z * target
 	var grip := 40.0 if is_on_floor() else 12.0
+	if _dizzy > 0.0:
+		grip = 7.0
 	velocity.x = move_toward(velocity.x, flat.x, grip * delta)
 	velocity.z = move_toward(velocity.z, flat.z, grip * delta)
 	velocity.y -= settings.gravity * delta
