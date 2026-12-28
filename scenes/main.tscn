@@ -969,11 +969,13 @@ Spacja  skok
 F  bieg
 R  przywołaj smoka
 M  dźwięk wł./wył.
-Esc  menu"
+Esc  menu
+T  mapa"
 help_on_dragon = "W S  szybciej / wolniej
 A D  skręt
 Spacja / C  w górę / w dół
-F  moc smoka"
+F  moc smoka
+T  mapa"
 interact_key = "E"
 power_key = "R"
 sheet_key = "Q"
@@ -997,11 +999,13 @@ help_on_foot = "↑ ↓  do przodu / do tyłu
 ← →  obrót
 L  skok
 P  bieg
-I  przywołaj smoka"
+I  przywołaj smoka
+Y  mapa"
 help_on_dragon = "↑ ↓  szybciej / wolniej
 ← →  skręt
 L / K  w górę / w dół
-P  moc smoka"
+P  moc smoka
+Y  mapa"
 interact_key = "O"
 power_key = "I"
 sheet_key = "U"

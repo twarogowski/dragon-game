@@ -32,6 +32,7 @@ var _headers: Dictionary[Growth, Label] = {}
 var _selected: int = 0
 var _toast_tween: Tween
 var _bag := BagPanel.new()
+var _map := Minimap.new()
 
 @onready var _help: Label = $Help
 @onready var _bars: Dictionary[Growth, Array] = {
@@ -59,6 +60,8 @@ func _ready() -> void:
 	($Bubbles as SpeechBubbles).camera = camera
 	_sheet.hide()
 	_toast.modulate.a = 0.0
+	_map.rider = rider
+	add_child(_map)
 	_build_sheet()
 	_build_bag()
 	for growth: Growth in _bars:
@@ -80,7 +83,14 @@ func _ready() -> void:
 	_refresh()
 
 
+func show_world(map: Texture2D) -> void:
+	_map.show_world(map)
+
+
 func _process(_delta: float) -> void:
+	if controls.just_pressed(&"map"):
+		profile.show_map = not profile.show_map
+	_map.visible = profile.show_map
 	_help.text = help_on_dragon if rider.mount else help_on_foot
 	_stamina.visible = rider.mount == null and rider.stamina < 1.0
 	_stamina.value = rider.stamina

@@ -56,6 +56,7 @@ func test_progress_survives_restart() -> void:
 	bag.buy(_item("scroll_shield"))
 	bag.buy(_item("scroll_freeze"))
 	bag.wear(_item("hat_straw"))
+	rider.profile.show_map = false
 	rider.magic.selected = load("res://resources/spells/freeze.tres")
 	rider.profile.fish = 4
 	rider.profile.gain_xp(900)
@@ -83,6 +84,7 @@ func test_progress_survives_restart() -> void:
 	check(old[2] == profile.bag.to_save(), "inny plecak: %s" % profile.bag.to_save())
 	check(old[3] == rider.dragon.breath.id, "inna moc smoka")
 	check(profile.rider.gear.is_empty() == false, "założone rzeczy nie działają")
+	check(not profile.show_map and other.profile.show_map, "zły stan mapki")
 	check(rider.magic.current().id == &"freeze", "inny czar")
 	check(rider.dragon.taming.trust == 2, "smok zapomniał ryby")
 	check((main.get_node("World/Torch2") as Torch).is_lit, "znicz zgasł")

@@ -15,7 +15,8 @@ const ACTIONS: Array[StringName] = [
 	&"fire",
 	&"sheet",
 	&"power",
-	&"spell"
+	&"spell",
+	&"map"
 ]
 
 var player_id: int
