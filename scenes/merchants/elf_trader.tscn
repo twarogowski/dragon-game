@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://resources/people/elf_4.tres" id="look"]
 [ext_resource type="PackedScene" path="res://assets/models/stall.glb" id="stall"]
 [ext_resource type="Script" path="res://scripts/items/item.gd" id="item"]
+[ext_resource type="Resource" path="res://resources/items/dragon_makeover.tres" id="dragon_makeover"]
 [ext_resource type="Resource" path="res://resources/items/potion_jump.tres" id="potion_jump"]
 [ext_resource type="Resource" path="res://resources/items/potion_mana.tres" id="potion_mana"]
 [ext_resource type="Resource" path="res://resources/items/potion_speed.tres" id="potion_speed"]
@@ -20,6 +21,6 @@ model = ExtResource("model")
 look = ExtResource("look")
 stall = ExtResource("stall")
 paint = Color(0.4, 0.3, 0.65, 1)
-stock = Array[ExtResource("item")]([ExtResource("potion_jump"), ExtResource("potion_mana"), ExtResource("potion_speed"), ExtResource("hat_elf"), ExtResource("cape_leaf"), ExtResource("amulet_moon"), ExtResource("saddle_flower")])
+stock = Array[ExtResource("item")]([ExtResource("potion_jump"), ExtResource("potion_mana"), ExtResource("potion_speed"), ExtResource("hat_elf"), ExtResource("cape_leaf"), ExtResource("amulet_moon"), ExtResource("saddle_flower"), ExtResource("dragon_makeover")])
 greetings = PackedStringArray("Witaj, wędrowcze. Las cię lubi.", "Moje płaszcze szeleszczą tylko na życzenie.", "Eliksir skoku? Sama go zbierałam o świcie.")
 thanks = PackedStringArray("Niech gwiazdy ci świecą!", "Noś z uśmiechem!", "Las dziękuje!")

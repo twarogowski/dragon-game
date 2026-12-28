@@ -306,7 +306,13 @@ class Skin:
         self.bones = bones  # nazwa: (rodzic, punkt obrotu)
         self.order = list(bones)
         self.chunks = []
+        self.starts = []  # (nazwa, pierwsza warstwa) wymiennych części, np. różnych rogów
+        self.folded = False  # drugie UV: miejsce na ciele, od którego zależą paski i plamy
         self.warp = None  # funkcja, która na koniec zmienia proporcje gotowej postaci razem z kośćmi
+
+    def variant(self, name):
+        """Następne warstwy trafią do osobnej siatki, którą gra może schować."""
+        self.starts.append((name, len(self.chunks)))
 
     def shape(self, shape, mat, weigh, budgets, cell, charts, hidden_by=(), field=None, other=None,
               tint=None, around=2, hide=0.03, even=False):
@@ -405,34 +411,11 @@ class Skin:
 
         still: rodzic dla modelu bez kości, który gra porusza tylko w całości.
         """
-        verts, normals, faces, uvs, mats, colors, weights = [], [], [], [], [], [], []
-        base = 0
-        for v, n, f, uv, m, c, w in self.chunks:
-            verts.append(v)
-            normals.append(n)
-            faces += [[i + base for i in face] for face in f]
-            uvs.append(uv)
-            mats += m
-            colors.append(c)
-            weights.append(w)
-            base += len(v)
-        verts, normals, uvs, colors, weights = map(np.concatenate, (verts, normals, uvs, colors, weights))
         joints = {bone: np.array(at, float) for bone, (_, at) in self.bones.items()}
         if self.warp:
-            verts, normals = self._reshape(verts, normals)
             joints = {bone: self.warp(at[None])[0] for bone, at in joints.items()}
-        mesh = bpy.data.meshes.new(self.name + "Skin")
-        mesh.from_pydata(verts.tolist(), [], faces)
-        mesh.uv_layers.new().data.foreach_set("uv", uvs.ravel())
-        mesh.color_attributes.new("Color", "FLOAT_COLOR", "POINT").data.foreach_set("color", colors.ravel())
-        for m in MATERIALS:
-            mesh.materials.append(bpy.data.materials[m])
-        mesh.polygons.foreach_set("material_index", mats)
-        mesh.polygons.foreach_set("use_smooth", [True] * len(faces))
-        mesh.normals_split_custom_set_from_vertices(normals.tolist())
-
         if still:
-            obj = bpy.data.objects.new(self.name, mesh)
+            obj = bpy.data.objects.new(self.name, self._mesh(self.name + "Skin", self.chunks)[0])
             bpy.context.scene.collection.objects.link(obj)
             obj.parent = still
             return obj
@@ -451,7 +434,46 @@ class Skin:
                 made.parent = data.edit_bones[parent]
         bpy.ops.object.mode_set(mode="OBJECT")
 
-        obj = bpy.data.objects.new(self.name + "Skin", mesh)
+        starts = [(self.name + "Skin", 0), *self.starts, ("", len(self.chunks))]
+        for (name, first), (_, last) in zip(starts, starts[1:]):
+            mesh, weights = self._mesh(name, self.chunks[first:last])
+            self._pin(name, mesh, weights, rig)
+        return rig
+
+    def _mesh(self, name, chunks):
+        """Jedna siatka z podanych warstw i wagi jej wierzchołków."""
+        verts, normals, faces, uvs, mats, colors, weights = [], [], [], [], [], [], []
+        base = 0
+        for v, n, f, uv, m, c, w in chunks:
+            verts.append(v)
+            normals.append(n)
+            faces += [[i + base for i in face] for face in f]
+            uvs.append(uv)
+            mats += m
+            colors.append(c)
+            weights.append(w)
+            base += len(v)
+        verts, normals, uvs, colors, weights = map(np.concatenate, (verts, normals, uvs, colors, weights))
+        if self.warp:
+            verts, normals = self._reshape(verts, normals)
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(verts.tolist(), [], faces)
+        mesh.uv_layers.new().data.foreach_set("uv", uvs.ravel())
+        if self.folded:
+            corners = verts[[i for face in faces for i in face]]
+            spots = np.stack([corners[:, 1], corners[:, 2] - np.abs(corners[:, 0])], 1)
+            mesh.uv_layers.new(name="Spot").data.foreach_set("uv", spots.ravel())
+        mesh.color_attributes.new("Color", "FLOAT_COLOR", "POINT").data.foreach_set("color", colors.ravel())
+        for m in MATERIALS:
+            mesh.materials.append(bpy.data.materials[m])
+        mesh.polygons.foreach_set("material_index", mats)
+        mesh.polygons.foreach_set("use_smooth", [True] * len(faces))
+        mesh.normals_split_custom_set_from_vertices(normals.tolist())
+        return mesh, weights
+
+    def _pin(self, name, mesh, weights, rig):
+        """Przypina siatkę do kości szkieletu."""
+        obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
         obj.parent = rig
         obj.modifiers.new("Armature", "ARMATURE").object = rig
@@ -462,4 +484,3 @@ class Skin:
             group = obj.vertex_groups.new(name=bone)
             for i in np.nonzero(weights[:, k])[0]:
                 group.add([int(i)], float(weights[i, k]), "REPLACE")
-        return rig

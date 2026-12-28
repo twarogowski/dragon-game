@@ -3,7 +3,10 @@ extends Node3D
 ## Odgłosy smoka: skrzydła, pęd powietrza, ryk, moc z paszczy, kroki i lądowanie.
 
 const BREATHS: Dictionary[StringName, StringName] = {
-	&"fire": &"fire_breath", &"lightning": &"sparks"
+	&"fire": &"fire_breath",
+	&"lightning": &"sparks",
+	&"gas": &"gas_breath",
+	&"hypnosis": &"hypnosis"
 }
 const STRIDE := 2.6  # metry między krokami
 const SILENT := -60.0
@@ -26,7 +29,7 @@ func _ready() -> void:
 	dragon.taming.scared.connect(func() -> void: Sounds.play_on(self, &"dragon_hiss", 60.0))
 	dragon.taming.tamed.connect(func() -> void: Sounds.play_on(self, &"roar", 220.0))
 	_wind = Sounds.loop_on(self, &"flight_wind", 90.0, SILENT)
-	for power in dragon.powers:
+	for power: DragonPower in dragon.all_powers.values():
 		var breath := Sounds.loop_on(self, BREATHS[power.id], 110.0, SILENT)
 		breath.stream_paused = true
 		_breaths[power.id] = breath

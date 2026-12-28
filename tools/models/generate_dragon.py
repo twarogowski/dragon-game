@@ -3,13 +3,14 @@
 Użycie: blender --background --factory-startup --python tools/models/generate_dragon.py
 
 Smok patrzy w stronę +Y Blendera, czyli -Z w Godocie. Stopy są na wysokości 0.
-Nazwy materiałów (scales, belly, membrane, horn, eye) podmienia w grze DragonSkin.
+Nazwy materiałów (scales, belly, membrane, horn, eye) podmienia w grze DragonLook.
+Rogi, grzbiet i koniec ogona są osobnymi siatkami na tym samym szkielecie; gra pokazuje wybrane.
 Wymiary tułowia i czaszki muszą pasować do siodła i zbroi z generate_shop.py.
 """
 
 import random
 import sys
-from math import atan2, cos, pi, sin
+from math import atan2, cos, exp, pi, sin
 from pathlib import Path
 
 import numpy as np
@@ -43,6 +44,7 @@ for side, s in (("R", 1), ("L", -1)):
         x, y, z = KNEES[pair]
         bones[f"Shin{pair}{side}"] = (f"Leg{pair}{side}", (x * s, y, z))
 skin = Skin("Dragon", bones)
+skin.folded = True
 
 # --- osie: wokół nich układa się tekstura łusek i dzielą się wagi --------------------
 SPINE = [(0, -5.95, 1.45, 0.035, 0.035), (0, -4.9, 1.45, 0.1, 0.105), (0, -3.8, 1.45, 0.175, 0.19), (0, -2.7, 1.45, 0.26, 0.28),
@@ -179,10 +181,6 @@ for s in (-1, 1):
 
 # --- rogi, kolce i oczy ---------------------------------------------------------------------
 for s in (-1, 1):
-    horn = Part("Horn")
-    horn.tube([(0.17 * s, 3.12, 3.24, 0.105, 0.105), (0.25 * s, 2.85, 3.42, 0.085, 0.085), (0.34 * s, 2.45, 3.56, 0.055, 0.055),
-               (0.36 * s, 2.05, 3.75, 0.024, 0.024), (0.33 * s, 1.9, 3.88, 0.004, 0.004)], sides=9, steps=3, mat="horn", around=1)
-    skin.part(horn, "Head")
     spike((0.29 * s, 3.05, 3.05), (0.62 * s, 2.62, 3.1), 0.075, (0.05 * s, 0.05, 0), bone="Head")
     spike((0.28 * s, 3.08, 2.88), (0.5 * s, 2.72, 2.76), 0.055, (0.03 * s, 0.03, 0), bone="Head")
     spike((0.31 * s, 3.36, 3.33), (0.4 * s, 3.1, 3.45), 0.035, bone="Head")
@@ -193,20 +191,6 @@ for s in (-1, 1):
     pupil.tube([(0.333 * s, 3.53, 3.245, 0.006, 0.006), (0.35 * s, 3.53, 3.185, 0.012, 0.02), (0.338 * s, 3.53, 3.12, 0.006, 0.006)], sides=6, steps=2, mat="membrane", around=0)
     skin.part(pupil, "Head")
 
-lengths = np.cumsum([0, *np.linalg.norm(np.diff(trunk.rings[:, :3], axis=0), axis=1)])
-for d in np.arange(0.35, lengths[-1] - 0.35, 0.3):  # grzebień od karku po ogon
-    ring = np.array([np.interp(d, lengths, trunk.rings[:, k]) for k in range(5)])
-    if 0.2 < ring[1] < 1.55:
-        continue  # tu siedzi jeździec
-    ahead = np.array([np.interp(d + 0.1, lengths, trunk.rings[:, k]) for k in range(3)]) - ring[:3]
-    ahead /= np.linalg.norm(ahead)
-    up = np.array((0, -ahead[2], ahead[1]))
-    size = (0.1 + 0.62 * ring[3] ** 0.8) * rng.uniform(0.85, 1.1) * (1.25 if ring[1] > 1.5 else 0.85)
-    root = ring[:3] + up * (ring[4] - 0.03)
-    spike(root, root + up * size * 0.85 - ahead * size * 0.75, size * 0.34, tuple(up * size * 0.14), flat=0.42)
-arrow = Part("Arrow")
-arrow.tube([(0, -5.8, 1.45, 0.05, 0.045), (0, -6.02, 1.45, 0.24, 0.045), (0, -6.2, 1.45, 0.17, 0.045), (0, -6.62, 1.45, 0.005, 0.005)], sides=8, steps=3, mat="horn", around=1)
-skin.part(arrow, f"Tail{TAIL_BONES}")
 for s in (-1, 1):
     for x, y in ((0.68, 1.02), (0.69, -0.86)):
         for dx in (-0.13, 0.0, 0.13):
@@ -243,6 +227,93 @@ right = skin.chunks[-1][-1]
 skin.mirrored("WingL")
 swap = [skin.order.index(b[:-1] + "L" if b.endswith("R") else b[:-1] + "R" if b.endswith("L") else b) for b in skin.order]
 skin.chunks[-1] = (*skin.chunks[-1][:-1], right[:, swap])
+
+
+# --- wymienne części: rogi, grzbiet i koniec ogona ---------------------------------------------
+def horns(name, points, sides=9, steps=3):
+    skin.variant(name)
+    for s in (-1, 1):
+        horn = Part("Horn")
+        horn.tube([(x * s, y, z, r, r) for x, y, z, r in points], sides=sides, steps=steps, mat="horn", around=1)
+        skin.part(horn, "Head")
+
+
+horns("HornsStraight", [(0.17, 3.12, 3.24, 0.105), (0.25, 2.85, 3.42, 0.085), (0.34, 2.45, 3.56, 0.055), (0.36, 2.05, 3.75, 0.024), (0.33, 1.9, 3.88, 0.004)])
+horns("HornsRam", [(0.17, 3.14, 3.22, 0.125), (0.3, 2.96, 3.46, 0.12), (0.46, 2.66, 3.44, 0.108), (0.56, 2.56, 3.14, 0.092), (0.6, 2.76, 2.9, 0.075),
+                   (0.64, 3.02, 2.94, 0.052), (0.7, 3.1, 3.12, 0.03), (0.76, 3.02, 3.24, 0.005)], sides=7, steps=2)
+horns("HornsCrown", [(0.13, 3.22, 3.28, 0.07), (0.17, 3.08, 3.6, 0.05), (0.2, 2.92, 3.86, 0.004)], sides=6)
+for s in (-1, 1):
+    spike((0.25 * s, 3.1, 3.2), (0.52 * s, 2.72, 3.62), 0.065, (0.04 * s, 0, 0.03), sides=6, bone="Head")
+spike((0, 3.42, 3.26), (0, 3.2, 3.66), 0.06, (0, 0.03, 0.02), sides=6, bone="Head")
+
+lengths = np.cumsum([0, *np.linalg.norm(np.diff(trunk.rings[:, :3], axis=0), axis=1)])
+
+
+def ridge(step):
+    """Miejsca wzdłuż grzbietu od końca ogona po kark, bez tego, w którym siedzi jeździec."""
+    for d in np.arange(0.35, lengths[-1] - 0.35, step):
+        ring = np.array([np.interp(d, lengths, trunk.rings[:, k]) for k in range(5)])
+        if 0.2 < ring[1] < 1.55:
+            yield None
+            continue
+        ahead = np.array([np.interp(d + 0.1, lengths, trunk.rings[:, k]) for k in range(3)]) - ring[:3]
+        ahead /= np.linalg.norm(ahead)
+        up = np.array((0, -ahead[2], ahead[1]))
+        yield ring, ahead, up
+
+
+skin.variant("BackSpikes")
+for spot in ridge(0.3):
+    if spot:
+        ring, ahead, up = spot
+        size = (0.1 + 0.62 * ring[3] ** 0.8) * rng.uniform(0.85, 1.1) * (1.25 if ring[1] > 1.5 else 0.85)
+        root = ring[:3] + up * (ring[4] - 0.03)
+        spike(root, root + up * size * 0.85 - ahead * size * 0.75, size * 0.34, tuple(up * size * 0.14), flat=0.42)
+
+skin.variant("BackSail")
+last, parts = None, []
+for spot in ridge(0.3):  # płetwa: promienie i błona między nimi
+    if spot is None:
+        last = None
+        continue
+    ring, ahead, up = spot
+    y = ring[1]
+    tall = 0.2 + 0.5 * exp(-((y + 0.9) / 1.2) ** 2) + 0.34 * exp(-((y - 2.2) / 0.6) ** 2) + 0.12 * exp(-((y + 4.6) / 0.8) ** 2)
+    root = ring[:3] + up * (ring[4] - 0.03)
+    tip = root + up * tall - ahead * tall * 0.45
+    spike(root, tip, 0.028, tuple(up * tall * 0.1), sides=4)
+    if last is not None:
+        web = Part("Web")
+        dip = (last[1] + tip) / 2 * 0.84 + (last[0] + root) / 2 * 0.16
+        web.verts = [Vector(p) for p in (last[0], root, tip, dip, last[1])]
+        web.face([0, 1, 2, 3, 4], [(0, 0), (1, 0), (1, 1), (0.5, 0.85), (0, 1)], "membrane")
+        skin.part(web, weigh)
+    last = (root, tip)
+
+skin.variant("TailArrow")
+arrow = Part("Arrow")
+arrow.tube([(0, -5.8, 1.45, 0.05, 0.045), (0, -6.02, 1.45, 0.24, 0.045), (0, -6.2, 1.45, 0.17, 0.045), (0, -6.62, 1.45, 0.005, 0.005)], sides=8, steps=3, mat="horn", around=1)
+skin.part(arrow, f"Tail{TAIL_BONES}")
+
+skin.variant("TailClub")
+club = Part("Club")
+club.tube([(0, -6.05 + 0.25 * cos(pi * i / 5), 1.45, 0.25 * sin(pi * i / 5) + 0.003, 0.25 * sin(pi * i / 5) + 0.003) for i in range(6)], sides=8, steps=1, mat="horn")
+skin.part(club, f"Tail{TAIL_BONES}")
+for k in range(4):
+    a = pi * k / 2 + 0.3
+    for y, lean in ((-5.98, 0.1), (-6.16, -0.14)):
+        a += pi / 4
+        way = np.array((cos(a), 0, sin(a)))
+        root = np.array((0, y, 1.45)) + way * 0.19
+        spike(root, root + way * 0.26 + np.array((0, lean, 0)), 0.065, sides=4, bone=f"Tail{TAIL_BONES}")
+
+skin.variant("TailFan")
+fan, tail_end = Part("Fan"), (0, -5.75, 1.45)
+rays = [(sin(a) * 0.95, -5.75 - cos(a) * 0.95, 1.45) for a in np.linspace(-1.15, 1.15, 6)]
+fan.membrane(tail_end, scallop(rays, tail_end, 0.16, 4), sag=0.05, radial=2)
+skin.part(fan, f"Tail{TAIL_BONES}")
+for tip in rays:
+    spike(tail_end, tip, 0.032, (0, 0, 0.03), sides=4, bone=f"Tail{TAIL_BONES}")
 
 skin.build()
 export(Path(__file__).resolve().parents[2] / "assets" / "models" / "dragon.glb")

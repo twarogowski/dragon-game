@@ -45,3 +45,5 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-038 | Lochy, część 1: Zapomniana krypta, walka mieczem, szkielety i Kościany Król, gra dla jednego lub dwóch | 4 | T-031, T-036 | Zrobione |
 | T-039 | Lochy, część 2: zagadki, pułapki, zadania dla dwóch, skrzynie i lepsza broń | 4 | T-038 | Zrobione |
 | T-040 | Lochy, część 3: pięć kolejnych lochów, po jednym na wyspę | 4 | T-039 | Zrobione |
+| T-041 | Dźwięki lochów: głosy potworów, kroki, mechanizmy i tło | 4 | T-030, T-040 | Zrobione |
+| T-042 | Kreator smoka oraz moce: trujący gaz i hipnoza | 2 | T-031, T-034 | Zrobione |

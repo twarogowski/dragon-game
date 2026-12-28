@@ -13,6 +13,8 @@ func _start() -> void:
 	tree.root.add_child(main)
 	rider = main.get_node("World/Rider1")
 	other = main.get_node("World/Rider2")
+	for person: Rider in [rider, other]:
+		person.dragon.is_look_chosen = true
 	await steps(3)
 
 

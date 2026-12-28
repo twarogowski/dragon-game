@@ -30,6 +30,10 @@ func place(bone: StringName) -> Node3D:
 	return _rig.place(bone)
 
 
+func resize_head(size: float) -> void:
+	_rig.resize(&"Head", size)
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	_open = move_toward(_open, 1.0 if flying else 0.0, delta * 3.0)

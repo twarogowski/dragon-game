@@ -5,12 +5,14 @@
 [ext_resource type="PackedScene" path="res://assets/models/dragon.glb" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/fire_breath.tscn" id="4"]
 [ext_resource type="Resource" path="res://resources/dragon_flight.tres" id="5"]
-[ext_resource type="Resource" path="res://resources/skin_red.tres" id="6"]
+[ext_resource type="Resource" path="res://resources/dragons/red.tres" id="6"]
 [ext_resource type="Script" path="res://scripts/taming.gd" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/lightning_breath.tscn" id="8"]
 [ext_resource type="Script" path="res://scripts/powers/power_effects.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/dragon_autopilot.gd" id="10"]
 [ext_resource type="Script" path="res://scripts/audio/dragon_voice.gd" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/gas_breath.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/hypnosis_breath.tscn" id="13"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.95
@@ -19,7 +21,7 @@ height = 3.6
 [node name="Dragon" type="CharacterBody3D" groups=["dragon", "power_target"]]
 script = ExtResource("1")
 flight = ExtResource("5")
-skin = ExtResource("6")
+look = ExtResource("6")
 floor_snap_length = 0.3
 
 [node name="Taming" type="Node" parent="."]
@@ -48,6 +50,10 @@ position = Vector3(0, -0.05, -1.35)
 [node name="FireBreath" parent="Model/Dragon/Skeleton3D/Head/Mouth" instance=ExtResource("4")]
 
 [node name="LightningBreath" parent="Model/Dragon/Skeleton3D/Head/Mouth" instance=ExtResource("8")]
+
+[node name="GasBreath" parent="Model/Dragon/Skeleton3D/Head/Mouth" instance=ExtResource("12")]
+
+[node name="HypnosisBreath" parent="Model/Dragon/Skeleton3D/Head/Mouth" instance=ExtResource("13")]
 
 [node name="Effects" type="Node" parent="." node_paths=PackedStringArray("model")]
 script = ExtResource("9")

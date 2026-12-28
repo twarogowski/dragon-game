@@ -2,6 +2,9 @@ class_name BagPanel
 extends ChoiceList
 ## Plecak gracza oraz sklep, w którym się kupuje i sprzedaje.
 
+## Gracz chce odmienić smoka; zapłaci dopiero, gdy zatwierdzi zmiany.
+signal makeover_chosen(price: int)
+
 enum Mode { CLOSED, BAG, BUY, SELL }
 
 const ATTRIBUTE_NAMES: Dictionary[StringName, String] = {
@@ -50,6 +53,9 @@ func confirm() -> void:
 				message = "Rybą nakarmisz smoka albo sprzedasz ją w sklepie."
 		Mode.BUY:
 			message = bag.why_not_buy(chosen)
+			if chosen.kind == Item.Kind.SERVICE and message == "":
+				makeover_chosen.emit(chosen.price)
+				return
 			if merchant.sell_to(bag, chosen):
 				message = "Kupione: %s." % chosen.title
 				Sounds.announce(self, &"coins", -8.0)

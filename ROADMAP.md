@@ -27,12 +27,12 @@ Smoki są różnych typów. Typ wyznacza główną moc:
 
 Każdego smoka można dostosować:
 
-- **Budowa ciała** i ogólny wygląd.
+- **Budowa ciała** oraz rogi, grzbiet, ogon i wzór na skórze.
 - **Skóra:** łuski, pióra albo gładkie ciało.
 - **Kolory.**
-- **Moce:** jeden smok może mieć ich kilka, a gracz wybiera, której używa.
+- **Moce:** każdy smok ma dwie, a gracz przełącza je w locie. Do wyboru są cztery pierwsze, przywoływanie żywiołów dojdzie później.
 
-Budowa ciała raczej wpływa na lot: duży smok jest silniejszy, ale wolniejszy, a mały szybki i zwinny. Potwierdzimy to, grając.
+Pierwszy wybór jest za darmo, a kolejne zmiany kosztują monety u sprzedawcy. Budowa ciała trochę wpływa na lot: duży smok jest silniejszy, ale wolniejszy, a mały szybki i zwinny.
 
 Mocy można używać także na drugim graczu.
 
@@ -51,7 +51,7 @@ Etapy nie mają dat. Kolejność etapów 2–5 potwierdzamy po zagraniu w poprze
 
 **Teraz: etap 0.** Szczegóły etapu 1: [plan](docs/plans/2026-12-26-smocza-wyspa.review.md).
 
-Część założeń z etapów 3 i 4 powstała wcześniej, już w etapie 1: dwie strefy klimatyczne (tropiki i lód), ich mieszkańcy oraz dzikie zwierzęta. To samo dotyczy wyboru rasy, pierwszej waluty i zapisu gry (etap 2), handlu (etap 3), pierwszych czarów (etap 5) i lochów z przeciwnikami (etap 4).
+Część założeń z etapów 3 i 4 powstała wcześniej, już w etapie 1: dwie strefy klimatyczne (tropiki i lód), ich mieszkańcy oraz dzikie zwierzęta. To samo dotyczy wyboru rasy, kreatora smoka, trującego gazu, pierwszej waluty i zapisu gry (etap 2), handlu (etap 3), hipnozy i lochów z przeciwnikami (etap 4) oraz pierwszych czarów (etap 5).
 
 ## Co uwzględniamy już teraz
 Żeby późniejsze etapy nie wymagały przebudowy:
@@ -64,8 +64,7 @@ Część założeń z etapów 3 i 4 powstała wcześniej, już w etapie 1: dwie 
 
 ## Do ustalenia
 - Czy oprócz złotych monet potrzebne są inne waluty?
-- Ile dokładnie mocy może mieć jeden smok i jak się je zdobywa?
-- Co się dzieje ze smokiem trafionym mocą drugiego gracza i czy da się to wyłączyć?
+- Czy dodać do menu wyłącznik mocy działających na drugiego gracza? Dziś jest tylko w ustawieniach sceny głównej (`powers_hit_players`).
 
 ## Pomysły
 Niezobowiązująca lista. Do gry dokładamy po jednym.

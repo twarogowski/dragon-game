@@ -55,7 +55,7 @@ func why_not_buy(item: Item) -> String:
 
 
 func buy(item: Item) -> bool:
-	if why_not_buy(item) != "":
+	if why_not_buy(item) != "" or item.kind == Item.Kind.SERVICE:
 		return false
 	coins -= item.price
 	if item.kind == Item.Kind.SCROLL:

@@ -73,7 +73,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if mount:
-		global_transform = mount.seat.global_transform
+		global_transform = mount.seat.global_transform.orthonormalized()  # smok bywa większy
 	# Niski krasnolud siada tak samo wysoko jak człowiek.
 	model.position.y = model.seat_lift() if mount else 0.0
 
@@ -294,6 +294,8 @@ func _move(delta: float) -> void:
 	var stunned := resting or effects.is_shocked() or effects.is_frozen() or _dizzy > 0.0
 	stunned = stunned or fighter.is_down
 	var move := Vector2.ZERO if stunned else controls.move()
+	if effects.is_hypnotised():
+		move.x = -move.x
 	rotate_y(-move.x * deg_to_rad(settings.turn_speed) * delta)
 
 	var wants_sprint := not stunned and controls.is_held(&"fire") and move.y < 0.0

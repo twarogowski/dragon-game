@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DragonLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/dragon_look.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+color = &"blue"
+accent = &"cyan"
+power = &"lightning"
+second_power = &"fire"

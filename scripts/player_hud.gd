@@ -4,6 +4,7 @@ extends Control
 
 const GOLD := Color("ffd35c")
 const DIM := Color("9fb0c8")
+const MAKEOVER_DISTANCE := 45.0
 const ARROWS := "↑↗→↘↓↙←↖"  # od kierunku patrzenia, w prawo
 
 @export var profile: PlayerProfile
@@ -38,6 +39,7 @@ var _toast_tween: Tween
 var _bag := BagPanel.new()
 var _map := Minimap.new()
 var _races := RacePanel.new()
+var _dragon := DragonPanel.new()
 var _fight := DungeonPanel.new()
 
 @onready var _help: Label = $Help
@@ -77,6 +79,7 @@ func _ready() -> void:
 	_build_bag()
 	_races.profile = profile
 	add_child(_races)
+	_build_dragon_panel()
 	profile.race_changed.connect(_refresh)
 	for growth: Growth in _bars:
 		growth.changed.connect(_refresh)
@@ -105,7 +108,8 @@ func _process(_delta: float) -> void:
 	if controls.just_pressed(&"map"):
 		profile.show_map = not profile.show_map
 	var underground := rider.fighter.active
-	_map.visible = profile.show_map and not underground
+	_map.visible = profile.show_map and not underground and not _dragon.visible
+	($Bars as Control).visible = not _dragon.visible
 	_help.text = help_on_dragon if rider.mount else help_on_foot
 	if underground:
 		_help.text = _dungeon_help()
@@ -121,9 +125,12 @@ func _process(_delta: float) -> void:
 	_power.modulate = rider.dragon.breath.color.lightened(0.35)
 	_show_magic()
 	for label: Label in [_help, _quest, _prompt, _toast]:
-		label.visible = not _races.visible
+		label.visible = not (_races.visible or _dragon.visible)
 	if _races.visible:
 		_use_races()
+		return
+	if _dragon.visible:
+		_use_dragon_panel()
 		return
 	if controls.just_pressed(&"sheet"):
 		if _bag.visible:
@@ -169,6 +176,68 @@ func _use_races() -> void:
 		_races.hide()
 		rider.model.rotation.y = 0.0
 		rider.resting = false
+		choose_dragon()
+
+
+## Pierwszy, darmowy wybór smoka. Kto już ma swojego, tego gra o nic nie pyta.
+func choose_dragon() -> void:
+	if not rider.dragon.is_look_chosen and not _races.visible:
+		_open_dragon_panel(0)
+
+
+func _build_dragon_panel() -> void:
+	_dragon.dragon = rider.dragon
+	_dragon.bag = profile.bag
+	_dragon.keys = {&"up_down": up_down_keys, &"left": left_key, &"right": right_key}
+	add_child(_dragon)
+	_dragon.closed.connect(
+		func() -> void:
+			rider.resting = false
+			(camera as ChaseCamera).showcase = null
+			(camera as ChaseCamera).snap()
+	)
+	_bag.makeover_chosen.connect(_on_makeover_chosen)
+	for effects: PowerEffects in [rider.effects, rider.dragon.effects]:
+		effects.hit.connect(_on_power_hit)
+
+
+func _on_makeover_chosen(price: int) -> void:
+	if rider.global_position.distance_to(rider.dragon.global_position) > MAKEOVER_DISTANCE:
+		_bag.message = "Najpierw przywołaj smoka, musi stać w pobliżu."
+		_bag.refresh()
+		return
+	_bag.close()
+	_open_dragon_panel(price)
+
+
+func _open_dragon_panel(price: int) -> void:
+	if _bag.visible:
+		_bag.close()
+	if is_sheet_open:
+		_toggle_sheet()
+	rider.resting = true
+	(camera as ChaseCamera).showcase = rider.dragon
+	_dragon.open(price)
+
+
+func _use_dragon_panel() -> void:
+	if _dragon.is_fresh():
+		return
+	var step := int(controls.just_pressed(&"back")) - int(controls.just_pressed(&"forward"))
+	var way := int(controls.just_pressed(&"right")) - int(controls.just_pressed(&"left"))
+	if step != 0:
+		_dragon.move(step)
+	elif way != 0:
+		_dragon.change(way)
+	elif controls.just_pressed(&"sheet"):
+		_dragon.cancel()
+
+
+func _on_power_hit(id: StringName) -> void:
+	if id == &"hypnosis":
+		_show_toast("Hipnoza! Lewo i prawo się zamieniły!", 3.0)
+	elif id == &"gas":
+		_show_toast("Ekhe, ekhe! Trujący gaz!", 2.0)
 
 
 func _build_bag() -> void:
