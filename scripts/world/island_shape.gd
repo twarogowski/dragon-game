@@ -30,6 +30,9 @@ extends Resource
 ## Plaża z czarnego piasku: x, y i promień.
 @export var black_beach: Vector3 = Vector3.ZERO
 
+## Nazwa do pamięci podręcznej terenu; kształty z plików używają ścieżki pliku.
+var id: String = ""
+
 var _summits := PackedFloat32Array()
 var _coast := FastNoiseLite.new()
 var _hills := FastNoiseLite.new()

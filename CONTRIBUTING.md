@@ -17,6 +17,7 @@ Uruchamiaj je w głównym folderze repozytorium.
 ```bash
 godot --headless --path . --import                   # raz po pobraniu i po dodaniu plików
 godot --path .                                       # gra
+godot --path . -- --seed=smok                        # świat wylosowany ze słowa, liczby lub „losowy”
 godot --path . --editor                              # edytor
 tests/run_all.sh                                     # wszystkie testy, równolegle (Linux)
 godot --headless --fixed-fps 60 --path . -s tests/run_tests.gd -- test_rider.gd  # jeden plik

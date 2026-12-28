@@ -45,6 +45,7 @@ var lava: PackedVector2Array = []
 ## Gdzie co rośnie: nazwa modelu i miejsca względem środka wyspy.
 var plants: Dictionary[String, PackedVector3Array] = {}
 
+var _measured: IslandShape
 var _flow: Image
 var _heights := PackedFloat32Array()
 var _parts: Node3D
@@ -61,16 +62,28 @@ func _ready() -> void:
 ## Wysokość terenu pod punktem, taka sama jak w siatce i kolizji.
 func height_at(point: Vector3) -> float:
 	var local := point - global_position if is_inside_tree() else point - position
-	return _local_height(local.x, local.z)
+	return local_height(local.x, local.z)
 
 
 ## Czy punkt leży na kwadracie mapy tej wyspy.
 func contains(point: Vector3) -> bool:
-	var local := point - global_position
+	return contains_local(point - global_position)
+
+
+func contains_local(local: Vector3) -> bool:
 	return absf(local.x) <= SIZE / 2 and absf(local.z) <= SIZE / 2
 
 
-func _local_height(at_x: float, at_z: float) -> float:
+## Jak daleko jest z miejsca na mapie do rzeki albo lawy.
+func distance_to_flow(spot: Vector2) -> float:
+	var gap := INF
+	for path: PackedVector2Array in [river, lava]:
+		for point in path:
+			gap = minf(gap, point.distance_to(spot))
+	return gap
+
+
+func local_height(at_x: float, at_z: float) -> float:
 	var x := clampf((at_x + SIZE / 2) / CELL_SIZE, 0.0, CELLS - 0.001)
 	var z := clampf((at_z + SIZE / 2) / CELL_SIZE, 0.0, CELLS - 0.001)
 	var ix := int(x)
@@ -87,8 +100,7 @@ func rebuild() -> void:
 		_parts.free()
 	_parts = Node3D.new()
 	add_child(_parts)
-	shape.prepare()
-	_measure_heights()
+	measure()
 	_flow = _paint_features()
 	_build_terrain()
 	_build_collision()
@@ -98,11 +110,17 @@ func rebuild() -> void:
 
 func rebuild_from_scratch() -> void:
 	_known.clear()
+	_measured = null
 	rebuild()
 
 
-func _measure_heights() -> void:
-	var key := shape.resource_path
+## Liczy teren, rzekę i lawę. Można wywołać przed zbudowaniem wyspy.
+func measure() -> void:
+	if _measured == shape:
+		return
+	_measured = shape
+	shape.prepare()
+	var key := shape.id if shape.id else shape.resource_path
 	if key != "" and _known.has(key):
 		_heights = _known[key].heights
 		river = _known[key].river
@@ -127,7 +145,7 @@ func _measure_heights() -> void:
 func _carve(path: PackedVector2Array) -> void:
 	var level := INF
 	for spot in path:
-		level = minf(level - 0.01, _local_height(spot.x, spot.y) - 0.35)
+		level = minf(level - 0.01, local_height(spot.x, spot.y) - 0.35)
 		level = maxf(level, -1.0)
 		var middle := (spot + Vector2.ONE * SIZE / 2) / CELL_SIZE
 		for iz in range(int(middle.y) - 4, int(middle.y) + 6):
@@ -187,12 +205,12 @@ func _trace_down(from: Vector2) -> PackedVector2Array:
 	var heading := from.normalized()
 	for step in 400:
 		path.append(spot)
-		if _local_height(spot.x, spot.y) < -0.8:
+		if local_height(spot.x, spot.y) < -0.8:
 			break
 		var gap := CELL_SIZE * 1.5
 		var slope := Vector2(
-			_local_height(spot.x - gap, spot.y) - _local_height(spot.x + gap, spot.y),
-			_local_height(spot.x, spot.y - gap) - _local_height(spot.x, spot.y + gap)
+			local_height(spot.x - gap, spot.y) - local_height(spot.x + gap, spot.y),
+			local_height(spot.x, spot.y - gap) - local_height(spot.x, spot.y + gap)
 		)
 		var pull := slope.limit_length(1.0) + spot.normalized() * (0.3 + step * 0.004)
 		var from_village := spot - Vector2(shape.meadow.x, shape.meadow.y)
@@ -342,7 +360,7 @@ func _is_all_land(area: Rect2) -> bool:
 	var step := CELL_SIZE * 2
 	for z in range(int(area.position.y), int(area.end.y) + 1, int(step)):
 		for x in range(int(area.position.x), int(area.end.x) + 1, int(step)):
-			if _local_height(x, z) < 1.2:
+			if local_height(x, z) < 1.2:
 				return false
 	return true
 
@@ -393,7 +411,7 @@ func _scatter_plants() -> void:
 			break
 		var x := rng.randf_range(-0.47, 0.47) * SIZE
 		var z := rng.randf_range(-0.47, 0.47) * SIZE
-		if _local_height(x, z) < -3.0:
+		if local_height(x, z) < -3.0:
 			var big := rng.randf_range(1.5, 7.0) * rng.randf_range(0.6, 1.2)
 			icebergs.append(_plant_transform(rng, Vector3(x, -0.35 * big, z), big))
 	_plant("boulder", icebergs, Color(0.82, 0.95, 1.15), "snow")
@@ -437,7 +455,7 @@ func _scatter(
 			z = bank.y + rng.randf_range(-RIVER_BANK, RIVER_BANK)
 		if item.grove > 0.0 and groves.get_noise_2d(x, z) < lerpf(-0.6, 0.3, item.grove):
 			continue
-		var y := _local_height(x, z)
+		var y := local_height(x, z)
 		if y < item.low or y > item.high:
 			continue
 		var ix := clampi(roundi((x + SIZE / 2) / CELL_SIZE), 0, CELLS)
@@ -474,7 +492,7 @@ func _find_spots(
 		var iz := rng.randi_range(2, CELLS - 2)
 		var x := (ix + rng.randf()) * CELL_SIZE - SIZE / 2
 		var z := (iz + rng.randf()) * CELL_SIZE - SIZE / 2
-		var y := _local_height(x, z)
+		var y := local_height(x, z)
 		var meadow := Vector2(x - shape.meadow.x, z - shape.meadow.y).length()
 		if y < climate.beach_height + from or y > limit or _normal(ix, iz).y < flatness:
 			continue

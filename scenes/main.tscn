@@ -548,15 +548,19 @@ second_color = Color(1, 0.45, 0.1, 1)
 [node name="IceCave" parent="World" instance=ExtResource("57")]
 position = Vector3(-380, 0, -500)
 rotation_degrees = Vector3(0, -40, 0)
+metadata/room = 11.0
 
 [node name="Geyser1" parent="World" instance=ExtResource("55")]
 position = Vector3(-250, 0, -585)
+metadata/room = 5.0
 
 [node name="Geyser2" parent="World" instance=ExtResource("55")]
 position = Vector3(-395, 0, -530)
+metadata/room = 5.0
 
 [node name="Geyser3" parent="World" instance=ExtResource("55")]
 position = Vector3(-300, 0, -690)
+metadata/room = 5.0
 
 [node name="Screen" type="HBoxContainer" parent="."]
 anchors_preset = 15

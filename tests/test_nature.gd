@@ -26,11 +26,11 @@ func test_rivers_run_downhill_to_the_sea() -> void:
 	for isle in _islands():
 		check(isle.river.size() > 20, "%s nie ma rzeki" % isle.title)
 		var end := isle.river[isle.river.size() - 1]
-		check(isle._local_height(end.x, end.y) < 0.0, "%s: rzeka nie wpada do morza" % isle.title)
+		check(isle.local_height(end.x, end.y) < 0.0, "%s: rzeka nie wpada do morza" % isle.title)
 		var climbs := 0
 		for i in isle.river.size() - 1:
-			var here := isle._local_height(isle.river[i].x, isle.river[i].y)
-			var next := isle._local_height(isle.river[i + 1].x, isle.river[i + 1].y)
+			var here := isle.local_height(isle.river[i].x, isle.river[i].y)
+			var next := isle.local_height(isle.river[i + 1].x, isle.river[i + 1].y)
 			climbs += int(next > here + 0.3)
 		check(climbs <= isle.river.size() / 10, "%s: rzeka %d razy pod górę" % [isle.title, climbs])
 	await _stop()
