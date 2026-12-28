@@ -59,4 +59,8 @@ func _run() -> void:
 				print("BŁĄD  %s: %s\n      %s" % [file, test_name, "\n      ".join(problems)])
 	print("\nPrzeszło: %d, nie przeszło: %d" % [passed, failed])
 	OS.remove_logger(catcher)
+	# Wątek dźwięku potrzebuje chwili, żeby zwolnić ostatnie nagrania.
+	for i in 5:
+		OS.delay_msec(40)
+		await process_frame
 	quit(0 if failed == 0 and passed > 0 else 1)

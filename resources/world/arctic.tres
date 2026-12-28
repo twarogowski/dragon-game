@@ -87,3 +87,4 @@ falling = ExtResource("3")
 extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2"), SubResource("i3"), SubResource("i4")])
 river_color = Color(0.663, 0.863, 0.949, 1)
 river_speed = 0.0
+windy = true

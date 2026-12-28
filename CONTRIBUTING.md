@@ -37,6 +37,8 @@ gdformat scripts tests && gdlint scripts tests       # formatowanie i kontrola k
 
 Modele powstają ze skryptów w `tools/models/`, np. `blender --background --factory-startup --python tools/models/generate_dragon.py`. Jeźdźca i rybę tworzy `generate_rider.py`.
 
+Dźwięki to nagrania na licencji CC0. Ich źródła są w [assets/sounds/README.md](assets/sounds/README.md). Kod odtwarza je po nazwie pliku: `Sounds.play_on(self, &"roar")`.
+
 Klawisze zmieniamy w edytorze: Projekt > Ustawienia projektu > Mapa wejść. Kod gry pyta o czynności przez `PlayerInput`, a nie o konkretne klawisze.
 
 ## Branche i PR-y

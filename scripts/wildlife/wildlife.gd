@@ -36,10 +36,17 @@ const COAT_SCALE: Dictionary[String, Vector3] = {
 @export var glides: bool = false
 @export var flight_height: Vector2 = Vector2(14, 34)
 @export var flight_radius: Vector2 = Vector2(12, 45)
+## Głos gatunku, czyli nazwa pliku z assets/sounds/; puste oznacza ciszę.
+@export var voice: StringName
+## Najkrótsza i najdłuższa przerwa między odgłosami całego stada.
+@export var voice_pause: Vector2 = Vector2(5, 14)
+## Z ilu metrów słychać głos.
+@export_range(10, 400) var voice_reach: float = 80.0
 
 var animals: Array[Dictionary] = []
 
 var _time: float = 0.0
+var _next_voice: float = 3.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -107,6 +114,23 @@ func _physics_process(delta: float) -> void:
 			_fly(animal)
 		else:
 			_walk(animal, nearest, gap, delta)
+	_next_voice -= delta
+	if voice != &"" and _next_voice <= 0.0:
+		_next_voice = randf_range(voice_pause.x, voice_pause.y)
+		_call_out(riders)
+
+
+## Odzywa się jedno ze zwierząt, które ktoś może usłyszeć.
+func _call_out(riders: Array[Node]) -> void:
+	var is_heard := func(animal: Dictionary) -> bool:
+		var spot: Vector3 = animal.view.global_position
+		return riders.any(
+			func(rider: Node3D) -> bool:
+				return rider.global_position.distance_to(spot) < voice_reach
+		)
+	var singers := animals.filter(is_heard)
+	if not singers.is_empty():
+		Sounds.play_on(singers.pick_random().view, voice, voice_reach)
 
 
 func _fly(animal: Dictionary) -> void:

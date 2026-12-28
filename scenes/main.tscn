@@ -64,6 +64,7 @@
 [ext_resource type="Script" path="res://scripts/wildlife/hunters.gd" id="58"]
 [ext_resource type="Script" path="res://scripts/world/weather.gd" id="weather"]
 [ext_resource type="Script" path="res://scripts/wildlife/flock.gd" id="59"]
+[ext_resource type="Script" path="res://scripts/audio/ambience.gd" id="ambience"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -387,6 +388,12 @@ weather = NodePath("../Weather")
 script = ExtResource("50")
 rider = NodePath("../Rider2")
 
+[node name="Ambience" type="Node" parent="World" node_paths=PackedStringArray("travellers", "weather", "day")]
+script = ExtResource("ambience")
+travellers = [NodePath("../Traveller1"), NodePath("../Traveller2")]
+weather = NodePath("../Weather")
+day = NodePath("../DayCycle")
+
 [node name="IslanderVillage" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("51")
 culture = ExtResource("52")
@@ -438,6 +445,7 @@ size = 1.8
 main_colors = PackedColorArray(0.886, 0.231, 0.180, 1, 0.184, 0.561, 0.878, 1, 0.949, 0.710, 0.165, 1, 0.216, 0.702, 0.353, 1)
 second_color = Color(0.941, 0.627, 0.165, 1)
 shy = 0
+voice = &"parrot"
 
 [node name="Seals" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("54")
@@ -468,6 +476,7 @@ bold = 8.0
 chase_speed = 5.6
 warning_time = 2.2
 growl = "Wrrr!"
+growl_sound = &"bear_growl"
 
 [node name="Gulls" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("54")
@@ -482,6 +491,8 @@ size = 1.7
 main_colors = PackedColorArray(0.969, 0.973, 0.980, 1, 0.910, 0.922, 0.937, 1)
 second_color = Color(0.941, 0.627, 0.165, 1)
 shy = 0
+voice = &"gull"
+voice_reach = 110.0
 
 [node name="Wolves" type="Node3D" parent="World" node_paths=PackedStringArray("island", "day")]
 script = ExtResource("58")
@@ -500,6 +511,8 @@ bold = 13.0
 chase_speed = 6.4
 growl = "Grrr!"
 howl = "Auuuuu!"
+growl_sound = &"wolf_growl"
+howl_sound = &"wolf_howl"
 
 [node name="SnowWolves" type="Node3D" parent="World" node_paths=PackedStringArray("island", "day")]
 script = ExtResource("58")
@@ -518,6 +531,8 @@ bold = 13.0
 chase_speed = 6.4
 growl = "Grrr!"
 howl = "Auuuuu!"
+growl_sound = &"wolf_growl"
+howl_sound = &"wolf_howl"
 
 [node name="BrownBears" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("58")
@@ -534,6 +549,7 @@ bold = 8.0
 chase_speed = 5.6
 warning_time = 2.2
 growl = "Wrrr!"
+growl_sound = &"bear_growl"
 
 [node name="Foxes" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("54")
@@ -577,6 +593,9 @@ sight = 420.0
 glides = true
 flight_height = Vector2(38, 62)
 flight_radius = Vector2(28, 60)
+voice = &"eagle"
+voice_reach = 160.0
+voice_pause = Vector2(12, 30)
 
 [node name="SeaEagles" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("54")
@@ -594,6 +613,9 @@ sight = 420.0
 glides = true
 flight_height = Vector2(38, 62)
 flight_radius = Vector2(28, 60)
+voice = &"eagle"
+voice_reach = 160.0
+voice_pause = Vector2(12, 30)
 
 [node name="Songbirds" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("54")
@@ -607,6 +629,7 @@ second_color = Color(0.910, 0.627, 0.188, 1)
 count = 18
 pace = 8.0
 size = 1.2
+voice = &"songbird"
 
 [node name="Geese" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("59")
@@ -621,6 +644,9 @@ count = 11
 pace = 13.0
 size = 1.7
 sight = 600.0
+voice = &"goose"
+voice_reach = 200.0
+voice_pause = Vector2(8, 20)
 
 [node name="IceGeese" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("59")
@@ -635,6 +661,9 @@ count = 9
 pace = 13.0
 size = 1.7
 sight = 600.0
+voice = &"goose"
+voice_reach = 200.0
+voice_pause = Vector2(8, 20)
 
 [node name="VolcanoGeese" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("59")
@@ -649,6 +678,9 @@ count = 9
 pace = 13.0
 size = 1.7
 sight = 600.0
+voice = &"goose"
+voice_reach = 200.0
+voice_pause = Vector2(8, 20)
 
 [node name="Deer" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("54")
@@ -663,6 +695,9 @@ pace = 1.6
 size = 1.0
 shy = 14.0
 dragon_fear = 26.0
+voice = &"elk"
+voice_reach = 120.0
+voice_pause = Vector2(18, 45)
 
 [node name="AutumnFoxes" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("54")
@@ -692,6 +727,7 @@ bold = 8.0
 chase_speed = 5.6
 warning_time = 2.2
 growl = "Wrrr!"
+growl_sound = &"bear_growl"
 
 [node name="AutumnGeese" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 pace = 13.0
@@ -706,6 +742,9 @@ count = 7
 size = 1.7
 coat = "feathers"
 second_coat = "feathers"
+voice = &"goose"
+voice_reach = 200.0
+voice_pause = Vector2(8, 20)
 
 [node name="Panthers" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("58")
@@ -722,6 +761,7 @@ bold = 11.0
 chase_speed = 6.6
 warning_time = 1.8
 growl = "Mrrrau!"
+growl_sound = &"panther_growl"
 
 [node name="JungleParrots" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("54")
@@ -735,6 +775,7 @@ size = 1.8
 pace = 7.0
 coat = "feathers"
 second_coat = "feathers"
+voice = &"parrot"
 
 [node name="JungleTurtles" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("54")
@@ -766,6 +807,7 @@ leash = 16.0
 growl = "Chrrr!"
 coat = "hide"
 second_coat = "hide"
+growl_sound = &"crocodile_growl"
 
 [node name="Frogs" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("54")
@@ -782,6 +824,9 @@ shy = 4.0
 sight = 70.0
 coat = "hide"
 second_coat = "hide"
+voice = &"frog"
+voice_reach = 45.0
+voice_pause = Vector2(2, 7)
 
 [node name="SwampGeese" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 pace = 13.0
@@ -796,6 +841,9 @@ count = 5
 size = 1.6
 coat = "feathers"
 second_coat = "feathers"
+voice = &"goose"
+voice_reach = 200.0
+voice_pause = Vector2(8, 20)
 
 [node name="Whale1" parent="World" instance=ExtResource("56")]
 position = Vector3(330, 0, 150)
@@ -821,6 +869,8 @@ pace = 11.0
 size = 1.3
 main_colors = PackedColorArray(0.11, 0.12, 0.15, 1)
 second_color = Color(1, 0.45, 0.1, 1)
+voice = &"gull"
+voice_reach = 110.0
 
 [node name="IceCave" parent="World" instance=ExtResource("57")]
 position = Vector3(-380, 0, -500)
@@ -854,6 +904,7 @@ stretch = true
 handle_input_locally = false
 size = Vector2i(638, 720)
 render_target_update_mode = 4
+audio_listener_enable_3d = true
 
 [node name="Camera" type="Camera3D" parent="Screen/View1/Viewport" node_paths=PackedStringArray("rider")]
 current = true
@@ -870,6 +921,7 @@ stretch = true
 handle_input_locally = false
 size = Vector2i(638, 720)
 render_target_update_mode = 4
+audio_listener_enable_3d = true
 
 [node name="Camera" type="Camera3D" parent="Screen/View2/Viewport" node_paths=PackedStringArray("rider")]
 current = true
@@ -892,7 +944,8 @@ help_on_foot = "W S  do przodu / do tyłu
 A D  obrót
 Spacja  skok
 F  bieg
-R  przywołaj smoka"
+R  przywołaj smoka
+M  dźwięk wł./wył."
 help_on_dragon = "W S  szybciej / wolniej
 A D  skręt
 Spacja / C  w górę / w dół

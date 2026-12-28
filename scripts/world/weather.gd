@@ -3,6 +3,8 @@ extends Node
 ## Pogoda całego świata: najpierw zbierają się chmury, a dopiero z nich pada.
 ## Czy to deszcz, czy śnieg, zależy od strefy klimatycznej, w której jest gracz.
 
+signal lightning
+
 enum Kind { CLEAR, CLOUDY, FOG, SHOWER, STORM }
 
 ## Poniżej takiego zachmurzenia nigdy nic nie pada.
@@ -138,6 +140,7 @@ func _update_lightning(delta: float) -> void:
 		_next_flash = randf_range(lightning_pause.x, lightning_pause.y)
 		flash = 1.0
 		day.bolt_angle = randf() * TAU
+		lightning.emit()
 
 
 func _apply() -> void:

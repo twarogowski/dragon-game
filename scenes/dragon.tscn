@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/lightning_breath.tscn" id="8"]
 [ext_resource type="Script" path="res://scripts/powers/power_effects.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/dragon_autopilot.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/audio/dragon_voice.gd" id="11"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.95
@@ -48,3 +49,7 @@ position = Vector3(0, -0.05, -1.35)
 [node name="Effects" type="Node" parent="." node_paths=PackedStringArray("model")]
 script = ExtResource("9")
 model = NodePath("../Model")
+
+[node name="Voice" type="Node3D" parent="." node_paths=PackedStringArray("dragon")]
+script = ExtResource("11")
+dragon = NodePath("..")

@@ -253,3 +253,5 @@ tree_count = 330
 bush_count = 300
 boulder_count = 90
 extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2"), SubResource("i3"), SubResource("i4"), SubResource("i5"), SubResource("i6"), SubResource("i7"), SubResource("i8"), SubResource("i9"), SubResource("i10"), SubResource("i11"), SubResource("i12"), SubResource("i13"), SubResource("i14"), SubResource("i15"), SubResource("i16"), SubResource("i17")])
+day_sound = &"tropical_birds"
+night_sound = &"crickets"

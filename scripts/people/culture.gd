@@ -19,6 +19,12 @@ extends Resource
 ## Rozmowy dwóch mieszkańców: pytanie i odpowiedź rozdzielone znakiem |.
 @export var talks: PackedStringArray = []
 
+@export_group("Dźwięki")
+## Muzyka przy ognisku i okrzyki; nazwy plików z assets/sounds/. Puste oznacza ciszę.
+@export var music: StringName
+@export var shout_sound: StringName
+@export var victory_sound: StringName
+
 @export_group("Wojownicy")
 ## Model i strój obrońców wioski; puste oznacza, że nikt jej nie broni.
 @export var warrior: PackedScene

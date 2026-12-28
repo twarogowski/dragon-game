@@ -10,6 +10,7 @@ func _ready() -> void:
 		preload("res://assets/models/bonfire.glb"), Vector3(2.0, 0.8, 2.0), Color.WHITE
 	)
 	add_child(view)
+	Sounds.loop_on(self, &"campfire", 40.0, -4.0)
 
 
 func _process(_delta: float) -> void:

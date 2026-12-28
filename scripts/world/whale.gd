@@ -47,6 +47,7 @@ func _physics_process(delta: float) -> void:
 		if before < crossing and t >= crossing:
 			_splash.position = Vector3(0, 0.3, _place(crossing).z)
 			_splash.restart()
+			Sounds.play_on(_splash, &"big_splash", 260.0)
 	if t >= 1.0:
 		_time = -1.0
 		_wait = randf_range(pause.x, pause.y)

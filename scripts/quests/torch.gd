@@ -60,8 +60,11 @@ func ignite() -> void:
 	_flames.emitting = true
 	_light.show()
 	_beam.set_instance_shader_parameter("tint", Color(1.0, 0.5, 0.12, 0.8))
+	Sounds.play_on(self, &"ignite", 160.0)
+	Sounds.loop_on(self, &"campfire", 70.0)
 	lit.emit()
 
 
 func celebrate() -> void:
 	_fireworks.emitting = true
+	Sounds.play_on(self, &"firework", 900.0)

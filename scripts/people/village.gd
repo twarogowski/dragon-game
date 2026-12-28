@@ -24,6 +24,7 @@ var villagers: Array[Villager] = []
 
 var _blocks: Array[Vector3] = []  # x i y to miejsce, z to promień
 var _next_brawl: float = 0.0
+var _music: AudioStreamPlayer3D
 var _check: float = 0.0
 var _next_talk: float = 3.0
 var _angry: Dictionary[Rider, float] = {}
@@ -61,6 +62,8 @@ func _physics_process(delta: float) -> void:
 		var near := near_rider(global_position, WAKE_DISTANCE, true) != null
 		for person in villagers:
 			person.awake = near
+		if _music:
+			_music.stream_paused = not near
 	if villagers.is_empty() or not villagers[0].awake:
 		return
 	for rider: Rider in _angry.keys():
@@ -229,6 +232,8 @@ func _build_fire() -> void:
 	var fire: Node3D = preload("res://scenes/campfire.tscn").instantiate()
 	add_child(fire)
 	_blocks.append(Vector3(global_position.x, global_position.z, 1.7))
+	if culture.music != &"" and houses > 0:
+		_music = Sounds.loop_on(self, culture.music, 85.0, -5.0)
 
 
 func _build_houses() -> void:

@@ -24,6 +24,7 @@ func _physics_process(delta: float) -> void:
 	var on := _clock > pause
 	if on and not _was_on:
 		erupted.emit()
+		Sounds.play_on(self, &"geyser", 90.0)
 	_was_on = on
 	_water.emitting = on
 	if not on:

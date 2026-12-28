@@ -2,6 +2,9 @@ class_name DragonModel
 extends Node3D
 ## Porusza częściami modelu: skrzydłami, ogonem, szczęką i łapami. Nie wpływa na lot.
 
+## Skrzydła ruszają w dół; power mówi, jak mocny to zamach, od 0 do 1.
+signal flapped(power: float)
+
 var flying: bool = false
 ## -1 nurkuje, 0 szybuje, 1 mocno się wznosi.
 var effort: float = 0.0
@@ -26,7 +29,10 @@ func _process(delta: float) -> void:
 	_time += delta
 	_open = move_toward(_open, 1.0 if flying else 0.0, delta * 3.0)
 	_jaw = move_toward(_jaw, 1.0 if roaring else 0.0, delta * 7.0)
+	var beats := floori((_flap - PI / 2) / TAU)
 	_flap += delta * lerpf(3.2, 9.5, clampf(effort, 0.0, 1.0))
+	if flying and floori((_flap - PI / 2) / TAU) > beats:
+		flapped.emit(0.45 + 0.55 * clampf(effort, -0.7, 1.0))
 	_step += delta * walk_speed * 1.7
 	_move_wings()
 	_move_legs()

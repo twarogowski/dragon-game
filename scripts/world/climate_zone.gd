@@ -56,5 +56,10 @@ extends Resource
 @export var air: PackedScene
 ## Co pada z chmur; puste oznacza deszcz.
 @export var falling: PackedScene
+## Co słychać w tej krainie w dzień i w nocy; nazwy plików z assets/sounds/.
+@export var day_sound: StringName
+@export var night_sound: StringName
+## Czy stale wyje tu mroźny wiatr.
+@export var windy: bool = false
 ## Czy pada już z samych chmur, a nie tylko w czasie opadów.
 @export var drizzles: bool = false
