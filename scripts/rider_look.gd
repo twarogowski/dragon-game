@@ -29,16 +29,30 @@ const TEXTURE_LIGHT := 1.25  # wyrównuje przyciemnienie z tekstury
 @export var metal: Color = Color("9aa3ad")
 @export var wood: Color = Color("8a6238")
 
+## Białka oczu, u wszystkich takie same.
+var white := Color("f4f1ea")
+
 
 func apply_to(model: Node3D) -> void:
 	model.scale = Vector3(width, height, width)
 	var materials: Dictionary[String, StandardMaterial3D] = {}
 	for slot: String in [
-		"skin", "hair", "tunic", "trousers", "leather", "cape", "eye", "accent", "metal", "wood"
+		"skin",
+		"hair",
+		"tunic",
+		"trousers",
+		"leather",
+		"cape",
+		"eye",
+		"accent",
+		"metal",
+		"wood",
+		"white"
 	]:
 		var material := StandardMaterial3D.new()
 		material.albedo_color = get(slot)
 		material.roughness = 0.75
+		material.vertex_color_use_as_albedo = true  # cienie w zagłębieniach, usta i rumieńce
 		if TEXTURES.has(slot):
 			material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % TEXTURES[slot])
 			material.albedo_color *= Color(TEXTURE_LIGHT, TEXTURE_LIGHT, TEXTURE_LIGHT)

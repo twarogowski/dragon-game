@@ -45,7 +45,7 @@ var _air_time: float = 0.0
 @onready var seat: Marker3D = $Model/Dragon/Seat
 @onready var effects: PowerEffects = $Effects
 @onready var autopilot: DragonAutopilot = $Autopilot
-@onready var _mouth: Node3D = $Model/Dragon/Head/Mouth
+@onready var _mouth: Node3D = $Model/Dragon/Skeleton3D/Head/Mouth
 
 
 func _ready() -> void:

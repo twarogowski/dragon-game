@@ -4,10 +4,12 @@
 [ext_resource type="Texture2D" path="res://assets/textures/dragon_blue_albedo.webp" id="2"]
 
 [sub_resource type="StandardMaterial3D" id="scales"]
+vertex_color_use_as_albedo = true
 albedo_texture = ExtResource("2")
 roughness = 0.38
 
 [sub_resource type="StandardMaterial3D" id="belly"]
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.72, 0.9, 0.95, 1)
 roughness = 0.55
 
