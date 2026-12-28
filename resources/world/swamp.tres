@@ -1,0 +1,174 @@
+[gd_resource type="Resource" script_class="ClimateZone" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/climate_zone.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/scatter_item.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/wisps.tscn" id="3"]
+
+[sub_resource type="Resource" id="i0"]
+script = ExtResource("2")
+model = "tuft"
+count = 2600
+tint = Color(0.720, 0.850, 0.420, 1)
+scale_from = 1.0
+scale_to = 2.2
+low = 0.8
+high = 40
+flatness = 0.8
+view = 55.0
+in_village = true
+
+[sub_resource type="Resource" id="i1"]
+script = ExtResource("2")
+model = "willow"
+count = 70
+tint = Color(0.550, 0.680, 0.380, 1)
+scale_from = 1.0
+scale_to = 1.7
+low = 1.0
+high = 14
+flatness = 0.8
+trunk = 0.35
+
+[sub_resource type="Resource" id="i2"]
+script = ExtResource("2")
+model = "deadtree"
+count = 85
+tint = Color(0.700, 0.700, 0.660, 1)
+scale_from = 0.9
+scale_to = 1.7
+low = -0.65
+high = 14
+flatness = 0.7
+trunk = 0.28
+view = 190
+
+[sub_resource type="Resource" id="i3"]
+script = ExtResource("2")
+model = "waterlily"
+count = 420
+tint = Color(0.550, 0.850, 0.400, 1)
+scale_from = 1.0
+scale_to = 2.2
+low = -0.75
+high = -0.35
+flatness = 0.7
+accent = Color(1.000, 0.720, 0.880, 1)
+grove = 0.35
+floating = true
+view = 110
+
+[sub_resource type="Resource" id="i4"]
+script = ExtResource("2")
+model = "waterlily"
+count = 160
+tint = Color(0.500, 0.800, 0.400, 1)
+scale_from = 1.0
+scale_to = 2.0
+low = -0.75
+high = -0.35
+flatness = 0.7
+accent = Color(1.000, 0.950, 0.700, 1)
+grove = 0.5
+floating = true
+view = 110
+
+[sub_resource type="Resource" id="i5"]
+script = ExtResource("2")
+model = "reeds"
+count = 420
+tint = Color(0.850, 0.900, 0.600, 1)
+scale_from = 1.0
+scale_to = 1.7
+low = -0.5
+high = 1.6
+flatness = 0.6
+grove = 0.45
+view = 110
+
+[sub_resource type="Resource" id="i6"]
+script = ExtResource("2")
+model = "fern"
+count = 130
+tint = Color(0.500, 0.720, 0.380, 1)
+scale_from = 0.5
+scale_to = 1.0
+low = 1.2
+high = 25
+flatness = 0.75
+view = 150
+
+[sub_resource type="Resource" id="i7"]
+script = ExtResource("2")
+model = "mushrooms"
+count = 130
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 1.0
+scale_to = 2.6
+low = 1.2
+high = 25
+flatness = 0.8
+accent = Color(0.550, 0.300, 0.750, 1)
+grove = 0.4
+view = 80
+
+[sub_resource type="Resource" id="i8"]
+script = ExtResource("2")
+model = "mushrooms"
+count = 70
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 0.8
+scale_to = 1.8
+low = 1.2
+high = 25
+flatness = 0.8
+accent = Color(0.450, 0.750, 0.350, 1)
+grove = 0.5
+view = 80
+
+[sub_resource type="Resource" id="i9"]
+script = ExtResource("2")
+model = "bigleaf"
+count = 160
+tint = Color(0.420, 0.660, 0.340, 1)
+scale_from = 0.8
+scale_to = 1.6
+low = 1.0
+high = 20
+flatness = 0.7
+view = 110
+
+[sub_resource type="Resource" id="i10"]
+script = ExtResource("2")
+model = "berrybush"
+count = 60
+tint = Color(0.450, 0.580, 0.340, 1)
+scale_from = 0.8
+scale_to = 1.3
+low = 1.4
+high = 25
+flatness = 0.8
+accent = Color(0.280, 0.200, 0.500, 1)
+view = 110
+
+[resource]
+script = ExtResource("1")
+grass_tint = Color(0.620, 0.700, 0.420, 1)
+sand_tint = Color(0.420, 0.370, 0.270, 1)
+rock_tint = Color(0.620, 0.660, 0.520, 1)
+litter = 0.45
+leaf_tint = Color(0.520, 0.660, 0.360, 1)
+pine_tint = Color(0.400, 0.520, 0.360, 1)
+flower_tint = Color(0.900, 0.800, 0.400, 1)
+beach_height = 0.7
+snow_height = 300.0
+pine_height = 22.0
+tree_limit = 40.0
+tree_from = -1.2
+tree_model = "mangrove"
+bush_count = 110
+tree_count = 260
+boulder_count = 60
+river_color = Color(0.270, 0.330, 0.200, 1)
+river_speed = 0.4
+weather = ExtResource("3")
+extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2"), SubResource("i3"), SubResource("i4"), SubResource("i5"), SubResource("i6"), SubResource("i7"), SubResource("i8"), SubResource("i9"), SubResource("i10")])

@@ -21,7 +21,7 @@ const FALL_TIME := 0.2  # po tylu sekundach bez podłoża smok rozkłada skrzyd�
 ## Cechy smoka zmieniają lot i ogień. Bez profilu smok lata z ustawieniami z pliku.
 @export var profile: PlayerProfile
 ## Promień świata: za tą granicą wiatr spycha smoka z powrotem.
-@export var world_radius: float = 1100.0
+@export var world_radius: float = 1650.0
 
 var controls: PlayerInput
 var state := State.GROUNDED

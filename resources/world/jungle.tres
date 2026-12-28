@@ -1,0 +1,197 @@
+[gd_resource type="Resource" script_class="ClimateZone" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/climate_zone.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/scatter_item.gd" id="2"]
+
+[sub_resource type="Resource" id="i0"]
+script = ExtResource("2")
+model = "tuft"
+count = 3000
+tint = Color(0.500, 0.950, 0.400, 1)
+scale_from = 1.0
+scale_to = 2.2
+low = 4.0
+high = 50
+flatness = 0.8
+view = 55.0
+in_village = true
+
+[sub_resource type="Resource" id="i1"]
+script = ExtResource("2")
+model = "kapok"
+count = 95
+tint = Color(0.420, 0.720, 0.320, 1)
+scale_from = 1.0
+scale_to = 1.6
+low = 4.2
+high = 40
+flatness = 0.8
+trunk = 0.75
+
+[sub_resource type="Resource" id="i2"]
+script = ExtResource("2")
+model = "banyan"
+count = 70
+tint = Color(0.450, 0.720, 0.340, 1)
+scale_from = 1.0
+scale_to = 1.6
+low = 4.2
+high = 34
+flatness = 0.82
+trunk = 0.6
+
+[sub_resource type="Resource" id="i3"]
+script = ExtResource("2")
+model = "banana"
+count = 170
+tint = Color(0.600, 0.900, 0.360, 1)
+scale_from = 1.0
+scale_to = 1.7
+low = 4.0
+high = 34
+flatness = 0.78
+accent = Color(0.950, 0.800, 0.170, 1)
+grove = 0.3
+trunk = 0.2
+view = 170
+
+[sub_resource type="Resource" id="i4"]
+script = ExtResource("2")
+model = "bamboo"
+count = 100
+tint = Color(0.600, 0.900, 0.360, 1)
+scale_from = 1.0
+scale_to = 1.4
+low = 4.0
+high = 40
+flatness = 0.78
+grove = 0.75
+trunk = 0.45
+view = 190
+
+[sub_resource type="Resource" id="i5"]
+script = ExtResource("2")
+model = "fern"
+count = 340
+tint = Color(0.450, 0.850, 0.380, 1)
+scale_from = 0.8
+scale_to = 1.9
+low = 4.0
+high = 60
+flatness = 0.66
+view = 170
+
+[sub_resource type="Resource" id="i6"]
+script = ExtResource("2")
+model = "bigleaf"
+count = 480
+tint = Color(0.400, 0.780, 0.340, 1)
+scale_from = 1.0
+scale_to = 2.4
+low = 3.8
+high = 55
+flatness = 0.66
+view = 110
+
+[sub_resource type="Resource" id="i7"]
+script = ExtResource("2")
+model = "blossom"
+count = 60
+tint = Color(0.500, 0.800, 0.400, 1)
+scale_from = 1.0
+scale_to = 1.6
+low = 4.2
+high = 45
+flatness = 0.74
+accent = Color(0.860, 0.300, 0.860, 1)
+view = 170
+
+[sub_resource type="Resource" id="i8"]
+script = ExtResource("2")
+model = "wildflowers"
+count = 170
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 1.2
+scale_to = 2.0
+low = 3.8
+high = 40
+flatness = 0.76
+accent = Color(1.000, 0.350, 0.150, 1)
+grove = 0.5
+view = 70
+in_village = true
+
+[sub_resource type="Resource" id="i9"]
+script = ExtResource("2")
+model = "wildflowers"
+count = 150
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 1.2
+scale_to = 2.0
+low = 3.8
+high = 40
+flatness = 0.76
+accent = Color(0.750, 0.350, 1.000, 1)
+grove = 0.5
+view = 70
+in_village = true
+
+[sub_resource type="Resource" id="i10"]
+script = ExtResource("2")
+model = "berrybush"
+count = 90
+tint = Color(0.450, 0.750, 0.360, 1)
+scale_from = 1.0
+scale_to = 1.6
+low = 4.0
+high = 40
+flatness = 0.78
+accent = Color(1.000, 0.600, 0.120, 1)
+view = 110
+
+[sub_resource type="Resource" id="i11"]
+script = ExtResource("2")
+model = "mushrooms"
+count = 80
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 1.0
+scale_to = 2.4
+low = 4.0
+high = 40
+flatness = 0.78
+accent = Color(0.200, 0.620, 0.850, 1)
+grove = 0.4
+view = 80
+
+[sub_resource type="Resource" id="i12"]
+script = ExtResource("2")
+model = "reeds"
+count = 130
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 1.0
+scale_to = 1.6
+low = 2.4
+high = 16
+flatness = 0.6
+by_river = true
+view = 110
+
+[resource]
+script = ExtResource("1")
+grass_tint = Color(0.550, 0.780, 0.420, 1)
+sand_tint = Color(1.000, 0.950, 0.850, 1)
+rock_tint = Color(0.620, 0.720, 0.550, 1)
+litter = 0.25
+leaf_tint = Color(0.500, 0.820, 0.400, 1)
+pine_tint = Color(0.500, 0.800, 0.400, 1)
+flower_tint = Color(1.000, 0.400, 0.500, 1)
+snow_height = 300.0
+pine_height = 300.0
+tree_limit = 70.0
+tree_from = 0.4
+tree_model = "palm"
+tree_count = 220
+bush_count = 200
+boulder_count = 110
+river_color = Color(0.270, 0.550, 0.500, 1)
+extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2"), SubResource("i3"), SubResource("i4"), SubResource("i5"), SubResource("i6"), SubResource("i7"), SubResource("i8"), SubResource("i9"), SubResource("i10"), SubResource("i11"), SubResource("i12")])

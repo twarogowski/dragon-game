@@ -11,6 +11,8 @@ uniform float wave_height = 1.0;
 uniform float surf = 1.0;
 uniform float foam_amount = 1.0;
 uniform vec3 deep_color : source_color = vec3(0.02, 0.16, 0.24);
+// Kolor otwartego morza; przy brzegu mapy woda wyspy płynnie w niego przechodzi.
+uniform vec3 open_color : source_color = vec3(0.027, 0.188, 0.290);
 uniform vec3 shallow_color : source_color = vec3(0.16, 0.61, 0.60);
 
 // Ustawia je DayCycle razem z niebem.
@@ -93,7 +95,8 @@ void fragment() {
 
 	// Płytka woda przepuszcza piasek, głęboka pochłania światło.
 	float murky = 1.0 - exp(-max(depth, 0.0) * 0.30);
-	vec3 water = mix(shallow_color, deep_color, murky);
+	vec3 deep = mix(deep_color, open_color, smoothstep(0.36, 0.49, length(on_map) / island_size));
+	vec3 water = mix(shallow_color, deep, murky);
 	water += vec3(0.02, 0.16, 0.14) * smoothstep(0.1, 0.8, crest);
 
 	// Odbicie liczymy z łagodniejszej powierzchni, bo ostre zmarszczki dawały twarde plamy.

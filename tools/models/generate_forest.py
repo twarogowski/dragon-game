@@ -1,4 +1,4 @@
-"""Buduje różne gatunki drzew, krzaków i kwiatów (.glb) dla trzech stref klimatycznych.
+"""Buduje różne gatunki drzew, krzaków i kwiatów (.glb) dla wszystkich stref klimatycznych.
 
 Użycie: blender --background --factory-startup --python tools/models/generate_forest.py
 Materiały: leaves, bark, flower, fruit mają kolory z gry, a frost (biały), dark i stem są stałe.
@@ -258,3 +258,84 @@ def frostbush(p, rng):
             bud(p, (tip[0] * t + 0.06 * cos(a + j * 2), tip[1] * t + 0.06 * sin(a + j * 2), tip[2] * t + 0.08), 0.06, "fruit")
         if k % 3 == 0:
             bud(p, (tip[0], tip[1], tip[2] + 0.02), 0.13, "frost")
+
+
+@plant("kapok", 2, big=0.7, small={"leaves": 0.35, "bark": 0.08})
+def kapok(p, rng):
+    """Olbrzym z dżungli: korzenie jak ściany, korona jak parasol i zwisające liany."""
+    trunk(p, [(0, 0, -0.6, 0.8), (0, 0, 1.5, 0.6), (0.15, 0, 5.5, 0.48), (0, 0.1, 9.6, 0.36)], sides=9)
+    for k, a in around(6):
+        a += rng.uniform(-0.25, 0.25)
+        out = rng.uniform(1.5, 2.2)
+        p.tube([(0.3 * cos(a), 0.3 * sin(a), rng.uniform(2.4, 3.2), 0.07, 0.07), (0.45 * out * cos(a), 0.45 * out * sin(a), 1.0, 0.1, 0.4),
+                (out * cos(a), out * sin(a), -0.4, 0.06, 0.2)], sides=5, steps=2, mat="bark", around=1)
+    for k, a in around(6):
+        a, out = a + rng.uniform(-0.3, 0.3), rng.uniform(2.4, 3.6)
+        x, y, z = out * cos(a), out * sin(a), rng.uniform(9.6, 10.8)
+        trunk(p, [(0, 0, 8.2, 0.26), (0.5 * x, 0.5 * y, 9.3, 0.17), (x, y, z, 0.08)], sides=5, steps=1)
+        blob(p, (x, y, z + 0.3), rng.uniform(1.5, 2.0), "leaves", rng, 0.5)
+        end = rng.uniform(2.5, 6.0)
+        trunk(p, [(0.7 * x, 0.7 * y, 9.7, 0.035), (0.75 * x, 0.72 * y, (9.7 + end) / 2, 0.03), (0.7 * x, 0.76 * y, end, 0.02)], "stem", 3, 2)
+    blob(p, (0, 0, 11.2), 2.3, "leaves", rng, 0.5)
+
+
+@plant("mangrove", 3, big=0.5, small={"leaves": 0.3, "bark": 0.04}, lean=0.03)
+def mangrove(p, rng):
+    """Drzewo z bagien, które stoi w wodzie na wysokich korzeniach."""
+    trunk(p, [(0, 0, 0.9, 0.2), (0.1, 0, 2.2, 0.17), (-0.05, 0.1, 3.6, 0.11)])
+    for k, a in around(8):
+        a, out = a + rng.uniform(-0.25, 0.25), rng.uniform(0.7, 1.35)
+        trunk(p, [(0, 0, rng.uniform(1.0, 1.7), 0.08), (0.65 * out * cos(a), 0.65 * out * sin(a), 0.85, 0.06), (out * cos(a), out * sin(a), -0.8, 0.045)], sides=5)
+    for k, a in around(5):
+        a, out = a + rng.uniform(-0.4, 0.4), rng.uniform(0.8, 1.5)
+        tip = (out * cos(a), out * sin(a), rng.uniform(3.2, 4.1))
+        trunk(p, [(0, 0, 2.4, 0.1), (*tip, 0.04)], sides=5, steps=1)
+        blob(p, tip, rng.uniform(0.75, 1.15), "leaves", rng, 0.65)
+        x, y = tip[0] * 1.15, tip[1] * 1.15  # zwisający mech
+        base, low = len(p.verts), rng.uniform(1.3, 2.2)
+        for z, w in ((tip[2], 0.22), ((tip[2] + low) / 2, 0.17), (low, 0.03)):
+            p.verts += [Vector((x - w * sin(a), y + w * cos(a), z)), Vector((x + w * sin(a), y - w * cos(a), z))]
+        for i in (0, 2):
+            p.face([base + i, base + i + 1, base + i + 3, base + i + 2], [(0, i / 4), (0.4, i / 4), (0.4, i / 4 + 0.5), (0, i / 4 + 0.5)], "leaves")
+    blob(p, (0, 0, 4.3), 1.15, "leaves", rng, 0.65)
+
+
+@plant("waterlily", 2, shade=0.25)
+def waterlily(p, rng):
+    """Liście nenufaru leżące na wodzie i jeden kwiat."""
+    for k in range(6):
+        a, d = 2.4 * k, 0.42 * k ** 0.5
+        x, y, r, cut = d * cos(a), d * sin(a), rng.uniform(0.2, 0.36), rng.uniform(0, 2 * pi)
+        base, z = len(p.verts), 0.01 + 0.006 * k
+        p.verts.append(Vector((x, y, z)))
+        for i in range(9):  # koło z wycięciem
+            b = cut + 0.25 + i * (2 * pi - 0.5) / 8
+            p.verts.append(Vector((x + r * cos(b), y + r * sin(b), z + 0.012)))
+        for i in range(8):
+            p.face([base, base + 1 + i, base + 2 + i], [(0.5, 0.1), (0.3, 0.9), (0.7, 0.9)], "leaves")
+    for ring, (n, tilt, long) in enumerate(((7, 0.5, 0.2), (5, 1.05, 0.17))):
+        for k, a in around(n, ring * 0.4):
+            out, up = long * cos(tilt), long * sin(tilt)
+            p.tube([(0.2, 0, 0.04, 0.02, 0.01), (0.2 + 0.6 * out * cos(a), 0.6 * out * sin(a), 0.04 + 0.5 * up, 0.045, 0.012),
+                    (0.2 + out * cos(a), out * sin(a), 0.05 + up, 0.004, 0.004)], sides=4, steps=1, mat="flower", around=1)
+
+
+@plant("pumpkin", 3, big=0.05, small={"fruit": 0.02}, shade=0.5)
+def pumpkin(p, rng):
+    """Dynie z żebrami, ogonkiem i liśćmi."""
+    for x, y, r in ((0, 0, 0.36), (0.62, 0.2, 0.24), (-0.3, 0.52, 0.19)):
+        base, sides, rings = len(p.verts), 16, ((0.02, 0.35), (0.3, 0.92), (0.75, 1.0), (1.2, 0.8), (1.38, 0.3))
+        for up, wide in rings:
+            for k in range(sides):
+                a, w = 2 * pi * k / sides, r * wide * (1.0 if k % 2 else 0.86)
+                p.verts.append(Vector((x + w * cos(a), y + w * sin(a), r * up - 0.03)))
+        for i in range(len(rings) - 1):
+            for k in range(sides):
+                n = (k + 1) % sides
+                q, t = base + i * sides, base + (i + 1) * sides
+                p.face([q + k, q + n, t + n, t + k], [(k / 8, i / 4), ((k + 1) / 8, i / 4), ((k + 1) / 8, (i + 1) / 4), (k / 8, (i + 1) / 4)], "fruit")
+        top = base + (len(rings) - 1) * sides
+        p.face([top + k for k in range(sides)], [(0.5, 0.5)] * sides, "fruit")
+        trunk(p, [(x, y, r * 1.25, 0.05), (x + 0.04, y, r * 1.6, 0.035), (x + 0.12, y + 0.03, r * 1.8, 0.03)], "stem", 5, 1)
+    for k in range(4):
+        frond(p, (0.15, 0.2, 0.1), 1.6 * k + 0.5, rng.uniform(0.6, 0.85), 0.2, 0.25, "leaves", 2)

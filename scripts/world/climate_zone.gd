@@ -11,6 +11,8 @@ extends Resource
 @export_range(0, 1) var bare_rock: float = 0.0
 ## Tekstura urwisk: warstwowa skała albo zastygła lawa.
 @export_enum("cliff", "basalt") var cliff_texture: String = "cliff"
+## Ile opadłych liści leży na ziemi.
+@export_range(0, 1) var litter: float = 0.0
 @export var leaf_tint: Color = Color.WHITE
 @export var pine_tint: Color = Color("5f8f6a")
 
@@ -48,4 +50,7 @@ extends Resource
 @export_range(0, 300) var iceberg_count: int = 0
 ## Ile kryształów lodu wyrasta na lądzie.
 @export_range(0, 1000) var crystal_count: int = 0
-@export var snowfall: bool = false
+
+@export_group("Pogoda")
+## Cząsteczki wokół gracza: śnieg, liście albo ogniki. Puste oznacza czyste powietrze.
+@export var weather: PackedScene

@@ -42,16 +42,35 @@ const SPECIES: Dictionary[String, Dictionary] = {
 	"tuft": {"leaves": "blade"},
 	"reeds": {"leaves": "blade"},
 	"basalt": {"rock": "basalt"},
+	"waterlily": {"leaves": "blade"},
+	"pumpkin": {"leaves": "blade"},
 }
 ## Na grubych pniach wzór kory trzeba zagęścić.
-const THICK_TRUNKS: Array[String] = ["oak", "banyan", "willow"]
+const THICK_TRUNKS: Array[String] = ["oak", "banyan", "willow", "kapok"]
 ## Wiersz atlasu gałązek: 0 owalne, 1 drobne, 2 klapowane, 3 wąskie.
 const SPRIG_KINDS: Dictionary[String, int] = {
-	"birch": 1, "appletree": 1, "blossom": 1, "berrybush": 1, "oak": 2, "willow": 3, "lavender": 3
+	"birch": 1,
+	"appletree": 1,
+	"blossom": 1,
+	"berrybush": 1,
+	"oak": 2,
+	"mangrove": 1,
+	"willow": 3,
+	"lavender": 3
 }
 ## Liście z jednej warstwy trzeba rysować z obu stron.
 const THIN_LEAVES: Array[String] = [
-	"palm", "fern", "tuft", "willow", "reeds", "banana", "bamboo", "bigleaf"
+	"palm",
+	"fern",
+	"tuft",
+	"willow",
+	"reeds",
+	"banana",
+	"bamboo",
+	"bigleaf",
+	"mangrove",
+	"waterlily",
+	"pumpkin"
 ]
 
 static var _known: Dictionary[String, Dictionary] = {}
@@ -64,6 +83,8 @@ static var _known: Dictionary[String, Dictionary] = {}
 ## Kliknij w edytorze, żeby przebudować wyspę po zmianie ustawień.
 @export_tool_button("Przebuduj wyspę") var rebuild_button: Callable = rebuild_from_scratch
 
+## Czy gracze już tu byli.
+var discovered: bool = false
 ## Biegi rzeki i lawy, od źródła do morza.
 var river: PackedVector2Array = []
 var lava: PackedVector2Array = []
@@ -212,6 +233,7 @@ func _build_terrain() -> void:
 		material.set_shader_parameter(slot, load(path))
 	material.set_shader_parameter("beach_height", climate.beach_height)
 	material.set_shader_parameter("bare_rock", climate.bare_rock)
+	material.set_shader_parameter("litter_amount", climate.litter)
 	material.set_shader_parameter("snow_height", climate.snow_height)
 	material.set_shader_parameter("features", ImageTexture.create_from_image(_flow))
 	material.set_shader_parameter("foam", FOAM)
@@ -506,6 +528,8 @@ func _scatter(
 				continue
 			taken[cell] = true
 			_add_trunk(trunks, Vector3(x, y, z), item.trunk * big)
+		if item.floating:
+			y = 0.04
 		places.append(_plant_transform(rng, Vector3(x, y, z), big))
 	var accent := item.accent if item.accent.a > 0.0 else climate.flower_tint
 	_plant(item.model, places, item.tint, "", accent, item.view, item.trunk > 0.0)

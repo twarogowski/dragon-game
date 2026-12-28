@@ -4,6 +4,8 @@ extends Resource
 ## Kształt wyspy. Góry ustawisz listą: x i y to położenie na mapie, z to wysokość,
 ## a w to promień podstawy.
 
+const POOL_DEPTH := 0.6
+
 @export var noise_seed: int = 7
 ## Promień lądu w metrach.
 @export_range(50, 1000) var radius: float = 235.0
@@ -16,6 +18,12 @@ extends Resource
 ]
 ## Równina startowa: x, y, wysokość, promień.
 @export var meadow: Vector4 = Vector4(0, 35, 5, 60)
+
+## Wysokość nizin i pagórków między górami.
+@export_range(1, 20) var lowland: float = 6.0
+@export_range(0, 20) var hills: float = 7.0
+## Ile nizin zalewają płytkie bajora: 0 to suchy ląd, 1 to bagno.
+@export_range(0, 1) var pools: float = 0.0
 
 ## Promień płaskiego miejsca na szczycie, gdzie stoi znicz i ląduje smok.
 @export_range(0, 30) var summit_radius: float = 7.0
@@ -37,16 +45,18 @@ var _summits := PackedFloat32Array()
 var _coast := FastNoiseLite.new()
 var _hills := FastNoiseLite.new()
 var _ridges := FastNoiseLite.new()
+var _pools := FastNoiseLite.new()
 
 
 ## Trzeba wywołać przed height(), żeby ustawić szum.
 func prepare() -> void:
-	for noise: FastNoiseLite in [_coast, _hills, _ridges]:
+	for noise: FastNoiseLite in [_coast, _hills, _ridges, _pools]:
 		noise.seed = noise_seed
 		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_coast.frequency = 0.008
 	_hills.frequency = 0.014
 	_ridges.frequency = 0.022
+	_pools.frequency = 0.019
 	_ridges.fractal_type = FastNoiseLite.FRACTAL_RIDGED
 	_ridges.fractal_octaves = 3
 	_summits.clear()
@@ -78,15 +88,24 @@ func _with_crater(ground: float, x: float, z: float) -> float:
 func _rough_height(x: float, z: float) -> float:
 	var shore := Vector2(x, z).length() / radius + _coast.get_noise_2d(x, z) * 0.22
 	var land := smoothstep(1.05, 0.62, shore)
-	var ground := lerpf(-9.0, 6.0, land) + _hills.get_noise_2d(x, z) * 7.0 * land
+	var ground := lerpf(-9.0, lowland, land) + _hills.get_noise_2d(x, z) * hills * land
 	for peak in peaks:
 		var away := Vector2(x - peak.x, z - peak.y).length() / peak.w
 		if away < 1.0:
 			var slope := pow(1.0 - away, 1.7)
 			var rough := 1.0 + _ridges.get_noise_2d(x, z) * 0.38 * smoothstep(0.0, 0.35, away)
 			ground += peak.z * slope * rough * land
+	if pools > 0.0:
+		ground = _with_pools(ground, x, z, land)
 	var near := Vector2(x - meadow.x, z - meadow.y).length() / meadow.w
 	return lerpf(meadow.z, ground, smoothstep(0.55, 1.0, near))
+
+
+## Bajora są płytsze niż dno do brodzenia, więc nikt się w nich nie topi.
+func _with_pools(ground: float, x: float, z: float, land: float) -> float:
+	var wet := smoothstep(0.35 - pools * 0.45, 0.5 - pools * 0.45, _pools.get_noise_2d(x, z))
+	wet *= smoothstep(0.75, 1.0, land) * smoothstep(9.0, 5.0, ground)
+	return lerpf(ground, -POOL_DEPTH, wet)
 
 
 func is_summit(x: float, z: float) -> bool:

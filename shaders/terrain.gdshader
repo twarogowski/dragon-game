@@ -12,6 +12,7 @@ uniform vec4 grass_tint : source_color = vec4(1.0);
 uniform vec4 sand_tint : source_color = vec4(1.0);
 uniform vec4 rock_tint : source_color = vec4(1.0);
 uniform float bare_rock = 0.0;
+uniform float litter_amount = 0.0;
 uniform float beach_height = 2.6;
 uniform float snow_height = 68.0;
 
@@ -60,6 +61,7 @@ void fragment() {
 		}
 		// Ściółka: łaty gołej ziemi i miejsca, gdzie robi się stromo.
 		float bare = max(smoothstep(0.36, 0.20, spread), smoothstep(0.09, 0.19, steep + wobble * 0.10) * 0.8);
+		bare = max(bare, litter_amount * smoothstep(0.25, 0.5, patches + wobble * 0.5));
 		if (bare > 0.004) {
 			meadow = mix(meadow, texture(litter, uv * 1.3).rgb * 1.25, bare * 0.85);
 		}

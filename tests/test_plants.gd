@@ -61,8 +61,8 @@ func test_plants_stand_on_the_ground() -> void:
 	await _start()
 	for isle: Island in tree.get_nodes_in_group("island"):
 		for title in isle.plants:
-			if title == "boulder":
-				continue  # góry lodowe pływają
+			if title in ["boulder", "waterlily"]:
+				continue  # góry lodowe i nenufary pływają
 			var worst := 0.0
 			for spot in isle.plants[title]:
 				worst = maxf(worst, absf(spot.y - isle.local_height(spot.x, spot.z)))

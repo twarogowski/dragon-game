@@ -50,6 +50,17 @@
 [ext_resource type="PackedScene" path="res://assets/models/fox.glb" id="a_fox"]
 [ext_resource type="PackedScene" path="res://assets/models/eagle.glb" id="a_eagle"]
 [ext_resource type="PackedScene" path="res://assets/models/goose.glb" id="a_goose"]
+[ext_resource type="Resource" path="res://resources/world/autumn_island.tres" id="s_autumn"]
+[ext_resource type="Resource" path="res://resources/world/autumn.tres" id="c_autumn"]
+[ext_resource type="Resource" path="res://resources/world/jungle_island.tres" id="s_jungle"]
+[ext_resource type="Resource" path="res://resources/world/jungle.tres" id="c_jungle"]
+[ext_resource type="Resource" path="res://resources/world/swamp_island.tres" id="s_swamp"]
+[ext_resource type="Resource" path="res://resources/world/swamp.tres" id="c_swamp"]
+[ext_resource type="Resource" path="res://resources/world/swamp_sea.tres" id="sea_swamp"]
+[ext_resource type="PackedScene" path="res://assets/models/deer.glb" id="a_deer"]
+[ext_resource type="PackedScene" path="res://assets/models/panther.glb" id="a_panther"]
+[ext_resource type="PackedScene" path="res://assets/models/crocodile.glb" id="a_crocodile"]
+[ext_resource type="PackedScene" path="res://assets/models/frog.glb" id="a_frog"]
 [ext_resource type="Script" path="res://scripts/wildlife/hunters.gd" id="58"]
 [ext_resource type="Script" path="res://scripts/wildlife/flock.gd" id="59"]
 
@@ -130,6 +141,30 @@ title = "Lodowa Wyspa"
 shape = ExtResource("43")
 climate = ExtResource("45")
 sea = ExtResource("47")
+
+[node name="AutumnIsland" type="Node3D" parent="World" groups=["island"]]
+position = Vector3(-960, 0, 320)
+script = ExtResource("30")
+title = "Jesienna Wyspa"
+shape = ExtResource("s_autumn")
+climate = ExtResource("c_autumn")
+sea = ExtResource("35")
+
+[node name="JungleIsland" type="Node3D" parent="World" groups=["island"]]
+position = Vector3(0, 0, 960)
+script = ExtResource("30")
+title = "Wyspa Dżungli"
+shape = ExtResource("s_jungle")
+climate = ExtResource("c_jungle")
+sea = ExtResource("46")
+
+[node name="SwampIsland" type="Node3D" parent="World" groups=["island"]]
+position = Vector3(960, 0, -640)
+script = ExtResource("30")
+title = "Bagienna Wyspa"
+shape = ExtResource("s_swamp")
+climate = ExtResource("c_swamp")
+sea = ExtResource("sea_swamp")
 
 [node name="Ocean" type="MeshInstance3D" parent="World"]
 script = ExtResource("49")
@@ -223,6 +258,72 @@ rotation_degrees = Vector3(0, 0, 0)
 [node name="Ring14" parent="World" groups=["on_ground"] instance=ExtResource("24")]
 position = Vector3(-150, 14, -20)
 rotation_degrees = Vector3(0, -20, 0)
+
+[node name="Ring15" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-960, 20, 370)
+rotation_degrees = Vector3(0, 30, 0)
+
+[node name="Ring16" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-880, 16, 210)
+rotation_degrees = Vector3(0, 80, 0)
+
+[node name="Ring17" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-1070, 16, 230)
+rotation_degrees = Vector3(0, 130, 0)
+
+[node name="Ring18" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-1100, 14, 380)
+rotation_degrees = Vector3(0, 0, 0)
+
+[node name="Ring19" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-20, 20, 885)
+rotation_degrees = Vector3(0, 50, 0)
+
+[node name="Ring20" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(40, 16, 1060)
+rotation_degrees = Vector3(0, 100, 0)
+
+[node name="Ring21" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(-130, 16, 1020)
+rotation_degrees = Vector3(0, 150, 0)
+
+[node name="Ring22" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(140, 16, 920)
+rotation_degrees = Vector3(0, 20, 0)
+
+[node name="Ring23" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(980, 14, -620)
+rotation_degrees = Vector3(0, 70, 0)
+
+[node name="Ring24" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(900, 16, -740)
+rotation_degrees = Vector3(0, 120, 0)
+
+[node name="Ring25" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(1080, 14, -580)
+rotation_degrees = Vector3(0, 170, 0)
+
+[node name="Ring26" parent="World" groups=["on_ground"] instance=ExtResource("24")]
+position = Vector3(830, 14, -560)
+rotation_degrees = Vector3(0, 40, 0)
+
+[node name="Fish9" parent="World" groups=["on_ground"] instance=ExtResource("28")]
+position = Vector3(-950, 0, 360)
+
+[node name="Fish10" parent="World" groups=["on_ground"] instance=ExtResource("28")]
+position = Vector3(-975, 0, 385)
+
+[node name="Fish11" parent="World" groups=["on_ground"] instance=ExtResource("28")]
+position = Vector3(-10, 0, 880)
+
+[node name="Fish12" parent="World" groups=["on_ground"] instance=ExtResource("28")]
+position = Vector3(-32, 0, 895)
+
+[node name="Fish13" parent="World" groups=["on_ground"] instance=ExtResource("28")]
+position = Vector3(975, 0, -625)
+
+[node name="Fish14" parent="World" groups=["on_ground"] instance=ExtResource("28")]
+position = Vector3(990, 0, -610)
 
 [node name="Dragon1" parent="World" groups=["on_ground"] node_paths=PackedStringArray("profile") instance=ExtResource("2")]
 profile = NodePath("../../Profile1")
@@ -541,6 +642,153 @@ count = 9
 pace = 13.0
 size = 1.7
 sight = 600.0
+
+[node name="Deer" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../AutumnIsland")
+model = ExtResource("a_deer")
+habitat = 1
+main_colors = PackedColorArray(0.550, 0.330, 0.180, 1, 0.620, 0.380, 0.200, 1, 0.470, 0.280, 0.160, 1)
+second_color = Color(0.860, 0.780, 0.640, 1)
+count = 10
+group_size = 5
+pace = 1.6
+size = 1.0
+shy = 14.0
+dragon_fear = 26.0
+
+[node name="AutumnFoxes" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../AutumnIsland")
+model = ExtResource("a_fox")
+habitat = 1
+main_colors = PackedColorArray(0.784, 0.333, 0.106, 1, 0.700, 0.290, 0.094, 1)
+second_color = Color(0.957, 0.925, 0.878, 1)
+count = 5
+pace = 1.7
+size = 1.1
+shy = 9.0
+dragon_fear = 20.0
+
+[node name="AutumnBears" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("58")
+island = NodePath("../AutumnIsland")
+model = ExtResource("a_bear")
+habitat = 1
+main_colors = PackedColorArray(0.365, 0.235, 0.133, 1, 0.290, 0.184, 0.106, 1)
+second_color = Color(0.541, 0.384, 0.220, 1)
+count = 3
+pace = 1.1
+size = 1.15
+dragon_fear = 18.0
+bold = 8.0
+chase_speed = 5.6
+warning_time = 2.2
+growl = "Wrrr!"
+
+[node name="AutumnGeese" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+pace = 13.0
+sight = 600.0
+script = ExtResource("59")
+island = NodePath("../AutumnIsland")
+model = ExtResource("a_goose")
+habitat = 2
+main_colors = PackedColorArray(0.420, 0.360, 0.300, 1, 0.500, 0.440, 0.380, 1)
+second_color = Color(0.914, 0.886, 0.831, 1)
+count = 7
+size = 1.7
+coat = "feathers"
+second_coat = "feathers"
+
+[node name="Panthers" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("58")
+island = NodePath("../JungleIsland")
+model = ExtResource("a_panther")
+habitat = 1
+main_colors = PackedColorArray(0.100, 0.100, 0.120, 1, 0.130, 0.120, 0.140, 1)
+second_color = Color(0.160, 0.150, 0.170, 1)
+count = 4
+pace = 1.5
+size = 1.25
+dragon_fear = 20.0
+bold = 11.0
+chase_speed = 6.6
+warning_time = 1.8
+growl = "Mrrrau!"
+
+[node name="JungleParrots" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../JungleIsland")
+model = ExtResource("a_bird")
+habitat = 2
+main_colors = PackedColorArray(0.850, 0.120, 0.100, 1, 0.100, 0.450, 0.850, 1, 0.150, 0.700, 0.250, 1, 0.950, 0.750, 0.100, 1)
+second_color = Color(0.950, 0.700, 0.200, 1)
+count = 26
+size = 1.8
+pace = 7.0
+coat = "feathers"
+second_coat = "feathers"
+
+[node name="JungleTurtles" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../JungleIsland")
+model = ExtResource("a_turtle")
+habitat = 0
+main_colors = PackedColorArray(0.420, 0.550, 0.280, 1, 0.500, 0.580, 0.300, 1)
+second_color = Color(0.353, 0.290, 0.173, 1)
+count = 5
+size = 1.2
+coat = "hide"
+second_coat = "shell"
+
+[node name="Crocodiles" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("58")
+island = NodePath("../SwampIsland")
+model = ExtResource("a_crocodile")
+habitat = 0
+main_colors = PackedColorArray(0.45, 0.52, 0.3, 1, 0.38, 0.45, 0.27, 1, 0.52, 0.52, 0.33, 1)
+second_color = Color(0.720, 0.700, 0.500, 1)
+count = 7
+pace = 0.7
+size = 1.2
+dragon_fear = 14.0
+bold = 7.0
+chase_speed = 4.6
+warning_time = 1.8
+leash = 16.0
+growl = "Chrrr!"
+coat = "hide"
+second_coat = "hide"
+
+[node name="Frogs" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../SwampIsland")
+model = ExtResource("a_frog")
+habitat = 0
+main_colors = PackedColorArray(0.350, 0.650, 0.200, 1, 0.500, 0.600, 0.180, 1, 0.250, 0.500, 0.250, 1, 0.750, 0.450, 0.120, 1)
+second_color = Color(0.850, 0.880, 0.600, 1)
+count = 26
+group_size = 3
+pace = 1.0
+size = 1.6
+shy = 4.0
+sight = 70.0
+coat = "hide"
+second_coat = "hide"
+
+[node name="SwampGeese" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+pace = 13.0
+sight = 600.0
+script = ExtResource("59")
+island = NodePath("../SwampIsland")
+model = ExtResource("a_goose")
+habitat = 2
+main_colors = PackedColorArray(0.350, 0.330, 0.300, 1, 0.450, 0.420, 0.360, 1)
+second_color = Color(0.880, 0.860, 0.800, 1)
+count = 5
+size = 1.6
+coat = "feathers"
+second_coat = "feathers"
 
 [node name="Whale1" parent="World" instance=ExtResource("56")]
 position = Vector3(330, 0, 150)

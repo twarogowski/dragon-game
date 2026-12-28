@@ -1,6 +1,6 @@
 class_name Traveller
 extends Node
-## Pilnuje, na której wyspie jest gracz: ogłasza nowe wyspy i włącza śnieg.
+## Pilnuje, na której wyspie jest gracz: ogłasza nowe wyspy i włącza jej pogodę.
 
 signal arrived(island: Island)
 
@@ -8,12 +8,7 @@ signal arrived(island: Island)
 
 var island: Island
 
-var _snow: GPUParticles3D
-
-
-func _ready() -> void:
-	_snow = preload("res://scenes/snowfall.tscn").instantiate()
-	add_child(_snow)
+var _weather: Dictionary[PackedScene, GPUParticles3D] = {}
 
 
 func _physics_process(_delta: float) -> void:
@@ -22,10 +17,18 @@ func _physics_process(_delta: float) -> void:
 		island = here
 		if island:
 			arrived.emit(island)
-	var snowing := island != null and island.climate.snowfall
-	_snow.emitting = snowing
-	if snowing:
-		_snow.global_position = rider.global_position + Vector3.UP * 13.0 + rider.velocity * 0.5
+	_update_weather(island.climate.weather if island else null)
+
+
+func _update_weather(now: PackedScene) -> void:
+	if now and not _weather.has(now):
+		_weather[now] = now.instantiate()
+		add_child(_weather[now])
+	for kind in _weather:
+		_weather[kind].emitting = kind == now
+	if now:
+		var ahead := rider.velocity * 0.5
+		_weather[now].global_position = rider.global_position + Vector3.UP * 13.0 + ahead
 
 
 ## Wyspa liczy się dopiero nad lądem, a nie nad morzem wokół niej.

@@ -4,6 +4,7 @@ extends Control
 
 const GOLD := Color("ffd35c")
 const DIM := Color("9fb0c8")
+const ARROWS := "↑↗→↘↓↙←↖"  # od kierunku patrzenia, w prawo
 
 @export var profile: PlayerProfile
 @export var rider: Rider
@@ -98,7 +99,27 @@ func _quest_text() -> String:
 	var text := "%s  %s\n%s" % [quest.title, dots, quest.description]
 	if quest.id == &"torches":
 		text += "\nNajbliższy znicz: %d m" % _nearest_torch()
-	return text
+	return text + _island_hint()
+
+
+## Prowadzi lecącego gracza do najbliższej nieodkrytej wyspy.
+func _island_hint() -> String:
+	if rider.mount == null:
+		return ""
+	var goal: Island = null
+	var best := INF
+	for isle: Island in get_tree().get_nodes_in_group("island"):
+		var gap := isle.global_position.distance_to(rider.global_position)
+		if not isle.discovered and gap < best:
+			best = gap
+			goal = isle
+	if goal == null:
+		return ""
+	var way := goal.global_position - camera.global_position
+	var ahead := -camera.global_basis.z
+	var turn := Vector2(ahead.x, ahead.z).angle_to(Vector2(way.x, way.z))
+	var arrow := ARROWS[posmod(roundi(turn / (TAU / 8)), 8)]
+	return "\n%s  Nieodkryta wyspa: %d m" % [arrow, int(best)]
 
 
 func _nearest_torch() -> int:

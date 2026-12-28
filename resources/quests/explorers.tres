@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = &"explorers"
 title = "Wielcy odkrywcy"
-description = "Polećcie na wyspę wulkanu i na lodową wyspę."
-goal = 2
+description = "Znajdźcie pięć wysp: wulkan, lód, jesień, dżunglę i bagna."
+goal = 5
 step_xp = 60
 reward_xp = 150
 finish_text = "Odkryliście wszystkie wyspy!"
