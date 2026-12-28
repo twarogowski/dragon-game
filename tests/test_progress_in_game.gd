@@ -90,3 +90,14 @@ func test_character_sheet_spends_points_and_dragon_waits() -> void:
 	await _tap(KEY_Q)
 	check(not hud.is_sheet_open and not one.pilot.resting, "karta się nie zamknęła")
 	await _stop()
+
+
+func test_ring_is_a_soft_light_without_shadow() -> void:
+	var ring: XpRing = load("res://scenes/xp_ring.tscn").instantiate()
+	var view: MeshInstance3D = ring.get_node("Mesh")
+	var no_shadow := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	check(view.cast_shadow == no_shadow, "obręcz rzuca cień")
+	var hole: CylinderShape3D = ring.get_node("Shape").shape
+	var same := is_equal_approx(hole.radius, 4.3) and is_equal_approx(hole.height, 1.5)
+	check(same, "zmieniły się zasady przelatywania")
+	ring.free()
