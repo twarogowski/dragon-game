@@ -27,6 +27,7 @@ scale_to = 1.7
 low = 4.0
 high = 24.0
 flatness = 0.86
+view = 170
 
 [sub_resource type="Resource" id="i2"]
 script = ExtResource("2")
@@ -40,6 +41,238 @@ high = 36.0
 flatness = 0.75
 view = 150.0
 
+[sub_resource type="Resource" id="i3"]
+script = ExtResource("2")
+model = "birch"
+count = 85
+tint = Color(1.150, 1.350, 0.650, 1)
+scale_from = 0.9
+scale_to = 1.4
+low = 3.6
+high = 34
+flatness = 0.8
+grove = 0.75
+trunk = 0.2
+
+[sub_resource type="Resource" id="i4"]
+script = ExtResource("2")
+model = "oak"
+count = 38
+tint = Color(0.725, 0.851, 0.541, 1)
+scale_from = 1.0
+scale_to = 1.5
+low = 3.6
+high = 24
+flatness = 0.86
+trunk = 0.55
+
+[sub_resource type="Resource" id="i5"]
+script = ExtResource("2")
+model = "tree"
+count = 55
+tint = Color(1.250, 0.755, 0.294, 1)
+scale_from = 0.9
+scale_to = 1.4
+low = 5
+high = 40
+flatness = 0.8
+grove = 0.8
+trunk = 0.35
+
+[sub_resource type="Resource" id="i6"]
+script = ExtResource("2")
+model = "tree"
+count = 35
+tint = Color(1.250, 0.441, 0.294, 1)
+scale_from = 0.9
+scale_to = 1.4
+low = 5
+high = 40
+flatness = 0.8
+accent = Color(1.000, 0.353, 0.235, 1)
+grove = 0.8
+trunk = 0.35
+
+[sub_resource type="Resource" id="i7"]
+script = ExtResource("2")
+model = "willow"
+count = 26
+tint = Color(0.812, 0.910, 0.541, 1)
+scale_from = 1.0
+scale_to = 1.4
+low = 2.8
+high = 16
+flatness = 0.7
+by_river = true
+trunk = 0.35
+
+[sub_resource type="Resource" id="i8"]
+script = ExtResource("2")
+model = "appletree"
+count = 34
+tint = Color(0.706, 0.878, 0.502, 1)
+scale_from = 1.0
+scale_to = 1.4
+low = 3.6
+high = 20
+flatness = 0.8
+accent = Color(0.878, 0.165, 0.133, 1)
+grove = 0.6
+trunk = 0.25
+view = 190
+
+[sub_resource type="Resource" id="i9"]
+script = ExtResource("2")
+model = "poplar"
+count = 36
+tint = Color(0.580, 0.753, 0.439, 1)
+scale_from = 0.9
+scale_to = 1.4
+low = 3.6
+high = 26
+flatness = 0.8
+grove = 0.7
+trunk = 0.2
+
+[sub_resource type="Resource" id="i10"]
+script = ExtResource("2")
+model = "deadtree"
+count = 22
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 0.9
+scale_to = 1.4
+low = 8
+high = 55
+flatness = 0.65
+trunk = 0.28
+view = 190
+
+[sub_resource type="Resource" id="i11"]
+script = ExtResource("2")
+model = "berrybush"
+count = 90
+tint = Color(0.612, 0.784, 0.471, 1)
+scale_from = 0.8
+scale_to = 1.4
+low = 3.6
+high = 34
+flatness = 0.8
+accent = Color(0.239, 0.310, 0.816, 1)
+view = 110
+
+[sub_resource type="Resource" id="i12"]
+script = ExtResource("2")
+model = "berrybush"
+count = 60
+tint = Color(0.659, 0.816, 0.439, 1)
+scale_from = 0.7
+scale_to = 1.2
+low = 3.6
+high = 34
+flatness = 0.8
+accent = Color(0.847, 0.125, 0.173, 1)
+view = 110
+
+[sub_resource type="Resource" id="i13"]
+script = ExtResource("2")
+model = "juniper"
+count = 80
+tint = Color(0.498, 0.682, 0.549, 1)
+scale_from = 0.9
+scale_to = 1.4
+low = 8
+high = 55
+flatness = 0.68
+view = 110
+
+[sub_resource type="Resource" id="i14"]
+script = ExtResource("2")
+model = "lavender"
+count = 130
+tint = Color(0.722, 0.800, 0.612, 1)
+scale_from = 0.9
+scale_to = 1.5
+low = 3.6
+high = 26
+flatness = 0.8
+accent = Color(0.604, 0.416, 0.878, 1)
+grove = 0.85
+view = 90
+
+[sub_resource type="Resource" id="i15"]
+script = ExtResource("2")
+model = "reeds"
+count = 150
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 0.9
+scale_to = 1.4
+low = 2.4
+high = 14
+flatness = 0.6
+by_river = true
+view = 110
+
+[sub_resource type="Resource" id="i16"]
+script = ExtResource("2")
+model = "mushrooms"
+count = 90
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 0.8
+scale_to = 1.8
+low = 3.6
+high = 36
+flatness = 0.8
+accent = Color(0.847, 0.149, 0.110, 1)
+grove = 0.5
+view = 80
+
+[sub_resource type="Resource" id="i17"]
+script = ExtResource("2")
+model = "wildflowers"
+count = 170
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 0.9
+scale_to = 1.5
+low = 3.6
+high = 30
+flatness = 0.8
+accent = Color(0.941, 0.267, 0.220, 1)
+grove = 0.6
+view = 70
+in_village = true
+
+[sub_resource type="Resource" id="i18"]
+script = ExtResource("2")
+model = "wildflowers"
+count = 170
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 0.9
+scale_to = 1.5
+low = 3.6
+high = 30
+flatness = 0.8
+accent = Color(1.000, 0.824, 0.235, 1)
+grove = 0.6
+view = 70
+in_village = true
+
+[sub_resource type="Resource" id="i19"]
+script = ExtResource("2")
+model = "wildflowers"
+count = 150
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 0.9
+scale_to = 1.5
+low = 3.6
+high = 30
+flatness = 0.8
+accent = Color(0.957, 0.941, 1.000, 1)
+grove = 0.6
+view = 70
+in_village = true
+
 [resource]
 script = ExtResource("1")
-extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2")])
+extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2"), SubResource("i3"), SubResource("i4"), SubResource("i5"), SubResource("i6"), SubResource("i7"), SubResource("i8"), SubResource("i9"), SubResource("i10"), SubResource("i11"), SubResource("i12"), SubResource("i13"), SubResource("i14"), SubResource("i15"), SubResource("i16"), SubResource("i17"), SubResource("i18"), SubResource("i19")])
+tree_count = 330
+bush_count = 260

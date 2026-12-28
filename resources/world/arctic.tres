@@ -14,6 +14,57 @@ low = -1.5
 high = 3.0
 flatness = 0.0
 
+[sub_resource type="Resource" id="i1"]
+script = ExtResource("2")
+model = "snowpine"
+count = 150
+tint = Color(0.612, 0.804, 0.706, 1)
+scale_from = 0.9
+scale_to = 1.6
+low = 2.2
+high = 42
+flatness = 0.8
+grove = 0.4
+trunk = 0.33
+
+[sub_resource type="Resource" id="i2"]
+script = ExtResource("2")
+model = "deadtree"
+count = 45
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 0.9
+scale_to = 1.4
+low = 2.2
+high = 40
+flatness = 0.68
+trunk = 0.28
+view = 190
+
+[sub_resource type="Resource" id="i3"]
+script = ExtResource("2")
+model = "frostbush"
+count = 110
+tint = Color(1.000, 1.000, 1.000, 1)
+scale_from = 0.8
+scale_to = 1.4
+low = 2.0
+high = 38
+flatness = 0.7
+accent = Color(0.847, 0.094, 0.173, 1)
+view = 110
+
+[sub_resource type="Resource" id="i4"]
+script = ExtResource("2")
+model = "juniper"
+count = 70
+tint = Color(0.561, 0.722, 0.706, 1)
+scale_from = 0.6
+scale_to = 1.1
+low = 2.0
+high = 40
+flatness = 0.68
+view = 110
+
 [resource]
 script = ExtResource("1")
 grass_tint = Color(0.8, 0.9, 0.95, 1)
@@ -25,12 +76,12 @@ beach_height = 1.6
 snow_height = -9.0
 pine_height = -60.0
 tree_limit = 45.0
-tree_count = 260
+tree_count = 130
 bush_count = 0
 boulder_count = 150
 iceberg_count = 60
 crystal_count = 110
 snowfall = true
-extras = Array[ExtResource("2")]([SubResource("i0")])
+extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2"), SubResource("i3"), SubResource("i4")])
 river_color = Color(0.663, 0.863, 0.949, 1)
 river_speed = 0.0

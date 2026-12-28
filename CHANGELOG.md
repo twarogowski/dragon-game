@@ -35,3 +35,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Przywoływanie smoka: gwizdnięcie klawiszem R lub I sprawia, że oswojony smok przylatuje i ląduje obok jeźdźca.
 - Dzikie zwierzęta: wilki polujące stadem i wyjące nocą, niedźwiedzie brunatne, lisy rude i polarne. Drapieżniki najpierw ostrzegają, a wszystkie nowe zwierzęta lądowe boją się smoków.
 - Ptaki na niebie: szybujące orły, klucze gęsi i małe kolorowe ptaki. Żaden nie przelatuje już przez góry.
+- Różnorodna roślinność: brzozy, dęby, wierzby, jabłonie, topole i jesienne drzewa, bananowce, figowce i bambusy oraz ośnieżone świerki. Do tego krzewy z jagodami, jałowce, lawenda, muchomory, trzciny, agawy i polne kwiaty.
