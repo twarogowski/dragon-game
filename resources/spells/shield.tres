@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Spell" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/spell.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shield"
+title = "Tarcza"
+hint = "Przez chwilę nikt cię nie uderzy."
+mana = 35.0
+cooldown = 2.0
+reach = 0.0
+seconds = 6.0
+color = Color(1.000, 0.827, 0.361, 1)
+sound = &"shield"

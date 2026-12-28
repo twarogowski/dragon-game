@@ -4,7 +4,7 @@ extends Node
 
 signal hit(id: StringName)
 
-const DURATION: Dictionary[StringName, float] = {&"fire": 3.0, &"lightning": 1.3}
+const DURATION: Dictionary[StringName, float] = {&"fire": 3.0, &"lightning": 1.3, &"frost": 4.0}
 ## Po porażeniu przez chwilę nie można porazić znowu, żeby dało się uciec.
 const SHOCK_REST := 2.5
 const BURN_SLOWDOWN := 0.6
@@ -47,7 +47,8 @@ func _exit_tree() -> void:
 			part.material_overlay = null
 
 
-func apply(id: StringName) -> void:
+## Bez podanego czasu efekt trwa tyle, ile zwykle.
+func apply(id: StringName, seconds: float = 0.0) -> void:
 	if not (allowed or always) or not DURATION.has(id):
 		return
 	if id == &"lightning":
@@ -55,7 +56,7 @@ func apply(id: StringName) -> void:
 			return
 		_shock_rest = DURATION[id] + SHOCK_REST
 	var is_new := not _left.has(id)
-	_left[id] = DURATION[id]
+	_left[id] = seconds if seconds > 0.0 else DURATION[id]
 	if is_new:
 		hit.emit(id)
 	_paint()
@@ -69,6 +70,10 @@ func is_shocked() -> bool:
 	return _left.has(&"lightning")
 
 
+func is_frozen() -> bool:
+	return _left.has(&"frost")
+
+
 func speed_factor() -> float:
 	return BURN_SLOWDOWN if is_burned() else 1.0
 
@@ -78,6 +83,8 @@ func _paint() -> void:
 	if is_shocked():
 		var flash := 0.75 if int(_left[&"lightning"] * 18.0) % 2 == 0 else 0.1
 		_overlay.albedo_color = Color(0.6, 0.9, 1.0, flash)
+	elif is_frozen():
+		_overlay.albedo_color = Color(0.7, 0.92, 1.0, 0.75 * minf(_left[&"frost"] * 2.0, 1.0))
 	elif is_burned():
 		_overlay.albedo_color = Color(0.03, 0.02, 0.02, 0.7 * minf(_left[&"fire"], 1.0))
 	for part in _parts:

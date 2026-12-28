@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Spell" format=3]
+
+[ext_resource type="Script" path="res://scripts/magic/spell.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"freeze"
+title = "Zamrożenie"
+hint = "Zamienia wrogów w lodowe posągi."
+mana = 45.0
+cooldown = 2.0
+reach = 11.0
+seconds = 5.0
+color = Color(0.435, 0.839, 1.000, 1)
+sound = &"freeze"

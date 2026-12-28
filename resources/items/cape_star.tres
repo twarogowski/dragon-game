@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cape_star"
+title = "Gwiezdna peleryna"
+hint = "Granatowa jak nocne niebo."
+price = 50
+slot = 2
+bonuses = Dictionary[StringName, int]({
+&"wisdom": 1,
+&"endurance": 1
+})
+color = Color(0.165, 0.184, 0.478, 1)

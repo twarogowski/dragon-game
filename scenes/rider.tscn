@@ -7,6 +7,8 @@
 [ext_resource type="Resource" path="res://resources/riders/human_red.tres" id="5"]
 [ext_resource type="Script" path="res://scripts/powers/power_effects.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/audio/rider_voice.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/magic/magic.gd" id="8"]
+[ext_resource type="Script" path="res://scripts/items/gear_view.gd" id="9"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
@@ -33,4 +35,12 @@ model = NodePath("../Model")
 
 [node name="Voice" type="Node3D" parent="." node_paths=PackedStringArray("rider")]
 script = ExtResource("7")
+rider = NodePath("..")
+
+[node name="Magic" type="Node" parent="." node_paths=PackedStringArray("rider")]
+script = ExtResource("8")
+rider = NodePath("..")
+
+[node name="Gear" type="Node" parent="." node_paths=PackedStringArray("rider")]
+script = ExtResource("9")
 rider = NodePath("..")

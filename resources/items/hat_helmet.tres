@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/hat_helmet.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+id = &"hat_helmet"
+title = "Hełm wikinga"
+hint = "Prawdziwe rogi! Uwaga na gałęzie."
+price = 55
+slot = 1
+bonuses = Dictionary[StringName, int]({
+&"strength": 2
+})
+model = ExtResource("model")
+color = Color(0.541, 0.353, 0.169, 1)

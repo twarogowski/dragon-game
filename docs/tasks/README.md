@@ -35,3 +35,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-028 | Jesienna wyspa, dżungla i bagna oraz strzałka do nieodkrytych wysp | 1 | T-026, T-027 | Zrobione |
 | T-029 | Zmienna pogoda: chmury, deszcz, śnieg, mgła, burza i tęcza | 1 | T-015, T-028 | Zrobione |
 | T-030 | Dźwięki: smoki, walka, zwierzęta, mieszkańcy i tło każdej wyspy | 1 | T-028, T-029 | Zrobione |
+| T-031 | Magia, przedmioty, złote monety i handel | 1 | T-011, T-018, T-030 | Zrobione |

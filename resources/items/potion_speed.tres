@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"potion_speed"
+title = "Eliksir szybkości"
+hint = "Przez 30 sekund biegasz dużo szybciej."
+kind = 1
+price = 15
+effect = &"speed"
+seconds = 30.0

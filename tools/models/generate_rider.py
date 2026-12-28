@@ -1,4 +1,4 @@
-"""Buduje ludzi i rybę: rider, islander_man, islander_woman, islander_warrior, viking oraz fish (.glb).
+"""Buduje ludzi i rybę: rider, islander_man, islander_woman, islander_warrior, viking, wizard oraz fish (.glb).
 
 Użycie: blender --background --factory-startup --python tools/models/generate_rider.py
 
@@ -56,6 +56,12 @@ def torso_part(root, kind):
     torso.tube([(0, 0, 0.015, 0.183, 0.145), (0, 0, 0.05, 0.186, 0.148), (0, 0, 0.085, 0.18, 0.142)],
                sides=16, steps=2, mat="leather", around=1)
     torso.ball((0, 0.146, 0.05), 0.032, "metal" if kind == "viking" else "eye")
+    if kind == "wizard":  # długa szata z jasnym brzegiem i szerokim kołnierzem
+        torso.tube([(0, 0, -0.8, 0.36, 0.33), (0, 0, -0.4, 0.27, 0.23), (0, 0, 0.02, 0.185, 0.145)],
+                   sides=16, steps=4, mat="tunic", around=1)
+        torso.tube([(0, 0, -0.81, 0.368, 0.338), (0, 0, -0.76, 0.366, 0.334), (0, 0, -0.71, 0.348, 0.316)],
+                   sides=16, steps=1, mat="metal", around=1)
+        ring(torso, 0.53, 0.19, 0.13, 14, 0.05, ["cape"])
     if kind == "viking":  # futrzany kołnierz
         ring(torso, 0.53, 0.19, 0.125, 14, 0.075, ["accent"])
         ring(torso, 0.47, 0.235, 0.15, 14, 0.06, ["accent"])
@@ -70,7 +76,7 @@ def head_part(torso, kind):
     head.tube([(0, -0.055, 0.06, 0.11, 0.085), (0, -0.045, 0.15, 0.152, 0.13), (0, -0.03, 0.25, 0.158, 0.158),
                (0, -0.012, 0.34, 0.125, 0.14), (0, 0, 0.405, 0.03, 0.03)],
               sides=16, steps=4, mat="hair", around=1)
-    if kind not in ("viking", "islander_warrior"):
+    if kind not in ("viking", "islander_warrior", "wizard"):
         for x, dx in ((-0.09, -0.03), (-0.035, 0.02), (0.03, 0.045), (0.09, 0.03)):
             head.cone((x, 0.09, 0.34), (x + dx, 0.165, 0.235), 0.045, "hair", bend=(0, 0.035, 0.02))
     for s in (-1, 1):
@@ -93,6 +99,17 @@ def head_part(torso, kind):
                    (0, 0, 0.44, 0.015, 0.015)], sides=14, steps=3, mat="cape", around=1)
         head.tube([(0, 0.2, 0.3, 0.035, 0.05), (0, 0.16, 0.46, 0.04, 0.08), (0, 0, 0.53, 0.04, 0.09),
                    (0, -0.16, 0.45, 0.04, 0.08), (0, -0.21, 0.26, 0.03, 0.04)], sides=8, steps=4, mat="metal", around=1)
+    if kind == "wizard":  # spiczasty kapelusz i broda do pasa
+        head.tube([(0, 0, 0.25, 0.33, 0.33), (0, 0, 0.27, 0.32, 0.32), (0, 0, 0.29, 0.18, 0.185),
+                   (0, 0, 0.42, 0.145, 0.15), (0.02, -0.04, 0.62, 0.085, 0.085), (0.05, -0.15, 0.8, 0.035, 0.035),
+                   (0.07, -0.25, 0.84, 0.004, 0.004)], sides=16, steps=3, mat="cape", around=1)
+        head.tube([(0, 0, 0.29, 0.186, 0.191), (0, 0, 0.32, 0.182, 0.187), (0, 0, 0.35, 0.172, 0.177)],
+                  sides=16, steps=1, mat="metal", around=1)
+        for x, z in ((-0.1, -0.02), (-0.055, -0.22), (0, -0.36), (0.055, -0.22), (0.1, -0.02)):
+            head.cone((x, 0.1, 0.11), (x * 0.6, 0.2, z), 0.06, "hair", bend=(0, 0.05, 0))
+        for s in (-1, 1):
+            head.cone((0.01 * s, 0.165, 0.125), (0.13 * s, 0.16, 0.04), 0.024, "hair")
+            head.cone((0.03 * s, 0.15, 0.235), (0.1 * s, 0.155, 0.24), 0.018, "hair")
     if kind == "viking":  # hełm z rogami i broda
         head.tube([(0, 0, 0.235, 0.172, 0.178), (0, 0, 0.29, 0.168, 0.172), (0, 0, 0.38, 0.115, 0.12),
                    (0, 0, 0.44, 0.015, 0.015)], sides=14, steps=3, mat="metal", around=1)
@@ -143,6 +160,15 @@ def limbs(root, torso, kind):
             spear.tube([(0, -0.75, 0, 0.018, 0.018), (0, 1.15, 0, 0.018, 0.018)], sides=6, steps=1, mat="wood")
             spear.tube([(0, 1.1, 0, 0.022, 0.022), (0, 1.2, 0, 0.055, 0.02), (0, 1.5, 0, 0.004, 0.004)], sides=6, steps=2, mat="accent")
             spear.build()
+        if kind == "wizard" and side == "R":  # kostur z kryształem
+            staff = Part("Staff", built, (0.042, 0.05, -0.53))
+            staff.tube([(0, 0, -0.3, 0.02, 0.02), (0.01, 0, 0.5, 0.022, 0.022), (0, 0, 1.15, 0.026, 0.026)],
+                       sides=7, steps=3, mat="wood", around=1)
+            for a in range(3):
+                staff.cone((0, 0, 1.12), (0.09 * cos(2.1 * a), 0.09 * sin(2.1 * a), 1.36), 0.022, "wood",
+                           bend=(0.05 * cos(2.1 * a), 0.05 * sin(2.1 * a), 0))
+            staff.ball((0, 0, 1.27), 0.075, "accent")
+            staff.build()
         if kind == "viking" and side == "R":  # topór
             axe = Part("Axe", built, (0.042, 0.04, -0.53))
             axe.tube([(0, -0.18, 0, 0.018, 0.018), (0, 0.55, 0, 0.018, 0.018)], sides=6, steps=1, mat="wood")
@@ -175,7 +201,7 @@ def person(kind):
     export(MODELS / f"{kind}.glb")
 
 
-for kind in ("rider", "islander_man", "islander_woman", "islander_warrior", "viking"):
+for kind in ("rider", "islander_man", "islander_woman", "islander_warrior", "viking", "wizard"):
     person(kind)
 
 # --- ryba --------------------------------------------------------------------

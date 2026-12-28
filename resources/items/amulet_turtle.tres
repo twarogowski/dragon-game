@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/amulet.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+id = &"amulet_turtle"
+title = "Amulet żółwia"
+hint = "Przynosi szczęście i długi oddech."
+price = 45
+slot = 3
+bonuses = Dictionary[StringName, int]({
+&"endurance": 2
+})
+model = ExtResource("model")
+color = Color(0.184, 0.620, 0.357, 1)

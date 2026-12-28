@@ -8,6 +8,10 @@ signal dismounted
 signal was_hit(stolen: bool)
 ## Jeździec gwizdnął; heard mówi, czy smok posłucha.
 signal whistled(heard: bool)
+## Jeździec chce handlować.
+signal shop_entered(merchant: Merchant)
+## Eliksir zaczął działać.
+signal boosted(potion: Item)
 
 const ATTRIBUTE_BONUS := 0.06  # za każdy dołożony punkt cechy
 const STAMINA_BONUS := 0.2
@@ -16,6 +20,8 @@ const TALK_DISTANCE := 3.6
 const DIZZY_TIME := 1.5
 const SAFE_TIME := 7.0
 const REST_TIME := 3.0  # tyle sekund trwa pełny odpoczynek
+const SPEED_BOOST := 1.5
+const JUMP_BOOST := 2.6
 const TIRED_UNTIL := 0.3  # zmęczony jeździec pobiegnie dopiero od tego poziomu sił
 
 @export_range(1, 2) var player_id: int = 1
@@ -33,12 +39,16 @@ var resting: bool = false
 var stamina: float = 1.0
 var is_sprinting: bool = false
 
+## Działające eliksiry i ile sekund im zostało.
+var boosts: Dictionary[StringName, float] = {}
+
 var _tired: bool = false
 var _dizzy: float = 0.0
 var _safe: float = 0.0
 
 @onready var model: RiderModel = $Model
 @onready var effects: PowerEffects = $Effects
+@onready var magic: Magic = $Magic
 @onready var _shape: CollisionShape3D = $Shape
 
 
@@ -46,6 +56,8 @@ func _ready() -> void:
 	controls = PlayerInput.new(player_id)
 	if look:
 		look.apply_to(model)
+	if profile:
+		profile.bag.drunk.connect(_drink)
 
 
 func _process(_delta: float) -> void:
@@ -54,9 +66,15 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	for id: StringName in boosts.keys():
+		boosts[id] -= delta
+		if boosts[id] <= 0.0:
+			boosts.erase(id)
 	if controls.just_pressed(&"interact") and not resting and _dizzy == 0.0:
 		if can_dismount():
 			dismount()
+		elif shop_nearby():
+			shop_entered.emit(shop_nearby())
 		elif can_mount():
 			mount_up()
 		elif can_feed():
@@ -65,6 +83,11 @@ func _physics_process(delta: float) -> void:
 			talk_partner().talk_to(self)
 	if mount == null and controls.just_pressed(&"power") and not resting and _dizzy == 0.0:
 		call_dragon()
+	if mount == null and not resting and _dizzy == 0.0 and not effects.is_frozen():
+		if controls.just_pressed(&"down"):
+			magic.cast()
+		elif controls.just_pressed(&"spell"):
+			magic.next_spell()
 	if mount == null:
 		_move(delta)
 		_scare_wary_dragon()
@@ -74,6 +97,20 @@ func _physics_process(delta: float) -> void:
 	model.sitting = mount != null
 	model.speed = 0.0 if mount else Vector2(velocity.x, velocity.z).length()
 	model.airborne = mount == null and not is_on_floor()
+
+
+## Sprzedawca, przy którym stoi jeździec, chyba że smok jest bliżej.
+func shop_nearby() -> Merchant:
+	if mount:
+		return null
+	for merchant: Merchant in get_tree().get_nodes_in_group("merchant"):
+		var gap := merchant.global_position.distance_to(global_position)
+		if gap < TALK_DISTANCE:
+			var is_dragon_closer := (
+				is_near_dragon() and dragon.global_position.distance_to(global_position) < gap
+			)
+			return null if is_dragon_closer else merchant
+	return null
 
 
 ## Czy smok jest na tyle daleko, że warto go zawołać.
@@ -152,7 +189,9 @@ func dismount() -> void:
 
 
 func can_be_hit() -> bool:
-	return mount == null and _safe == 0.0
+	if mount or _safe > 0.0 or magic.is_shielded():
+		return false
+	return not Merchant.keeps_peace_at(get_tree(), global_position)
 
 
 ## Cios wikinga: odrzuca, zabiera rybę i na chwilę ogłusza. Potem jest czas na ucieczkę.
@@ -181,27 +220,32 @@ func power_radius() -> float:
 
 
 func receive_power(id: StringName, _from: Dragon = null) -> void:
-	effects.apply(id)
+	if not magic.is_shielded():
+		effects.apply(id)
 
 
 func walk_speed() -> float:
-	return settings.walk_speed * _bonus(&"dexterity", ATTRIBUTE_BONUS)
+	return (
+		settings.walk_speed * bonus(&"dexterity", ATTRIBUTE_BONUS) * _boost(&"speed", SPEED_BOOST)
+	)
 
 
 func sprint_speed() -> float:
-	return settings.sprint_speed * _bonus(&"dexterity", ATTRIBUTE_BONUS)
+	return (
+		settings.sprint_speed * bonus(&"dexterity", ATTRIBUTE_BONUS) * _boost(&"speed", SPEED_BOOST)
+	)
 
 
 func jump_height() -> float:
-	return settings.jump_height * _bonus(&"strength", 0.12)
+	return settings.jump_height * bonus(&"strength", 0.12) * _boost(&"jump", JUMP_BOOST)
 
 
 func sprint_time() -> float:
-	return settings.stamina * _bonus(&"endurance", STAMINA_BONUS)
+	return settings.stamina * bonus(&"endurance", STAMINA_BONUS)
 
 
 func _move(delta: float) -> void:
-	var stunned := resting or effects.is_shocked() or _dizzy > 0.0
+	var stunned := resting or effects.is_shocked() or effects.is_frozen() or _dizzy > 0.0
 	var move := Vector2.ZERO if stunned else controls.move()
 	rotate_y(-move.x * deg_to_rad(settings.turn_speed) * delta)
 
@@ -237,5 +281,18 @@ func _scare_wary_dragon() -> void:
 		dragon.taming.scare()
 
 
-func _bonus(id: StringName, per_point: float) -> float:
+func _drink(potion: Item) -> void:
+	if potion.effect == &"mana":
+		magic.mana = Magic.MAX_MANA
+	else:
+		boosts[potion.effect] = potion.seconds
+	Sounds.play_on(self, &"potion", 30.0)
+	boosted.emit(potion)
+
+
+func _boost(id: StringName, factor: float) -> float:
+	return factor if boosts.has(id) else 1.0
+
+
+func bonus(id: StringName, per_point: float) -> float:
 	return profile.rider.bonus(id, per_point) if profile else 1.0

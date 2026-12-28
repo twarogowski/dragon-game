@@ -44,3 +44,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Strzałka w locie prowadzi do najbliższej nieodkrytej wyspy. Quest odkrywców obejmuje teraz pięć wysp, a świat jest większy.
 - Zmienna pogoda: słońce, chmury, mgła, opady i burza z błyskawicami. Najpierw zbierają się chmury, a dopiero z nich pada: śnieg na lodowej wyspie, a gdzie indziej deszcz. Ziemia robi się mokra, morze w burzy ma wyższe fale, a po deszczu pojawia się tęcza. Opcja `--pogoda=burza` włącza wybraną pogodę na stałe.
 - Dźwięki: ryk, skrzydła, pęd powietrza i ogień smoka, kroki i bójki, głosy zwierząt, okrzyki wikingów i wyspiarzy, muzyka przy ogniskach oraz tło każdej wyspy (ptaki, dżungla, bagna, mróz, morze, rzeka, lawa, deszcz i grzmoty). Nagrania mają licencję CC0. Klawisz M wycisza grę.
+- Magia: czarodziej przy wieży na wyspie startowej uczy pierwszego czaru za darmo, a zwoje z kolejnymi sprzedaje. Są trzy czary: Podmuch, Tarcza i Zamrożenie. Zużywają manę, która sama się odnawia, a szybciej u mądrego jeźdźca.
+- Złote monety: za obręcze i questy.
+- Handel: czarodziej, Kupcowa Leilani i Kowal Olaf kupują i sprzedają. Przy ich straganach nikt nie atakuje gracza.
+- Przedmioty: eliksiry szybkości, skoku i many, czapki, peleryny i amulety dla jeźdźca oraz siodła i zbroja dla smoka. Założone rzeczy widać i dodają punkty cech. Plecak otwiera się z karty postaci.
