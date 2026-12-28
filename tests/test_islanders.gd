@@ -80,6 +80,29 @@ func test_attacked_village_fights_back_once_and_does_not_steal() -> void:
 	await _stop()
 
 
+func test_second_warrior_stops_after_village_forgives() -> void:
+	await _start()
+	_send_raiders_away()
+	var hits: Array[bool] = []
+	rider.was_hit.connect(func(stolen: bool) -> void: hits.append(stolen))
+	_visit(Vector3(10, 0, 0))
+	village.anger(rider)
+	var side := 1.2
+	for warrior in _warriors().slice(0, 2):  # obaj biorą zamach w tej samej chwili
+		warrior.awake = true
+		warrior.global_position = rider.global_position + Vector3(side, 0, 0)
+		warrior._victim = rider
+		warrior._change(Villager.State.CHASE, 0.0)
+		warrior._swing = 0.1 + 0.02 * side
+		warrior._think = 0.25
+		side = -side
+	for i in 600:
+		await steps(1)
+		rider.velocity = Vector3.ZERO  # jeździec nie ucieka
+	check(hits.size() == 1, "ciosy: %d" % hits.size())
+	await _stop()
+
+
 func test_grudge_fades_with_time() -> void:
 	await _start()
 	_visit(Vector3(0, 60, 0))

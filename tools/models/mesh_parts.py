@@ -1,12 +1,16 @@
 """Wspólne narzędzia do budowania modeli z ruchomych części (Blender)."""
 
+import random
 from math import cos, pi, sin
+from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Vector, noise
 
 TILE = 2.2  # ile metrów zajmuje jedno powtórzenie tekstury
 MATERIALS = []
+MODELS = Path(__file__).resolve().parents[2] / "assets" / "models"
+PLANT_SLOTS = ["leaves", "bark", "flower", "fruit", "frost", "dark", "stem", "rock", "sprig"]
 
 
 def start(materials):
@@ -25,7 +29,7 @@ def empty(name):
 
 def export(path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_yup=True)
+    bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", export_yup=True, export_vertex_color="ACTIVE")
     meshes = [o.data for o in bpy.data.objects if o.type == "MESH"]
     print(path.name, "trójkąty:", sum(len(p.vertices) - 2 for m in meshes for p in m.polygons))
 
@@ -36,6 +40,8 @@ class Part:
     def __init__(self, name, parent=None, at=(0, 0, 0)):
         self.name, self.parent, self.at = name, parent, at
         self.verts, self.faces, self.uvs, self.mats = [], [], [], []
+        self.cards = {}  # wierzchołki gałązek: (normalna, jasność 0..1)
+        self.shades = None  # kolory wierzchołków, które dodaje natural()
 
     def face(self, ids, uvs, mat):
         self.faces.append(ids)
@@ -77,6 +83,15 @@ class Part:
             order = list(order)
             self.face([start + k for k in order], [uv[k] for k in order], mat)
         return self
+
+    def card(self, root, along, side, normal, light, needles=False):
+        """Gałązka: kwadrat z przezroczystą teksturą, od root w stronę along."""
+        base, root = len(self.verts), Vector(root)
+        self.verts += [root - side, root + side, root + side + along, root - side + along]
+        for i in range(4):
+            self.cards[base + i] = (Vector(normal).normalized(), light)
+        u = 0.5 if needles else 0.0
+        self.face([base, base + 1, base + 2, base + 3], [(u, 0), (u + 0.5, 0), (u + 0.5, 1), (u, 1)], "sprig")
 
     def cone(self, root, tip, radius, mat="horn", bend=(0, 0, 0)):
         root, tip = Vector(root), Vector(tip)
@@ -126,10 +141,17 @@ class Part:
         layer = mesh.uv_layers.new()
         for loop, uv in zip(layer.data, uvs):
             loop.uv = uv
+        if self.shades:
+            colors = mesh.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
+            for spot, shade in zip(colors.data, self.shades):
+                spot.color = shade
         for m in MATERIALS:
             mesh.materials.append(bpy.data.materials[m])
         for poly, m in zip(mesh.polygons, self.mats):
             poly.material_index, poly.use_smooth = m, True
+        if self.cards:  # gałązki oświetlamy jak kulistą koronę, a nie jak płaskie kartki
+            mesh.normals_split_custom_set_from_vertices(
+                [self.cards[i][0] if i in self.cards else v.normal for i, v in enumerate(mesh.vertices)])
         obj = bpy.data.objects.new(name or self.name, mesh)
         obj.location = (self.at[0] * flip, self.at[1], self.at[2])
         obj.parent = self.parent
@@ -153,15 +175,33 @@ def catmull(points, steps):
 
 
 def blob(part, at, r, mat, rng, squash=0.85):
-    """Nierówna bryła liści lub skały."""
+    """Nierówna bryła skały albo liści. Liście to mały rdzeń i wystające gałązki."""
     x, y, z = at
+    leafy = mat == "leaves"
+    count, sides, core = (5, 7, r * 0.9) if leafy else (6, 9, r)
     rings = []
-    for i in range(6):
-        a = pi * i / 5
-        w = max(r * sin(a), 0.02) * rng.uniform(0.88, 1.14)
+    for i in range(count):
+        a = pi * i / (count - 1)
+        w = max(core * sin(a), 0.02) * rng.uniform(0.88, 1.14)
         rings.append((x + rng.uniform(-0.08, 0.08) * r, y + rng.uniform(-0.08, 0.08) * r,
-                      z - r * squash * cos(a), w, w * rng.uniform(0.9, 1.1)))
-    part.tube(rings, sides=9, steps=1, mat=mat, around=2)
+                      z - core * squash * cos(a), w, w * rng.uniform(0.9, 1.1)))
+    part.tube(rings, sides=sides, steps=1, mat=mat, around=2)
+    if leafy:
+        for k in range(14):  # równomiernie po kuli (złoty kąt), z losowym odchyleniem
+            up = 1 - 2 * (k + 0.5) / 14
+            a = 2.39996 * k + rng.uniform(-0.3, 0.3)
+            flat = (1 - up * up) ** 0.5
+            out = Vector((flat * cos(a), flat * sin(a), up * squash))
+            sprig(part, Vector(at) + out * core * 0.8, out, r * rng.uniform(0.95, 1.25), (up + 1) / 2, rng)
+
+
+def sprig(part, root, out, size, light, rng):
+    """Gałązka liści odstająca od korony w stronę out."""
+    out = out.normalized()
+    side = out.cross(Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)))).normalized()
+    flap = out.cross(side)
+    along = (out * rng.uniform(0.35, 0.8) + flap * rng.uniform(0.6, 1.0)).normalized()
+    part.card(root - along * size * 0.5, along * size, side * size * 0.5, out + Vector((0, 0, 0.25)), light)
 
 
 def frond(part, at, way, length, wide, droop, mat="leaves", pieces=4):
@@ -178,3 +218,129 @@ def frond(part, at, way, length, wide, droop, mat="leaves", pieces=4):
     for i in range(pieces):
         a = base + 2 * i
         part.face([a, a + 1, a + 3, a + 2], [(0, i / pieces), (1, i / pieces), (1, (i + 1) / pieces), (0, (i + 1) / pieces)], mat)
+
+
+def pieces(part):
+    """Dzieli siatkę na osobne bryły; zwraca numer bryły dla każdego wierzchołka."""
+    root = list(range(len(part.verts)))
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    for face in part.faces:
+        for i in face[1:]:
+            root[find(i)] = find(face[0])
+    return [find(i) for i in range(len(root))]
+
+
+def natural(part, seed, big=0.0, small=None, lean=0.0, thin=False, shade=0.45):
+    """Psuje symetrię i cieniuje wierzchołki, nie dodając ani jednego trójkąta.
+
+    big: jak mocno wygina się całość (sąsiednie części ruszają się razem, więc nie ma szpar),
+    small: nierówności powierzchni dla wybranych materiałów, lean: przechył całej rośliny,
+    thin: liście z jednej warstwy ciemnieją przy nasadzie zamiast od spodu.
+    """
+    rng = random.Random(str(seed))
+    small = small or {}
+    shift = Vector([rng.uniform(-50, 50) for _ in range(3)])
+    way = rng.uniform(0, 2 * pi)
+    slope = Vector((cos(way), sin(way), 0)) * lean
+    mats = {}
+    for face, mat in zip(part.faces, part.mats):
+        for i in face:
+            mats.setdefault(i, MATERIALS[mat])
+    group = pieces(part)
+    members = {}
+    for i, g in enumerate(group):
+        members.setdefault(g, []).append(i)
+
+    part.shades = [None] * len(part.verts)
+    for ids in members.values():
+        low = min(part.verts[i].z for i in ids)
+        tall = max(max(part.verts[i].z for i in ids) - low, 0.001)
+        start_at = part.verts[ids[0]].copy()
+        far = max(max((part.verts[i] - start_at).length for i in ids), 0.001)
+        bright, warm = rng.uniform(0.86, 1.0), rng.uniform(-0.09, 0.09)
+        for i in ids:
+            v = part.verts[i]
+            mat = mats.get(i, "")
+            if mat in ("bark", "stem"):
+                t = min(max(v.z / 0.9, 0.0), 1.0)
+            elif thin:
+                t = (v - start_at).length / far
+            else:
+                t = (v.z - low) / tall
+            if i in part.cards:
+                t = part.cards[i][1]
+            light = bright * (1 - shade * (1 - t) ** 1.3) * (1 + 0.16 * noise.noise(v * 2.3 + shift))
+            light = min(max(light, 0.2), 1.0)
+            part.shades[i] = (min(light * (1 + warm), 1), light, max(light * (1 - warm), 0),
+                              1.0)
+
+    for i, v in enumerate(part.verts):
+        rough = small.get(mats.get(i, ""), 0.0)
+        grow = min(max(v.z, 0.0) / 1.5, 1.0)  # przy ziemi nic się nie przesuwa
+        move = noise.noise_vector(v * 0.45 + shift) * big * grow
+        move += noise.noise_vector(v * 1.7 - shift) * rough
+        part.verts[i] = v + move + slope * max(v.z, 0.0) ** 1.3
+    return part
+
+
+def plant(name, variants=1, **look):
+    """Dekorator: buduje roślinę w kilku wariantach (name, name_b, name_c)."""
+    def run(shape):
+        for v in range(variants):
+            seed = f"{name}{v}"
+            slots = PLANT_SLOTS
+            for _ in range(2):  # drugi raz już tylko z materiałami, których roślina używa
+                start(slots)
+                part = Part(name.capitalize(), empty("Root"))
+                shape(part, random.Random(seed))
+                slots = [slots[i] for i in sorted(set(part.mats))]
+            natural(part, seed, **look)
+            part.build()
+            export(MODELS / f"{name}{('', '_b', '_c')[v]}.glb")
+        return shape
+    return run
+
+
+def skirt(part, z, r, h, rng, snow=False):
+    """Piętro świerku: wąski stożek i odstające gałęzie z igłami, na życzenie z czapą śniegu."""
+    x, y = rng.uniform(-0.08, 0.08) * r, rng.uniform(-0.08, 0.08) * r
+    part.tube([(x, y, z + up, r * w, r * w) for up, w in ((0.12, 0.2), (0.05, 0.72), (h * 0.5, 0.4), (h, 0.015))],
+              sides=6, steps=1, mat="leaves", around=2)
+    for k in range(12):
+        a, low = 2 * pi * (k + rng.uniform(-0.3, 0.3)) / 12, k % 2 == 0
+        out = Vector((cos(a), sin(a), 0))
+        long = r * (1.05 if low else 0.75) * rng.uniform(0.8, 1.15)
+        root = Vector((x, y, z + h * (0.2 if low else 0.5))) + out * r * 0.08
+        along = (out + Vector((0, 0, -rng.uniform(0.2, 0.5)))).normalized() * long
+        part.card(root, along, Vector((-sin(a), cos(a), rng.uniform(-0.3, 0.3))) * long * 0.42,
+                  out + Vector((0, 0, 0.8)), 0.45 if low else 0.85, needles=True)
+    if snow:
+        sides, base = 9, len(part.verts)
+        rings = ((h * 0.22, 0.45), (h * 0.2, 0.74), (h * 0.55, 0.45), (h * 1.06, 0.03))
+        part.tube([(x, y, z + up, r * w, r * w) for up, w in rings], sides=sides, steps=1, mat="frost", around=1)
+        for k in range(sides):  # postrzępiony brzeg śniegu
+            pull, drop = rng.uniform(0.7, 1.25), rng.uniform(-0.2, 0.05) * r
+            for ring in (0, 1):
+                v = part.verts[base + ring * sides + k]
+                v.x, v.y, v.z = x + (v.x - x) * pull, y + (v.y - y) * pull, v.z + drop
+
+
+def leafy_tube(part, rings, sides, count, size, rng):
+    """Wysoka, wąska korona (topola, jałowiec): rdzeń i gałązki skierowane w górę."""
+    part.tube([(x, y, z, r * 0.8, r * 0.8) for x, y, z, r in rings], sides=sides, steps=1, mat="leaves", around=2)
+    for k in range(count):
+        t = (k + rng.random()) / count * (len(rings) - 1.35)
+        i = int(t)
+        x, y, z, r = (rings[i][q] + (rings[i + 1][q] - rings[i][q]) * (t - i) for q in range(4))
+        a = 2.39996 * k
+        out = Vector((cos(a), sin(a), 0))
+        along = (out * rng.uniform(0.2, 0.5) + Vector((0, 0, 1))).normalized()
+        long = size * rng.uniform(0.8, 1.25)
+        part.card(Vector((x, y, z)) + out * r * 0.62 - along * long * 0.4, along * long,
+                  Vector((-sin(a), cos(a), 0)) * long * 0.45, out + Vector((0, 0, 0.3)), 0.35 + 0.65 * k / count)

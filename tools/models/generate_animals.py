@@ -9,23 +9,31 @@ from math import cos, pi, sin
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from mesh_parts import Part, empty, export, start  # noqa: E402
+from mesh_parts import Part, empty, export, natural, start  # noqa: E402
 
 MODELS = Path(__file__).resolve().parents[2] / "assets" / "models"
 
 
-def animal(name, body, head, head_at, limbs):
+def fur(part, name, size):
+    """Sierść i pióra: lekkie nierówności, ciemniejszy spód i plamy jaśniejsze lub ciemniejsze."""
+    natural(part, name + part.name, small={"main": 0.03 * size, "second": 0.02 * size}, shade=0.4)
+
+
+def animal(name, body, head, head_at, limbs, size=1.0):
     start(["main", "second", "dark", "beak"])
     root = empty("Animal")
     trunk = Part("Body", root)
     body(trunk)
+    fur(trunk, name, size)
     built = trunk.build()
     skull = Part("Head", built, head_at)
     head(skull)
+    fur(skull, name, size)
     skull.build()
     for i, (at, shape) in enumerate(limbs, 1):
         limb = Part(f"Limb{i}", built, at)
         shape(limb)
+        fur(limb, name, size)
         limb.build()
     export(MODELS / f"{name}.glb")
 
@@ -63,7 +71,10 @@ def seal_body(p):
     p.tube([(0, -1.05, 0.1, 0.05, 0.05), (0, -0.7, 0.17, 0.17, 0.15), (0, 0, 0.32, 0.36, 0.31), (0, 0.5, 0.42, 0.28, 0.3),
             (0, 0.72, 0.6, 0.19, 0.2)], sides=14, steps=4, mat="main", around=1)
     for k in range(6):
-        p.ball((0.24 * cos(k * 2.1), -0.4 + 0.17 * k, 0.5 + 0.05 * sin(k)), 0.055, "second")
+        y, turn = -0.5 + 0.17 * k, 1.1 * sin(k * 2.1)  # plamki leżą na grzbiecie
+        t = min((y + 0.7) / 0.7, 1.0)
+        wide, tall = 0.17 + 0.19 * t, 0.15 + 0.16 * t
+        p.ball((wide * sin(turn), y, 0.17 + 0.15 * t + 0.2 * max(y, 0) + tall * cos(turn) - 0.02), 0.055, "second")
 
 
 def seal_head(p):
@@ -85,7 +96,7 @@ def bear_body(p):
 
 
 def bear_head(p):
-    p.tube([(0, -0.15, -0.03, 0.24, 0.25), (0, 0.15, 0.06, 0.25, 0.23), (0, 0.4, 0.0, 0.14, 0.13), (0, 0.6, -0.02, 0.11, 0.1), (0, 0.65, -0.02, 0.03, 0.03)],
+    p.tube([(0, -0.34, -0.1, 0.27, 0.29), (0, 0.15, 0.06, 0.25, 0.23), (0, 0.4, 0.0, 0.14, 0.13), (0, 0.6, -0.02, 0.11, 0.1), (0, 0.65, -0.02, 0.03, 0.03)],
            sides=12, steps=3, mat="main", around=1)
     p.ball((0, 0.64, 0.04), 0.055, "dark")
     eyes(p, 0.12, 0.34, 0.14, 0.03)
@@ -241,7 +252,7 @@ def whale_fin(s):
     return shape
 
 
-animal("whale", whale_body, whale_head, (0, 3.2, 0.1), [((1.1, 2.0, -0.4), whale_fin(1)), ((-1.1, 2.0, -0.4), whale_fin(-1))])
+animal("whale", whale_body, whale_head, (0, 3.2, 0.1), [((1.1, 2.0, -0.4), whale_fin(1)), ((-1.1, 2.0, -0.4), whale_fin(-1))], 2.5)
 
 start(["snow"])
 ice = Part("Icecrystals", empty("Root"))
