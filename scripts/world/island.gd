@@ -15,6 +15,16 @@ const SEA_TILES := 8
 const SEA_CELL := 2.5
 const SEA_DETAIL := 230.0
 const PLANT_DISTANCE := 260.0
+const TREE_ROOM := 3.2
+const RIVER_BANK := 11.0
+## Materiały o stałym kolorze, takim samym w każdej strefie.
+const PLAIN_COLORS: Dictionary[String, Color] = {
+	"frost": Color("f3f3ee"), "dark": Color("33281f"), "stem": Color("86a04a")
+}
+## Liście z jednej warstwy trzeba rysować z obu stron.
+const THIN_LEAVES: Array[String] = [
+	"palm", "fern", "tuft", "willow", "reeds", "banana", "bamboo", "bigleaf"
+]
 
 static var _known: Dictionary[String, Dictionary] = {}
 
@@ -29,6 +39,8 @@ static var _known: Dictionary[String, Dictionary] = {}
 ## Biegi rzeki i lawy, od źródła do morza.
 var river: PackedVector2Array = []
 var lava: PackedVector2Array = []
+## Gdzie co rośnie: nazwa modelu i miejsca względem środka wyspy.
+var plants: Dictionary[String, PackedVector3Array] = {}
 
 var _flow: Image
 var _heights := PackedFloat32Array()
@@ -333,6 +345,7 @@ func _is_all_land(area: Rect2) -> bool:
 
 
 func _scatter_plants() -> void:
+	plants.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = shape.noise_seed
 	var trunks := StaticBody3D.new()
@@ -340,6 +353,7 @@ func _scatter_plants() -> void:
 	trunks.collision_mask = 0
 	_parts.add_child(trunks)
 
+	var taken: Dictionary[Vector2i, bool] = {}
 	var broad: Array[Transform3D] = []
 	var pines: Array[Transform3D] = []
 	for spot in _find_spots(rng, climate.tree_count, 0.80, climate.tree_limit, climate.tree_from):
@@ -347,13 +361,8 @@ func _scatter_plants() -> void:
 		var where := _plant_transform(rng, spot, big)
 		var is_pine := spot.y > climate.pine_height + rng.randf_range(-8.0, 8.0)
 		(pines if is_pine else broad).append(where)
-		var trunk := CollisionShape3D.new()
-		var cylinder := CylinderShape3D.new()
-		cylinder.radius = 0.35 * big
-		cylinder.height = 5.0
-		trunk.shape = cylinder
-		trunk.position = spot + Vector3.UP * 2.0
-		trunks.add_child(trunk)
+		_add_trunk(trunks, spot, 0.35 * big)
+		taken[_tree_cell(spot)] = true
 	_plant(climate.tree_model, broad, climate.leaf_tint)
 	_plant("pine", pines, climate.pine_tint)
 
@@ -368,7 +377,7 @@ func _scatter_plants() -> void:
 	_plant("boulder", boulders, climate.rock_tint)
 
 	for item in climate.extras:
-		_scatter(rng, item)
+		_scatter(rng, item, trunks, taken)
 
 	var crystals: Array[Transform3D] = []
 	for spot in _find_spots(rng, climate.crystal_count, 0.6, 200.0):
@@ -387,13 +396,44 @@ func _scatter_plants() -> void:
 	_plant("boulder", icebergs, Color(0.82, 0.95, 1.15), "snow")
 
 
-func _scatter(rng: RandomNumberGenerator, item: ScatterItem) -> void:
+func _add_trunk(trunks: StaticBody3D, spot: Vector3, radius: float) -> void:
+	var trunk := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = radius
+	cylinder.height = 5.0
+	trunk.shape = cylinder
+	trunk.position = spot + Vector3.UP * 2.0
+	trunks.add_child(trunk)
+
+
+## Kratka mapy, w której mieści się najwyżej jedno drzewo z listy extras.
+func _tree_cell(spot: Vector3) -> Vector2i:
+	return Vector2i((Vector2(spot.x, spot.z) / TREE_ROOM).floor())
+
+
+func _scatter(
+	rng: RandomNumberGenerator,
+	item: ScatterItem,
+	trunks: StaticBody3D,
+	taken: Dictionary[Vector2i, bool]
+) -> void:
+	if item.by_river and river.is_empty():
+		return
+	var groves := FastNoiseLite.new()
+	groves.seed = shape.noise_seed + hash(item.model + str(item.accent)) % 1000
+	groves.frequency = 0.014
 	var places: Array[Transform3D] = []
-	for attempt in item.count * 8:
+	for attempt in item.count * (60 if item.grove > 0.0 or item.by_river else 8):
 		if places.size() >= item.count:
 			break
 		var x := rng.randf_range(-0.42, 0.42) * SIZE
 		var z := rng.randf_range(-0.42, 0.42) * SIZE
+		if item.by_river:
+			var bank := river[rng.randi() % river.size()]
+			x = bank.x + rng.randf_range(-RIVER_BANK, RIVER_BANK)
+			z = bank.y + rng.randf_range(-RIVER_BANK, RIVER_BANK)
+		if item.grove > 0.0 and groves.get_noise_2d(x, z) < lerpf(-0.6, 0.3, item.grove):
+			continue
 		var y := _local_height(x, z)
 		if y < item.low or y > item.high:
 			continue
@@ -405,9 +445,15 @@ func _scatter(rng: RandomNumberGenerator, item: ScatterItem) -> void:
 		if not item.in_village and middle.distance_to(Vector2(x, z)) < shape.meadow.w * 0.8:
 			continue
 		var big := rng.randf_range(item.scale_from, item.scale_to)
+		if item.trunk > 0.0:
+			var cell := _tree_cell(Vector3(x, y, z))
+			if taken.has(cell):
+				continue
+			taken[cell] = true
+			_add_trunk(trunks, Vector3(x, y, z), item.trunk * big)
 		places.append(_plant_transform(rng, Vector3(x, y, z), big))
 	var accent := item.accent if item.accent.a > 0.0 else climate.flower_tint
-	_plant(item.model, places, item.tint, "", accent, item.view)
+	_plant(item.model, places, item.tint, "", accent, item.view, item.trunk > 0.0)
 
 
 ## Losuje miejsca na lądzie: nie na plaży, nie na stromiźnie i nie na łące startowej.
@@ -453,7 +499,8 @@ func _plant(
 	tint: Color,
 	only_slot := "",
 	accent := Color(0, 0, 0, 0),
-	view := 0.0
+	view := 0.0,
+	is_tree := true
 ) -> void:
 	var scene: Node = load("res://assets/models/%s.glb" % model).instantiate()
 	var source: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
@@ -467,16 +514,24 @@ func _plant(
 		material.albedo_color = Color.WHITE if slot == "bark" else tint
 		if slot in ["flower", "fruit"]:
 			material.albedo_color = accent if accent.a > 0.0 else climate.flower_tint
+		if PLAIN_COLORS.has(slot):
+			material.albedo_color = PLAIN_COLORS[slot]
 		material.roughness = 0.35 if slot == "snow" else 0.9
 		if model == "icecrystals":
 			material.emission_enabled = true
 			material.emission = Color(0.12, 0.32, 0.45)
-		if model in ["palm", "fern", "tuft"]:
+		if model in THIN_LEAVES:
 			material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mesh.surface_set_material(i, material)
 	var groups: Dictionary[Vector2i, Array] = {}
-	var cell := SIZE / (20.0 if view > 0.0 and view < 100.0 else 5.0)
+	var parts := 5.0
+	if view > 0.0 and view <= 120.0:
+		parts = 20.0 if view < 60.0 else 10.0
+	var cell := SIZE / parts
+	if not plants.has(model):
+		plants[model] = PackedVector3Array()
 	for place in places:
+		plants[model].append(place.origin)
 		var key := Vector2i((Vector2(place.origin.x, place.origin.z) / cell).floor())
 		groups.get_or_add(key, []).append(place)
 	for key in groups:
@@ -491,10 +546,10 @@ func _plant(
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = multi
 		node.position = middle
-		if model in ["bush", "flowers", "boulder", "tuft", "coral"]:
+		if not is_tree or model in ["bush", "flowers", "boulder"]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.visibility_range_end = (
-			PLANT_DISTANCE + (120.0 if model in ["tree", "pine", "palm"] or only_slot else 0.0)
+			PLANT_DISTANCE + (120.0 if is_tree and model not in ["bush", "flowers"] else 0.0)
 		)
 		if view > 0.0:
 			node.visibility_range_end = view + cell

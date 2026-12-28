@@ -150,3 +150,31 @@ def catmull(points, steps):
                 for a, b, c, d in zip(p0, p1, p2, p3)))
     out.append(tuple(points[-1]))
     return [(*p[:3], max(p[3], 0.003), max(p[4], 0.003)) for p in out]
+
+
+def blob(part, at, r, mat, rng, squash=0.85):
+    """Nierówna bryła liści lub skały."""
+    x, y, z = at
+    rings = []
+    for i in range(6):
+        a = pi * i / 5
+        w = max(r * sin(a), 0.02) * rng.uniform(0.88, 1.14)
+        rings.append((x + rng.uniform(-0.08, 0.08) * r, y + rng.uniform(-0.08, 0.08) * r,
+                      z - r * squash * cos(a), w, w * rng.uniform(0.9, 1.1)))
+    part.tube(rings, sides=9, steps=1, mat=mat, around=2)
+
+
+def frond(part, at, way, length, wide, droop, mat="leaves", pieces=4):
+    """Pierzasty liść: wąski pas opadający od środka."""
+    base = len(part.verts)
+    x, y, z = at
+    for i in range(pieces + 1):
+        t = i / pieces
+        w = wide * sin(pi * min(t * 0.9 + 0.1, 1.0))
+        d = length * t
+        h = z + length * 0.42 * sin(pi * t * 0.6) - droop * t * t
+        for s in (-1, 1):
+            part.verts.append(Vector((x + cos(way) * d - sin(way) * w * s, y + sin(way) * d + cos(way) * w * s, h - 0.35 * w)))
+    for i in range(pieces):
+        a = base + 2 * i
+        part.face([a, a + 1, a + 3, a + 2], [(0, i / pieces), (1, i / pieces), (1, (i + 1) / pieces), (0, (i + 1) / pieces)], mat)

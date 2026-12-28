@@ -17,5 +17,11 @@ extends Resource
 @export_range(0, 1) var flatness: float = 0.8
 ## Z jakiej odległości widać; 0 oznacza domyślną. Drobiazgom wystarczy kilkadziesiąt metrów.
 @export_range(0, 400) var view: float = 0.0
+## Promień pnia, w który można wejść; 0 oznacza, że przez roślinę się przechodzi.
+@export_range(0, 3) var trunk: float = 0.0
+## 0 to rośliny rozrzucone wszędzie, 1 to gęste zagajniki jednego gatunku.
+@export_range(0, 1) var grove: float = 0.0
+## Rośnie tylko nad rzeką.
+@export var by_river: bool = false
 ## Czy może rosnąć w wiosce.
 @export var in_village: bool = false
