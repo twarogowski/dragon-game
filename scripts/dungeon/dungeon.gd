@@ -128,14 +128,17 @@ func _build(new_plan: DungeonPlan, layout_seed: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = layout_seed
 	var decks: Dictionary[DungeonPlan.Kind, Array] = {}
+	var own_cell := _cell_for_own_room(rng)
 	for cell in plan.cells:
 		var what := plan.cells[cell]
-		var scene := _draw_room(what, decks, rng)
+		var is_own := cell == own_cell and what == DungeonPlan.Kind.ROOM
+		var scene := kind.own_room if is_own else _draw_room(what, decks, rng)
 		var room: DungeonRoom = scene.instantiate()
 		room.cell = cell
 		for next: Vector2i in plan.links[cell]:
 			room.doors.append(next - cell)
 		room.position = Vector3(cell.x, 0, cell.y) * DungeonRoom.CELL
+		room.dress(kind)
 		_parts.add_child(room)
 		if plan.secret - cell in room.doors:
 			room.hidden_door = plan.secret - cell
@@ -149,6 +152,16 @@ func _build(new_plan: DungeonPlan, layout_seed: int) -> void:
 		_leave_heart(lair.to_global(lair.by_wall(lair.doors[0], along, 1.8)))
 	_add_exit(rooms[0], rooms[0].by_wall(-rooms[0].doors[0], 0.0, 2.6))
 	DungeonFitter.fit(self)
+
+
+func _cell_for_own_room(rng: RandomNumberGenerator) -> Vector2i:
+	var free: Array[Vector2i] = []
+	for cell in plan.cells:
+		if plan.cells[cell] == DungeonPlan.Kind.ROOM:
+			free.append(cell)
+	if kind.own_room == null or free.is_empty():
+		return plan.boss
+	return free[rng.randi() % free.size()]
 
 
 ## Losuje komnatę danego rodzaju. Powtarza się dopiero, gdy pokażą się wszystkie inne.
@@ -302,7 +315,7 @@ func _gloom() -> Environment:
 	air.background_color = kind.fog
 	air.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	air.ambient_light_color = kind.ambient
-	air.ambient_light_energy = 0.1
+	air.ambient_light_energy = kind.ambient_energy
 	air.fog_enabled = true
 	air.fog_light_color = kind.fog
 	air.fog_density = 0.03

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/frostsword.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+id = &"sword_frost"
+title = "Mroźny miecz"
+hint = "Ostrze z sopla. Bije dwa razy mocniej i na chwilę zamraża."
+price = 320
+slot = 6
+model = ExtResource("model")
+color = Color(1, 1, 1, 1)
+sword_power = 2.0
+sword_chill = 0.8

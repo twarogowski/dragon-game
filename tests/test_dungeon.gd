@@ -131,12 +131,20 @@ func test_rooms_keep_passages_free() -> void:
 
 
 func _all_rooms() -> Array[PackedScene]:
-	var all := CRYPT.rooms + CRYPT.puzzle_rooms + CRYPT.duo_rooms
-	return all + [CRYPT.start_room, CRYPT.boss_room, CRYPT.secret_room]
+	var all: Array[PackedScene] = []
+	for look in TestCase.dungeon_kinds():
+		var own := look.rooms + look.puzzle_rooms + look.duo_rooms
+		own += [look.start_room, look.boss_room, look.secret_room, look.own_room]
+		for scene: PackedScene in own:
+			if scene != null and scene not in all:
+				all.append(scene)
+	return all
 
 
 func test_chests_and_levers_have_free_places() -> void:
-	for scene in CRYPT.rooms + [CRYPT.secret_room]:
+	for scene in _all_rooms():
+		if scene in CRYPT.puzzle_rooms + CRYPT.duo_rooms + [CRYPT.start_room, CRYPT.boss_room]:
+			continue
 		var room: DungeonRoom = scene.instantiate()
 		var spots := room.loot_spots()
 		var needed := 1 if scene == CRYPT.secret_room else 2

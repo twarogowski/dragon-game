@@ -16,6 +16,7 @@ const HIT_AT := 0.16  # po tylu sekundach zamachu ostrze trafia
 const REACH := 2.5
 const AIM := 3.4  # z tylu metrów postać sama odwraca się do potwora
 const SAFE_TIME := 1.1
+const EFFECT_TIME: Dictionary[StringName, float] = {&"frost": 0.8, &"fire": 2.5}
 const STRENGTH_BONUS := 0.12
 const KNOCK := 5.5
 
@@ -100,11 +101,13 @@ func can_be_hurt() -> bool:
 
 
 ## Cios potwora. Tarcza i chwila po poprzednim ciosie chronią przed kolejnym.
-func take_hit(from: Vector3, damage: int = 1) -> bool:
+func take_hit(from: Vector3, damage: int = 1, effect := &"") -> bool:
 	if not can_be_hurt():
 		return false
 	hearts = maxi(hearts - damage, 0)
 	_safe = SAFE_TIME
+	if effect != &"":
+		rider.effects.apply(effect, EFFECT_TIME[effect], true)
 	var toughness := rider.race.toughness if rider.race else 1.0
 	var away := rider.global_position - from
 	away.y = 0.0
@@ -170,6 +173,8 @@ func _strike() -> void:
 	for monster: Monster in _monsters_near(REACH, 0.25):
 		var way := monster.global_position - rider.global_position
 		monster.take_hit(damage(), way.normalized() * KNOCK)
+		if _sword and _sword.sword_chill > 0.0:
+			monster.freeze(_sword.sword_chill)
 		hit = true
 	for wall: SecretWall in rider.get_tree().get_nodes_in_group("breakable"):
 		var way := wall.global_position - rider.global_position

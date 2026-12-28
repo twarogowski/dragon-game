@@ -15,7 +15,11 @@ const TIPS := -0.8
 ## Przesunięcie w czasie, żeby sąsiednie płyty nie wysuwały się razem.
 @export_range(0, 3.6) var delay: float = 0.0
 
+## Nieprzezroczysty kolor zamienia kolce w słup ognia albo gazu.
+var jet_color := Color.TRANSPARENT
+
 var _time: float = 0.0
+var _jet: MeshInstance3D
 var _view: Node3D
 var _hurt: Array[Node3D] = []
 
@@ -27,6 +31,11 @@ func _ready() -> void:
 		Prop.paint_model(_view, Color("4b4853"))
 		add_child(_view)
 	_view.position.y = HIDDEN
+	if jet_color.a > 0.0:
+		_view.visible = false
+		_jet = WallTorch.make_flame(jet_color, 3.4)
+		_jet.position.y = 1.4
+		add_child(_jet)
 
 
 func is_up() -> bool:
@@ -43,11 +52,17 @@ func _physics_process(delta: float) -> void:
 	elif now > CALM:
 		goal = TIPS
 	_view.position.y = move_toward(_view.position.y, goal, (12.0 if is_up() else 3.0) * delta)
+	if _jet:
+		# Mały płomyk ostrzega, a potem bucha cały słup.
+		var tall := remap(_view.position.y, HIDDEN, 0.0, 0.0, 1.0)
+		_jet.visible = tall > 0.01
+		_jet.scale = Vector3.ONE * maxf(tall, 0.01)
+		_jet.position.y = 1.4 * tall
 	if not is_up():
 		_hurt.clear()
 		return
 	if not was_up:
-		Sounds.play_on(self, &"whoosh", 14.0, -12.0)
+		Sounds.play_on(self, &"ignite" if _jet else &"whoosh", 14.0, -12.0)
 	for rider: Rider in get_tree().get_nodes_in_group("rider"):
 		if rider.fighter.active and _catches(rider):
 			rider.fighter.take_hit(global_position)

@@ -12,7 +12,7 @@ var radius: float = 0.8
 var _touched: Array[Rider] = []
 
 
-static func burst(monster: Monster, new_damage: int) -> void:
+static func burst(monster: Monster, new_damage: int, color := Color("8fe6ff")) -> void:
 	var wave := ShockWave.new()
 	wave.damage = new_damage
 	var ring := TorusMesh.new()
@@ -21,7 +21,7 @@ static func burst(monster: Monster, new_damage: int) -> void:
 	ring.rings = 48
 	ring.ring_segments = 6
 	wave.mesh = ring
-	wave.material_override = SpellWave.glow(Color("8fe6ff"), 0.8)
+	wave.material_override = SpellWave.glow(color, 0.8)
 	wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	monster.get_parent().add_child(wave)
 	wave.global_position = monster.global_position + Vector3.UP * 0.15

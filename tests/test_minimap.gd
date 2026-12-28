@@ -57,6 +57,7 @@ func test_marks_show_what_is_important() -> void:
 	await _start()
 	check(&"dragon" in _kinds() and &"friend" in _kinds(), "brak smoka lub drugiego gracza")
 	check(&"shop" in _kinds(), "brak czarodzieja")
+	check(&"dungeon" in _kinds(), "brak wejścia do lochu")
 	check(_kinds().count(&"unknown") == 5, "zła liczba nieodkrytych wysp")
 	for mark in map.marks:
 		check(mark.place.length() <= Minimap.EDGE + 0.01, "znak poza mapką: %s" % mark.kind)

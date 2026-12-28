@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MonsterKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/monster_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/slime.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/dungeon/slime_model.gd" id="motion"]
+[ext_resource type="Resource" path="res://resources/monsters/slimelet.tres" id="splits_into"]
+
+[resource]
+script = ExtResource("1")
+title = "Szlam"
+model = ExtResource("2")
+motion = ExtResource("motion")
+size = 1.05
+health = 3.0
+speed = 2.2
+reach = 1.6
+windup = 0.6
+rest = 1.0
+splits_into = ExtResource("splits_into")
+split_count = 2
+xp = 6
+coins = Vector2i(2, 4)

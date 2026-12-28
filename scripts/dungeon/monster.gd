@@ -5,7 +5,7 @@ extends CharacterBody3D
 
 signal died
 
-enum State { SLEEP, CHASE, WINDUP, STRIKE, REST, SLAM }
+enum State { SLEEP, CHASE, WINDUP, STRIKE, REST, SLAM, AIM, DIG }
 
 const GRAVITY := 22.0
 const STRIKE_TIME := 0.28
@@ -14,6 +14,12 @@ const SLAM_WINDUP := 1.1
 const SOLO_HEALTH := 0.65  # strażnik ma tyle życia, gdy gra jeden gracz
 const LOSE_SIGHT := 18.0
 const SIDESTEP_TIME := 0.7
+const AIM_TIME := 0.7
+const SHOT_FROM := 3.5  # bliżej niż tyle metrów woli uderzyć
+const SHOT_REACH := 14.0
+const DIG_TIME := 2.4
+const DIG_SPEED := 6.5
+const DIG_WARNING := 0.6  # tyle sekund przed wyskokiem stoi w miejscu, żeby dało się odskoczyć
 
 var kind: MonsterKind
 var health: float
@@ -24,6 +30,8 @@ var model: RiderModel
 var _left: float = 0.0
 var _frozen: float = 0.0
 var _slam: float = SLAM_EVERY * 0.6
+var _shot: float = 0.0
+var _trail: float = 0.0
 var _push := Vector3.ZERO
 var _home: Vector3
 var _stuck: float = 0.0
@@ -48,11 +56,13 @@ func _ready() -> void:
 	collision_mask = 1
 	floor_snap_length = 0.3
 	var view: Node3D = kind.model.instantiate()
-	view.set_script(preload("res://scripts/rider_model.gd"))
+	view.set_script(kind.motion)
 	model = view as RiderModel
 	add_child(model)
 	model.scale = Vector3.ONE * kind.size
+	model.position.y = kind.hover
 	Prop.paint_model(model, kind.paint)
+	_shot = randf_range(0.4, 1.0) * kind.shot_every
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.38 * kind.size
 	capsule.height = 1.75 * kind.size
@@ -120,8 +130,19 @@ func _think(delta: float) -> Vector3:
 			model.gesture = &"cheer"
 			if _left <= 0.0:
 				model.gesture = &""
-				ShockWave.burst(self, kind.damage)
+				ShockWave.burst(self, kind.damage, kind.slam_color)
 				_enter(State.REST, kind.rest * 1.4)
+		State.AIM:
+			model.strike = 0.2
+			if target:
+				_face(target.global_position, 6.0 * delta)
+			if _left <= 0.0:
+				model.strike = -1.0
+				if target:
+					MonsterShot.fire(self, target)
+				_enter(State.REST, kind.rest)
+		State.DIG:
+			return _dig(target, delta)
 		State.REST:
 			if _left <= 0.0:
 				_enter(State.CHASE, 0.0)
@@ -145,12 +166,40 @@ func _chase(target: Rider, delta: float) -> Vector3:
 		_slam -= delta
 		if _slam <= 0.0:
 			_slam = SLAM_EVERY
-			_enter(State.SLAM, SLAM_WINDUP)
+			_enter(
+				State.DIG if kind.burrows else State.SLAM, DIG_TIME if kind.burrows else SLAM_WINDUP
+			)
+			return Vector3.ZERO
+	if kind.shot_every > 0.0:
+		_shot -= delta
+		if _shot <= 0.0 and _gap(target) > SHOT_FROM and _gap(target) < SHOT_REACH:
+			_shot = kind.shot_every
+			_enter(State.AIM, AIM_TIME)
 			return Vector3.ZERO
 	if _gap(target) - girth() < kind.reach:
 		_enter(State.WINDUP, kind.windup)
 		return Vector3.ZERO
 	return _walk_to(target.global_position, delta)
+
+
+## Pod ziemią widać tylko kurz, który biegnie do gracza. Potem potwór wyskakuje.
+func _dig(target: Rider, delta: float) -> Vector3:
+	_trail -= delta
+	if model.visible:
+		model.visible = false
+		Sounds.play_on(self, &"dragon_step", 50.0, 2.0)
+	if _trail <= 0.0:
+		_trail = 0.16
+		DustBurst.at(self, global_position + Vector3.UP * 0.2, 0.9, Color("8a6a48"))
+	if _left <= 0.0:
+		model.visible = true
+		ShockWave.burst(self, kind.damage, kind.slam_color)
+		Sounds.play_on(self, &"roar", 60.0, -4.0)
+		_enter(State.REST, kind.rest * 1.4)
+	if target == null or _left < DIG_WARNING or _gap(target) < 0.6:
+		return Vector3.ZERO
+	var way := target.global_position - global_position
+	return Vector3(way.x, 0, way.z).normalized() * DIG_SPEED
 
 
 ## Idzie prosto do celu, a gdy utknie na filarze, robi kilka kroków w bok.
@@ -181,12 +230,12 @@ func _hit_ahead() -> void:
 		var way := rider.global_position - global_position
 		way.y = 0.0
 		if way.length() - girth() < kind.reach + 0.5 and way.normalized().dot(-basis.z) > 0.4:
-			rider.fighter.take_hit(global_position, kind.damage)
+			rider.fighter.take_hit(global_position, kind.damage, kind.effect)
 
 
 ## Zwraca prawdę, gdy potwór padł od tego ciosu.
 func take_hit(damage: float, push := Vector3.ZERO) -> bool:
-	if health <= 0.0:
+	if health <= 0.0 or (state == State.DIG and not model.visible and not is_all_over()):
 		return false
 	wake()
 	health -= damage
@@ -215,13 +264,34 @@ func _call_minions() -> void:
 	Sounds.play_on(self, &"roar", 60.0, -2.0)
 	for i in kind.minion_count:
 		var side := 1.0 if i % 2 == 0 else -1.0
-		var minion := Monster.create(kind.minion, 1)
-		get_parent().add_child(minion)
-		minion.global_position = global_position + basis.x * side * (2.6 + i / 2) + Vector3.UP * 0.2
-		minion.reset_physics_interpolation()
-		minion._home = minion.global_position
-		minion.wake()
-		DustBurst.at(self, minion.global_position + Vector3.UP, 1.0, Color("8fd8ff"))
+		var away := basis.x * side * (2.6 + i / 2)
+		_spawn(kind.minion, away)
+		DustBurst.at(self, global_position + away + Vector3.UP, 1.0, kind.slam_color)
+
+
+## Po zwycięstwie rozpada się wszystko, nawet to, co siedzi pod ziemią.
+func is_all_over() -> bool:
+	var dungeon := _dungeon()
+	return dungeon != null and dungeon.is_won
+
+
+func _split() -> void:
+	if kind.splits_into == null or is_all_over():
+		return
+	for i in kind.split_count:
+		_spawn(
+			kind.splits_into, Vector3.RIGHT.rotated(Vector3.UP, TAU * i / kind.split_count) * 0.7
+		)
+
+
+## Nowy potwór obok tego, od razu obudzony.
+func _spawn(new_kind: MonsterKind, away: Vector3) -> void:
+	var small := Monster.create(new_kind, 1)
+	get_parent().add_child(small)
+	small.global_position = global_position + away + Vector3.UP * 0.2
+	small.reset_physics_interpolation()
+	small._home = small.global_position
+	small.wake()
 
 
 func _fall_apart() -> void:
@@ -229,6 +299,7 @@ func _fall_apart() -> void:
 	DustBurst.at(self, global_position + Vector3.UP * kind.size, kind.size, Color("ffd98a"))
 	Sounds.play_on(get_parent(), &"gust", 40.0, -8.0)
 	died.emit()
+	_split()
 	var dungeon := _dungeon()
 	if dungeon:
 		dungeon.reward(self)

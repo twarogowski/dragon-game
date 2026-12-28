@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/monster_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/lavaling.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Żywiołak lawy"
+model = ExtResource("2")
+size = 1.0
+health = 3.0
+speed = 2.8
+windup = 0.65
+effect = &"fire"
+shot_every = 4.5
+shot_color = Color(1, 0.478, 0.118, 1)
+xp = 8
+coins = Vector2i(3, 6)

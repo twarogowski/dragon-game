@@ -64,3 +64,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - W lochu jeździec ma miecz, pochodnię i pięć serc. Leżącego kolegę można podnieść, a gdy padną obaj, wracają przed bramę ze skarbami.
 - Gra dla jednego gracza na całym ekranie: wybór w menu Esc.
 - Poprawka: beczki, bębny, słupy i tafle wody w wioskach miały niewidoczne końce.
+- Pięć nowych lochów, po jednym na każdej dalszej wyspie: Kuźnia ognia, Lodowy grobowiec, Stara kopalnia, Świątynia korzeni i Zatopione podziemia. Każdy ma własny wystrój, światło, bramę i komnatę, której nie ma nigdzie indziej.
+- Nowe potwory: żywiołaki lawy strzelają ogniem, lodowe upiory zamrażają, szlamy dzielą się na dwa mniejsze, a do tego kamienne golemy i wielkie pająki.
+- Pięciu nowych strażników: Magmowy Golem, Zamarznięty Jarl, Wielki Kret, który atakuje spod ziemi, Królowa Pająków i Bagienny Potwór.
+- W ukrytych komnatach czeka pięć nowych broni: ognisty miecz, mroźny miecz, złoty kilof, pajęcza szabla i trójząb.
+- Wejścia do lochów widać na minimapie, a przed bramami na dalszych wyspach nie rosną drzewa.

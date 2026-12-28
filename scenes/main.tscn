@@ -79,6 +79,16 @@
 [ext_resource type="Script" path="res://scripts/dungeon/dungeon_gate.gd" id="dungeon_gate"]
 [ext_resource type="Resource" path="res://resources/dungeons/crypt.tres" id="crypt"]
 [ext_resource type="PackedScene" path="res://assets/models/cryptgate.glb" id="cryptgate"]
+[ext_resource type="Resource" path="res://resources/dungeons/forge.tres" id="forge"]
+[ext_resource type="PackedScene" path="res://assets/models/forgegate.glb" id="forgegate"]
+[ext_resource type="Resource" path="res://resources/dungeons/ice_tomb.tres" id="ice_tomb"]
+[ext_resource type="PackedScene" path="res://assets/models/icegate.glb" id="icegate"]
+[ext_resource type="Resource" path="res://resources/dungeons/mine.tres" id="mine"]
+[ext_resource type="PackedScene" path="res://assets/models/minegate.glb" id="minegate"]
+[ext_resource type="Resource" path="res://resources/dungeons/temple.tres" id="temple"]
+[ext_resource type="PackedScene" path="res://assets/models/templegate.glb" id="templegate"]
+[ext_resource type="Resource" path="res://resources/dungeons/sunken.tres" id="sunken"]
+[ext_resource type="PackedScene" path="res://assets/models/slimegate.glb" id="slimegate"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -397,6 +407,51 @@ script = ExtResource("dungeon_gate")
 kind = ExtResource("crypt")
 model = ExtResource("cryptgate")
 dungeon = NodePath("../Dungeon")
+
+[node name="ForgeGate" type="Node3D" parent="World" node_paths=PackedStringArray("dungeon") groups=["dungeon_gate", "on_ground"]]
+position = Vector3(712.7, 0, 380.8)
+rotation_degrees = Vector3(0, 123, 0)
+script = ExtResource("dungeon_gate")
+kind = ExtResource("forge")
+model = ExtResource("forgegate")
+dungeon = NodePath("../Dungeon")
+metadata/room = 9.0
+
+[node name="IceTombGate" type="Node3D" parent="World" node_paths=PackedStringArray("dungeon") groups=["dungeon_gate", "on_ground"]]
+position = Vector3(-344.2, 0, -506.1)
+rotation_degrees = Vector3(0, -14, 0)
+script = ExtResource("dungeon_gate")
+kind = ExtResource("ice_tomb")
+model = ExtResource("icegate")
+dungeon = NodePath("../Dungeon")
+metadata/room = 9.0
+
+[node name="MineGate" type="Node3D" parent="World" node_paths=PackedStringArray("dungeon") groups=["dungeon_gate", "on_ground"]]
+position = Vector3(-919.5, 0, 395.4)
+rotation_degrees = Vector3(0, 58, 0)
+script = ExtResource("dungeon_gate")
+kind = ExtResource("mine")
+model = ExtResource("minegate")
+dungeon = NodePath("../Dungeon")
+metadata/room = 9.0
+
+[node name="TempleGate" type="Node3D" parent="World" node_paths=PackedStringArray("dungeon") groups=["dungeon_gate", "on_ground"]]
+position = Vector3(19.3, 0, 908.2)
+rotation_degrees = Vector3(0, 59, 0)
+script = ExtResource("dungeon_gate")
+kind = ExtResource("temple")
+model = ExtResource("templegate")
+dungeon = NodePath("../Dungeon")
+metadata/room = 9.0
+
+[node name="SunkenGate" type="Node3D" parent="World" node_paths=PackedStringArray("dungeon") groups=["dungeon_gate", "on_ground"]]
+position = Vector3(968.5, 0, -602.4)
+rotation_degrees = Vector3(0, -33, 0)
+script = ExtResource("dungeon_gate")
+kind = ExtResource("sunken")
+model = ExtResource("slimegate")
+dungeon = NodePath("../Dungeon")
+metadata/room = 9.0
 
 [node name="Wizard" parent="World" groups=["on_ground"] instance=ExtResource("wizard")]
 position = Vector3(17, 0, 9)

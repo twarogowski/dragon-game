@@ -20,6 +20,7 @@ const MAX_LEAN := 0.09  # radiany
 const SHADE_MAKEUP := 1.3  # wyrównuje przyciemnienie z wierzchołków
 const TREE_ROOM := 3.2
 const RIVER_BANK := 11.0
+const CLEARING := 1.25  # polana wokół bramy lochu, razy jej metadata/room
 ## Materiały o stałym kolorze, takim samym w każdej strefie.
 const PLAIN_COLORS: Dictionary[String, Color] = {
 	"frost": Color("f3f3ee"), "dark": Color("33281f"), "stem": Color("86a04a")
@@ -91,6 +92,7 @@ var lava: PackedVector2Array = []
 ## Gdzie co rośnie: nazwa modelu i miejsca względem środka wyspy.
 var plants: Dictionary[String, PackedVector3Array] = {}
 
+var _clearings: Array[Vector3] = []  # x i y to miejsce, z to promień
 var _measured: IslandShape
 var _flow: Image
 var _heights := PackedFloat32Array()
@@ -151,6 +153,7 @@ func rebuild() -> void:
 	_build_terrain()
 	_build_collision()
 	_build_sea()
+	_find_clearings()
 	_scatter_plants()
 
 
@@ -478,7 +481,25 @@ func _scatter_plants() -> void:
 	_plant("boulder", icebergs, Color(0.82, 0.95, 1.15), "snow")
 
 
+## Przed bramą lochu nic nie rośnie. Reszta lasu zostaje taka sama, bo losowanie się nie zmienia.
+func _find_clearings() -> void:
+	_clearings.clear()
+	for gate: Node3D in get_tree().get_nodes_in_group("dungeon_gate"):
+		if gate.has_meta("room") and contains(gate.global_position):
+			var local := gate.global_position - global_position
+			_clearings.append(Vector3(local.x, local.z, gate.get_meta("room") * CLEARING))
+
+
+func _may_grow(spot: Vector3) -> bool:
+	return _clearings.all(
+		func(gap: Vector3) -> bool:
+			return Vector2(spot.x, spot.z).distance_to(Vector2(gap.x, gap.y)) > gap.z
+	)
+
+
 func _add_trunk(trunks: StaticBody3D, spot: Vector3, radius: float) -> void:
+	if not _may_grow(spot):
+		return
 	var trunk := CollisionShape3D.new()
 	var cylinder := CylinderShape3D.new()
 	cylinder.radius = radius
@@ -598,6 +619,7 @@ func _plant(
 	view := 0.0,
 	is_tree := true
 ) -> void:
+	places = places.filter(func(where: Transform3D) -> bool: return _may_grow(where.origin))
 	var meshes: Array[Mesh] = []
 	for variant: String in ["", "_b", "_c"]:  # warianty jednego gatunku z assets/models/
 		var path := "res://assets/models/%s%s.glb" % [model, variant]

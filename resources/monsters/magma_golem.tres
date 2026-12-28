@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MonsterKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/monster_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/magmagolem.glb" id="2"]
+[ext_resource type="Resource" path="res://resources/monsters/lavaling.tres" id="minion"]
+
+[resource]
+script = ExtResource("1")
+title = "Magmowy Golem"
+model = ExtResource("2")
+size = 1.75
+health = 26.0
+speed = 2.4
+reach = 2.7
+windup = 0.85
+rest = 1.2
+sight = 14.0
+effect = &"fire"
+shot_every = 5.0
+shot_color = Color(1, 0.416, 0.0784, 1)
+is_boss = true
+slam_color = Color(1, 0.541, 0.169, 1)
+minion = ExtResource("minion")
+xp = 60
+coins = Vector2i(30, 45)
+heart_chance = 0.0

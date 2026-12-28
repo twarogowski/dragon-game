@@ -13,7 +13,7 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).parent))
 from generate_village import SLOTS, box, leaf, make, posts, roof  # noqa: E402
 
-ALL_SLOTS = [*SLOTS, "gold"]
+ALL_SLOTS = [*SLOTS, "gold", "lava", "ice"]
 
 
 def ring(p, z, r, thick, mat, sides=20, y=0.0):
