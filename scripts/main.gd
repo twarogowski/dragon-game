@@ -4,9 +4,22 @@ extends Node
 ## Czy moce smoków działają na drugiego gracza. Wyłącz, gdy ktoś się obrazi.
 @export var powers_hit_players: bool = true
 
+## Zero to świat ułożony ręcznie. Inna liczba losuje góry, brzegi, rzeki i lasy;
+## ta sama liczba zawsze daje ten sam świat.
+@export_range(0, 999999) var world_seed: int = 0
+
 var _visited: Array[Island] = []
 
 @onready var _quests: QuestLog = $Quests
+
+
+## Działa, zanim wyspy się zbudują, bo dzieci są gotowe później niż wejście rodzica do drzewa.
+func _enter_tree() -> void:
+	world_seed = WorldSeed.from_command_line(world_seed)
+	WorldSeed.apply($World, world_seed)
+	if world_seed != 0:
+		print("Ziarno świata: %d" % world_seed)
+		get_window().title = "Smocza Wyspa – świat %d" % world_seed
 
 
 func _ready() -> void:

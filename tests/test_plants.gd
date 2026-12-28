@@ -65,7 +65,7 @@ func test_plants_stand_on_the_ground() -> void:
 				continue  # góry lodowe pływają
 			var worst := 0.0
 			for spot in isle.plants[title]:
-				worst = maxf(worst, absf(spot.y - isle._local_height(spot.x, spot.z)))
+				worst = maxf(worst, absf(spot.y - isle.local_height(spot.x, spot.z)))
 			check(worst < 0.1, "%s: %s wisi %s m" % [isle.title, title, worst])
 	await _stop()
 
