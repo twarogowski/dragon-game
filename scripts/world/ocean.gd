@@ -3,7 +3,7 @@ extends MeshInstance3D
 ## Otwarte morze między wyspami: płaskie kwadraty wszędzie tam, gdzie nie ma wyspy.
 
 const CELL := 320.0
-const REACH := 8  # kwadratów w każdą stronę
+const REACH := 10  # kwadratów w każdą stronę
 
 @export var sea: SeaSettings
 

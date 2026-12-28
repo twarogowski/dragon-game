@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="IslandShape" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/island_shape.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+noise_seed = 91
+radius = 235.0
+peaks = Array[Vector4]([Vector4(-60, -100, 30, 80), Vector4(120, 60, 24, 70), Vector4(-130, 80, 20, 60)])
+meadow = Vector4(20, 20, 2.6, 40)
+lowland = 2.4
+hills = 3.0
+pools = 0.8
+river_start = Vector2(-90, -56)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/world/climate_zone.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/scatter_item.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/snowfall.tscn" id="3"]
 
 [sub_resource type="Resource" id="i0"]
 script = ExtResource("2")
@@ -81,7 +82,7 @@ bush_count = 0
 boulder_count = 150
 iceberg_count = 60
 crystal_count = 110
-snowfall = true
+weather = ExtResource("3")
 extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2"), SubResource("i3"), SubResource("i4")])
 river_color = Color(0.663, 0.863, 0.949, 1)
 river_speed = 0.0

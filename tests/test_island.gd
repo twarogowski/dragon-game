@@ -80,7 +80,7 @@ func test_sea_surrounds_island_but_not_its_middle() -> void:
 func test_islands_do_not_overlap_and_ocean_fills_the_gaps() -> void:
 	await _start()
 	var isles := tree.get_nodes_in_group("island")
-	check(isles.size() == 3, "wysp: %d" % isles.size())
+	check(isles.size() == 6, "wysp: %d" % isles.size())
 	for a: Island in isles:
 		for b: Island in isles:
 			if a != b:
@@ -89,7 +89,7 @@ func test_islands_do_not_overlap_and_ocean_fills_the_gaps() -> void:
 				check(maxf(gap.x, gap.z) >= Island.SIZE, "mapy wysp nachodzą na siebie")
 	var ocean: Ocean = main.get_node("World/Ocean")
 	var cells: int = ocean.mesh.surface_get_array_len(0) / 6
-	check(cells == 4 * Ocean.REACH * Ocean.REACH - 3 * 4, "kwadratów oceanu: %d" % cells)
+	check(cells == 4 * Ocean.REACH * Ocean.REACH - 4 * isles.size(), "kwadratów oceanu: %d" % cells)
 	await _stop()
 
 

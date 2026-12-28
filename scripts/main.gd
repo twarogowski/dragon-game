@@ -8,8 +8,6 @@ extends Node
 ## ta sama liczba zawsze daje ten sam świat.
 @export_range(0, 999999) var world_seed: int = 0
 
-var _visited: Array[Island] = []
-
 @onready var _quests: QuestLog = $Quests
 
 
@@ -23,6 +21,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	($World/Island as Island).discovered = true
 	PowerEffects.allowed = powers_hit_players
 	_connect_quests()
 	# Świat rysują widoki graczy, więc główne okno nie musi robić tego trzeci raz.
@@ -43,9 +42,9 @@ func _connect_quests() -> void:
 
 ## Wyspa liczy się raz, nieważne który gracz dotarł pierwszy. Startowa się nie liczy.
 func _on_island_reached(island: Island) -> void:
-	if island in _visited or island == $World/Island:
+	if island.discovered:
 		return
-	_visited.append(island)
+	island.discovered = true
 	_quests.advance(&"explorers")
 
 

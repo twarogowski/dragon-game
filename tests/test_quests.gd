@@ -97,8 +97,8 @@ func test_whole_story_ends_with_victory() -> void:
 	for torch in _torches():
 		torch.ignite()
 	check(wins[0] == 0, "zwycięstwo bez odkrywania wysp")
-	quests.advance(&"explorers")
-	quests.advance(&"explorers")
+	for i in 5:
+		quests.advance(&"explorers")
 	check(wins[0] == 1 and quests.current() == null, "brak zwycięstwa")
 	await steps(5)
 	await _stop()

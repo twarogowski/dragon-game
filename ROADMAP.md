@@ -7,7 +7,7 @@ Założenia przyjęte 2026-12-27:
 
 - **Strefy klimatyczne:** różne krainy, każda z własnym wyglądem i pogodą.
 - **Latające wyspy:** siedliska dzikich smoków.
-- **Więcej wysp:** docelowo jest ich więcej niż trzy, daleko od siebie. Kształt każdej można wylosować z seeda.
+- **Więcej wysp:** jest ich sześć: startowa, wulkaniczna, lodowa, jesienna, dżungla i bagienna. Kolejne mogą leżeć dalej. Kształt każdej można wylosować z seeda.
 - **Rasy:** ludzie, elfy i krasnoludy.
 - **Magia:** czarodzieje i czary.
 - **Dzikie zwierzęta.** Na razie nie da się ich oswajać, oswajamy tylko smoki.

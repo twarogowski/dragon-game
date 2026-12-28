@@ -21,6 +21,8 @@ extends Resource
 @export_range(0, 3) var trunk: float = 0.0
 ## 0 to rośliny rozrzucone wszędzie, 1 to gęste zagajniki jednego gatunku.
 @export_range(0, 1) var grove: float = 0.0
+## Pływa po wodzie zamiast rosnąć na dnie.
+@export var floating: bool = false
 ## Rośnie tylko nad rzeką.
 @export var by_river: bool = false
 ## Czy może rosnąć w wiosce.

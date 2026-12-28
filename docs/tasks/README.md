@@ -32,3 +32,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-025 | Bardziej naturalne modele roślin, skał, zwierząt i domów w tym samym budżecie trójkątów | 1 | T-023, T-024 | Zrobione |
 | T-026 | Seed świata: losowany teren wszystkich wysp z jednej liczby | 1 | T-017, T-024 | Zrobione |
 | T-027 | Naturalniejsze tekstury terenu, roślin, zwierząt i ubrań | 1 | T-025, T-026 | Zrobione |
+| T-028 | Jesienna wyspa, dżungla i bagna oraz strzałka do nieodkrytych wysp | 1 | T-026, T-027 | Zrobione |
