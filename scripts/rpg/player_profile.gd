@@ -12,6 +12,8 @@ const FISH: Item = preload("res://resources/items/fish.tres")
 @export var dragon_sheet: CharacterSheet
 @export var rules: GrowthRules
 
+## Czy gracz chce widzieć mapkę.
+var show_map: bool = true
 var rider: Growth
 var dragon: Growth
 ## Monety, przedmioty i czary.

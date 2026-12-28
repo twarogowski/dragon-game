@@ -101,6 +101,7 @@ func _collect_player(id: int) -> Dictionary:
 		"power": dragon.powers.find(dragon.breath),
 		"rider_place": _place_of(rider),
 		"dragon_place": _place_of(dragon),
+		"map": profile.show_map,
 		"mounted": rider.mount != null,
 		"flying": dragon.is_flying(),
 	}
@@ -125,6 +126,7 @@ func _restore_player(rider: Rider, data: Dictionary) -> void:
 	var profile := rider.profile
 	profile.rider.restore(data.get("rider", {}))
 	profile.dragon.restore(data.get("dragon", {}))
+	profile.show_map = bool(data.get("map", true))
 	_restore_bag(profile.bag, data.get("bag", {}))
 	var spell := _load_known(SPELLS, data.get("spell", "")) as Spell
 	if spell and profile.bag.knows(spell):

@@ -32,12 +32,21 @@ func _ready() -> void:
 	_save.start(save_path if save_path else SaveGame.path_for(get_tree(), world_seed))
 	for id in [1, 2]:
 		(get_node("Screen/View%d/Viewport/Camera" % id) as ChaseCamera).snap()
+	_draw_map()
 	_connect_quests()
 	_connect_sounds()
 	_menu.quit_chosen.connect(_save_and_quit)
 	_menu.restart_chosen.connect(_start_again)
 	# Świat rysują widoki graczy, więc główne okno nie musi robić tego trzeci raz.
 	get_tree().root.disable_3d = true
+
+
+## Jedna mapa świata wystarcza obu graczom.
+func _draw_map() -> void:
+	var islands := get_tree().get_nodes_in_group("island")
+	var map := ImageTexture.create_from_image(WorldMap.paint(islands))
+	for id in [1, 2]:
+		(get_node("Hud/Player%d" % id) as PlayerHud).show_world(map)
 
 
 func _connect_quests() -> void:

@@ -204,6 +204,11 @@ func _carve(path: PackedVector2Array) -> void:
 				_heights[at] = minf(_heights[at], bank)
 
 
+## Wysokość w węźle siatki terenu, od 0 do CELLS.
+func grid_height(ix: int, iz: int) -> float:
+	return _height(ix, iz)
+
+
 func _height(ix: int, iz: int) -> float:
 	return _heights[iz * (CELLS + 1) + ix]
 
