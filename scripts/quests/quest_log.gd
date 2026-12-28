@@ -37,10 +37,13 @@ func advance(id: StringName) -> void:
 	var quest: Quest = found[0]
 	_progress[id] = progress(quest) + 1
 	var xp := quest.step_xp
+	var coins := quest.step_coins
 	if is_finished(quest):
 		xp += quest.reward_xp
+		coins += quest.reward_coins
 	for profile in profiles:
 		profile.gain_xp(xp)
+		profile.bag.coins += coins
 	changed.emit()
 	if is_finished(quest):
 		quest_finished.emit(quest)

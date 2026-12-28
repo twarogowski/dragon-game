@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"potion_jump"
+title = "Eliksir wysokiego skoku"
+hint = "Przez 30 sekund skaczesz prawie jak smok."
+kind = 1
+price = 15
+effect = &"jump"
+seconds = 30.0

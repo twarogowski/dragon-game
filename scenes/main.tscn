@@ -65,6 +65,9 @@
 [ext_resource type="Script" path="res://scripts/world/weather.gd" id="weather"]
 [ext_resource type="Script" path="res://scripts/wildlife/flock.gd" id="59"]
 [ext_resource type="Script" path="res://scripts/audio/ambience.gd" id="ambience"]
+[ext_resource type="PackedScene" path="res://scenes/merchants/wizard.tscn" id="wizard"]
+[ext_resource type="PackedScene" path="res://scenes/merchants/islander_trader.tscn" id="islander_trader"]
+[ext_resource type="PackedScene" path="res://scenes/merchants/viking_trader.tscn" id="viking_trader"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -354,6 +357,10 @@ look = ExtResource("27")
 profile = NodePath("../../Profile2")
 dragon = NodePath("../Dragon2")
 
+[node name="Wizard" parent="World" groups=["on_ground"] instance=ExtResource("wizard")]
+position = Vector3(17, 0, 9)
+rotation_degrees = Vector3(0, 150, 0)
+
 [node name="Fish1" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(-6, 0, 18)
 
@@ -400,6 +407,7 @@ culture = ExtResource("52")
 island = NodePath("../VolcanoIsland")
 people = 11
 houses = 5
+trader = ExtResource("islander_trader")
 
 [node name="VikingVillage" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("51")
@@ -408,6 +416,7 @@ island = NodePath("../IceIsland")
 people = 9
 houses = 6
 radius = 28.0
+trader = ExtResource("viking_trader")
 
 [node name="VikingRaiders" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("51")
@@ -954,6 +963,11 @@ interact_key = "E"
 power_key = "R"
 sheet_key = "Q"
 sheet_help = "W S wybiera cechę, D dodaje punkt, Q zamyka."
+spell_key = "X"
+cast_key = "C"
+left_key = "A"
+right_key = "D"
+up_down_keys = "W S"
 
 [node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller", "camera") instance=ExtResource("25")]
 quests = NodePath("../../Quests")
@@ -977,3 +991,8 @@ interact_key = "O"
 power_key = "I"
 sheet_key = "U"
 sheet_help = "↑ ↓ wybiera cechę, → dodaje punkt, U zamyka."
+spell_key = "J"
+cast_key = "K"
+left_key = "←"
+right_key = "→"
+up_down_keys = "↑ ↓"

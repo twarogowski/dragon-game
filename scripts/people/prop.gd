@@ -37,14 +37,12 @@ static func create(model: PackedScene, size: Vector3, paint: Color, tapa := fals
 	var prop := Prop.new()
 	var view: Node3D = model.instantiate()
 	prop.add_child(view)
+	paint_model(view, paint, tapa)
 	for part: MeshInstance3D in view.find_children("*", "MeshInstance3D", true, false):
 		var bulk := part.get_aabb().size.length()
 		part.visibility_range_end = clampf(bulk * 32.0, 90.0, 420.0)
 		if bulk < 3.5:
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		for i in part.mesh.get_surface_count():
-			var slot := part.mesh.surface_get_material(i).resource_name
-			part.set_surface_override_material(i, _material(slot, paint, tapa))
 	if size != Vector3.ZERO:
 		var box := BoxShape3D.new()
 		box.size = size
@@ -53,6 +51,13 @@ static func create(model: PackedScene, size: Vector3, paint: Color, tapa := fals
 		shape.position.y = size.y / 2
 		prop.add_child(shape)
 	return prop
+
+
+static func paint_model(view: Node3D, paint: Color, tapa := false) -> void:
+	for part: MeshInstance3D in view.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			var slot := part.mesh.surface_get_material(i).resource_name
+			part.set_surface_override_material(i, _material(slot, paint, tapa))
 
 
 ## Takie same materiały są wspólne dla wszystkich budynków.

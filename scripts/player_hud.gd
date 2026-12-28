@@ -18,6 +18,11 @@ const ARROWS := "↑↗→↘↓↙←↖"  # od kierunku patrzenia, w prawo
 @export var sheet_key: String
 ## Podpowiedź na karcie postaci, z klawiszami tego gracza.
 @export var sheet_help: String
+@export var spell_key: String
+@export var cast_key: String
+@export var left_key: String
+@export var right_key: String
+@export var up_down_keys: String
 
 var controls: PlayerInput
 var is_sheet_open: bool = false
@@ -26,6 +31,7 @@ var _rows: Array[Dictionary] = []  # growth, id, label
 var _headers: Dictionary[Growth, Label] = {}
 var _selected: int = 0
 var _toast_tween: Tween
+var _bag := BagPanel.new()
 
 @onready var _help: Label = $Help
 @onready var _bars: Dictionary[Growth, Array] = {
@@ -36,6 +42,10 @@ var _toast_tween: Tween
 @onready var _quest: Label = $Quest
 @onready var _power: Label = $Bars/Power
 @onready var _fish: Label = $Bars/Fish
+@onready var _coins: Label = $Bars/Coins
+@onready var _spell: Label = $Bars/Spell
+@onready var _mana: ProgressBar = $Bars/ManaBar
+@onready var _boosts: Label = $Bars/Boosts
 @onready var _trust: Label = $Bars/Trust
 @onready var _toast: Label = $Toast
 @onready var _prompt: Label = $Prompt
@@ -50,6 +60,7 @@ func _ready() -> void:
 	_sheet.hide()
 	_toast.modulate.a = 0.0
 	_build_sheet()
+	_build_bag()
 	for growth: Growth in _bars:
 		growth.changed.connect(_refresh)
 		growth.leveled_up.connect(_on_leveled_up.bind(growth))
@@ -78,16 +89,88 @@ func _process(_delta: float) -> void:
 	_power.visible = rider.mount != null
 	_power.text = "%s  moc: %s" % [power_key, rider.dragon.breath.label]
 	_power.modulate = rider.dragon.breath.color.lightened(0.35)
+	_show_magic()
 	if controls.just_pressed(&"sheet"):
-		_toggle_sheet()
-	if not is_sheet_open:
+		if _bag.visible:
+			_close_bag()
+		else:
+			_toggle_sheet()
 		return
 	var step := int(controls.just_pressed(&"back")) - int(controls.just_pressed(&"forward"))
+	if _bag.visible:
+		_use_bag(step)
+		return
+	if not is_sheet_open:
+		return
+	if controls.just_pressed(&"left"):
+		_toggle_sheet()
+		rider.resting = true
+		_bag.open_bag()
+		return
 	if step != 0:
 		_selected = posmod(_selected + step, _rows.size())
 		_refresh()
 	if controls.just_pressed(&"fire") or controls.just_pressed(&"right"):
 		_rows[_selected].growth.raise(_rows[_selected].id)
+
+
+func _build_bag() -> void:
+	add_child(_bag)
+	_bag.bag = profile.bag
+	_bag.keys = {
+		&"up_down": up_down_keys, &"left": left_key, &"right": right_key, &"sheet": sheet_key
+	}
+	profile.bag.changed.connect(_refresh)
+	rider.shop_entered.connect(_on_shop_entered)
+	rider.magic.cast_failed.connect(_show_toast.bind(1.6))
+	rider.boosted.connect(func(potion: Item) -> void: _show_toast("Gul, gul! %s" % potion.title))
+
+
+func _on_shop_entered(merchant: Merchant) -> void:
+	var gift := merchant.welcome(profile.bag)
+	rider.resting = true
+	_bag.open_shop(merchant)
+	if gift:
+		_bag.message = "Prezent! Nowy czar: %s. Rzucasz go klawiszem %s." % [gift.title, cast_key]
+		_bag.refresh()
+
+
+func _use_bag(step: int) -> void:
+	if step != 0:
+		_bag.message = ""
+		_bag.move(step)
+	if controls.just_pressed(&"left"):
+		if _bag.mode == BagPanel.Mode.BAG:
+			_bag.close()
+			_toggle_sheet()
+		else:
+			_bag.swap_mode()
+	elif controls.just_pressed(&"right") or controls.just_pressed(&"fire"):
+		_bag.confirm()
+
+
+func _close_bag() -> void:
+	_bag.close()
+	rider.resting = false
+
+
+func _show_magic() -> void:
+	var spell := rider.magic.current()
+	var on_foot := rider.mount == null and spell != null
+	_spell.visible = on_foot
+	_mana.visible = on_foot
+	if on_foot:
+		_mana.value = rider.magic.mana
+		_spell.text = "%s  czar: %s" % [cast_key, spell.title]
+		if rider.magic.spells().size() > 1:
+			_spell.text += "   (%s zmienia)" % spell_key
+		_spell.modulate = spell.color.lightened(0.3)
+	var active: Array[String] = []
+	for id in rider.boosts:
+		var title := "szybkość" if id == &"speed" else "wysoki skok"
+		active.append("%s %d s" % [title, ceili(rider.boosts[id])])
+	_boosts.visible = not active.is_empty()
+	_boosts.text = "Eliksir: " + ", ".join(active)
 
 
 func _quest_text() -> String:
@@ -141,7 +224,9 @@ func _on_wrong_power(torch: Torch) -> void:
 
 func _prompt_text() -> String:
 	var text := ""
-	if rider.can_mount():
+	if rider.shop_nearby():
+		text = "%s  sklep: %s" % [interact_key, rider.shop_nearby().title]
+	elif rider.can_mount():
 		text = "%s  wsiądź na smoka" % interact_key
 	elif rider.can_dismount():
 		text = "%s  zsiądź" % interact_key
@@ -197,6 +282,9 @@ func _refresh() -> void:
 			% [growth.sheet.title.to_upper(), growth.level, growth.points]
 		)
 	_fish.text = "Ryby: %d" % profile.fish
+	_coins.text = "Monety: %d" % profile.bag.coins
+	if _bag.visible:
+		_bag.refresh()
 	var taming := rider.dragon.taming
 	_trust.visible = not taming.is_tame()
 	_trust.text = "Zaufanie: " + "♥".repeat(taming.trust)
@@ -214,11 +302,15 @@ func _refresh() -> void:
 		var dots := "●".repeat(value) + "○".repeat(growth.rules.max_attribute - value)
 		var plus := "  +" if growth.can_raise(id) else ""
 		var cursor := "▶ " if i == _selected else "    "
-		label.text = "%s%s  %s%s" % [cursor, dots, growth.sheet.find(id).label, plus]
+		var extra: int = growth.gear.get(id, 0)
+		var gear := "  (+%d z rzeczy)" % extra if extra else ""
+		label.text = "%s%s  %s%s%s" % [cursor, dots, growth.sheet.find(id).label, gear, plus]
 		label.modulate = GOLD if i == _selected else Color.WHITE
 	var row := _rows[_selected]
 	var hint: Label = _list.get_node("Hint")
-	hint.text = "%s\n%s" % [row.growth.sheet.find(row.id).hint, sheet_help]
+	hint.text = (
+		"%s\n%s\n%s otwiera plecak." % [row.growth.sheet.find(row.id).hint, sheet_help, left_key]
+	)
 
 
 func _on_leveled_up(level: int, growth: Growth) -> void:

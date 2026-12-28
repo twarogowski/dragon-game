@@ -42,6 +42,13 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="mana_fill"]
+bg_color = Color(0.36, 0.55, 1, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [node name="PlayerHud" type="Control"]
 layout_mode = 3
 anchors_preset = 0
@@ -90,10 +97,25 @@ show_percentage = false
 [node name="Power" type="Label" parent="Bars"]
 label_settings = SubResource("text")
 
+[node name="Spell" type="Label" parent="Bars"]
+label_settings = SubResource("text")
+
+[node name="ManaBar" type="ProgressBar" parent="Bars"]
+custom_minimum_size = Vector2(240, 12)
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("mana_fill")
+show_percentage = false
+
+[node name="Boosts" type="Label" parent="Bars"]
+label_settings = SubResource("text")
+
 [node name="Trust" type="Label" parent="Bars"]
 label_settings = SubResource("text")
 
 [node name="Fish" type="Label" parent="Bars"]
+label_settings = SubResource("text")
+
+[node name="Coins" type="Label" parent="Bars"]
 label_settings = SubResource("text")
 
 [node name="Notice" type="Label" parent="Bars"]

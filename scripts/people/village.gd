@@ -14,6 +14,8 @@ const LEASH := 75.0  # dalej od ogniska wikingowie nie gonią
 @export_range(0, 40) var people: int = 8
 @export_range(0, 12) var houses: int = 5
 @export_range(5, 60) var radius: float = 24.0
+## Sprzedawca ze straganem; puste oznacza wioskę bez sklepu.
+@export var trader: PackedScene
 ## Co ile sekund wrogi lud bije się między sobą (najkrócej i najdłużej).
 @export var brawl_pause: Vector2 = Vector2(50, 75)
 
@@ -45,6 +47,7 @@ func _ready() -> void:
 	_build_boat()
 	_build_items()
 	_build_fence()
+	_place_trader()
 	for i in people:
 		var person := Villager.new()
 		person.name = "Person%d" % (i + 1)
@@ -293,6 +296,25 @@ func _free_spot(item: VillageItem) -> Vector3:
 		if _blocks.all(is_free):
 			return spot
 	return Vector3.INF
+
+
+## Stragan stoi przodem do ogniska, w połowie drogi do domów.
+func _place_trader() -> void:
+	if trader == null:
+		return
+	var place := VillageItem.new()
+	place.room = 2.4
+	place.near = 0.3
+	place.far = 1.2
+	var spot := _free_spot(place)
+	if spot == Vector3.INF:
+		push_warning("%s: nie ma miejsca na stragan" % name)
+		return
+	var merchant: Merchant = trader.instantiate()
+	add_child(merchant)
+	merchant.global_position = _on_ground(spot)
+	merchant.global_rotation.y = _facing(spot)
+	_blocks.append(Vector3(spot.x, spot.z, place.room))
 
 
 ## Palisada z czterema bramami.

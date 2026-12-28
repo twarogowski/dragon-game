@@ -10,4 +10,7 @@ extends Resource
 ## Doświadczenie za każdy krok i za ukończenie, dla obu graczy.
 @export_range(0, 1000) var step_xp: int = 0
 @export_range(0, 5000) var reward_xp: int = 50
+## Monety dla każdego gracza: za krok i za ukończenie.
+@export_range(0, 1000) var step_coins: int = 10
+@export_range(0, 5000) var reward_coins: int = 50
 @export var finish_text: String = "Quest ukończony!"

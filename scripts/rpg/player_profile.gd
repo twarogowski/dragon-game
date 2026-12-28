@@ -5,6 +5,7 @@ extends Node
 signal fish_changed(count: int)
 
 const WISDOM_BONUS := 0.05
+const FISH: Item = preload("res://resources/items/fish.tres")
 
 @export_range(1, 2) var player_id: int = 1
 @export var rider_sheet: CharacterSheet
@@ -13,16 +14,22 @@ const WISDOM_BONUS := 0.05
 
 var rider: Growth
 var dragon: Growth
-## Zebrane ryby. Przydadzą się do oswajania smoka.
-var fish: int = 0:
+## Monety, przedmioty i czary.
+var bag := Backpack.new()
+## Zebrane ryby. Służą do oswajania smoka i na sprzedaż.
+var fish: int:
+	get:
+		return bag.count(FISH)
 	set(value):
-		fish = value
-		fish_changed.emit(value)
+		bag.put(FISH, value)
+
+var _last_fish: int = 0
 
 
 func _ready() -> void:
 	rider = Growth.new(rider_sheet, rules)
 	dragon = Growth.new(dragon_sheet, rules)
+	bag.changed.connect(_on_bag_changed)
 
 
 ## Doświadczenie dostają obaj. Mądrość jeźdźca je zwiększa.
@@ -30,3 +37,11 @@ func gain_xp(amount: int) -> void:
 	var total := roundi(amount * rider.bonus(&"wisdom", WISDOM_BONUS))
 	rider.add_xp(total)
 	dragon.add_xp(total)
+
+
+func _on_bag_changed() -> void:
+	rider.gear = bag.bonuses(false)
+	dragon.gear = bag.bonuses(true)
+	if fish != _last_fish:
+		_last_fish = fish
+		fish_changed.emit(fish)

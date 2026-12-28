@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/spells/shield.tres" id="spell"]
+
+[resource]
+script = ExtResource("1")
+id = &"scroll_shield"
+title = "Zwój: Tarcza"
+hint = "Świecąca bańka. Przez 6 sekund nikt cię nie uderzy."
+kind = 2
+price = 40
+spell = ExtResource("spell")

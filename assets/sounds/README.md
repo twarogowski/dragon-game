@@ -12,6 +12,7 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `campfire` | fire-crackling.wav | jmehlferber | https://freesound.org/s/370938/ | CC0 |
 | `cheer_1` | Small crowd cheering | misjoc | https://freesound.org/s/400590/ | CC0 |
 | `cheer_2` | hooray.wav | Vesperia94 | https://freesound.org/s/403057/ | CC0 |
+| `coins` | coins.wav | BraveFrog | https://freesound.org/s/347229/ | CC0 |
 | `cold_wind` | Wind_Heulen_Wind howling_2.mp3 | Jeffreys2 | https://freesound.org/s/327771/ | CC0 |
 | `crickets` | Cricket 2.wav | nigelcoop | https://freesound.org/s/317445/ | CC0 |
 | `crocodile_growl` | Foulreptiliangirth.aif | SARGENT_SOUND | https://freesound.org/s/253945/ | CC0 |
@@ -25,6 +26,7 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `firework` | Whistle and Explosion Single_Firework | Rudmer_Rotteveel | https://freesound.org/s/336008/ | CC0 |
 | `fish` | water splash | audiosmedia | https://freesound.org/s/243519/ | CC0 |
 | `flight_wind` | wind in bushes edited.wav | mricken1 | https://freesound.org/s/380941/ | CC0 |
+| `freeze` | crushing_ice.wav | helenacm | https://freesound.org/s/101734/ | CC0 |
 | `frog_1` | frog croak.wav | benjibeastr | https://freesound.org/s/377109/ | CC0 |
 | `frog_2` | Frogs croaking.wav | Kamix0 | https://freesound.org/s/391520/ | CC0 |
 | `frog_3` | Frogs croaking.wav | Kamix0 | https://freesound.org/s/391520/ | CC0 |
@@ -35,6 +37,7 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `gull_1` | Gull.wav | nigelcoop | https://freesound.org/s/73497/ | CC0 |
 | `gull_2` | Gull.wav | nigelcoop | https://freesound.org/s/73497/ | CC0 |
 | `gull_3` | Seagull trill and whine.wav | nigelcoop | https://freesound.org/s/75195/ | CC0 |
+| `gust` | Whoosh.wav | Adam_N | https://freesound.org/s/325261/ | CC0 |
 | `ignite` | Flames 2 | shastrocks | https://freesound.org/s/182119/ | CC0 |
 | `jungle` | Mineiros Brasil selva - 1.12.17 - morning - short wild track.wav | samwd | https://freesound.org/s/414398/ | CC0 |
 | `jungle_night` | Selva.wav | universildo | https://freesound.org/s/151776/ | CC0 |
@@ -47,6 +50,7 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `panther_growl` | lion_growls.wav | stratcat322 | https://freesound.org/s/270383/ | CC0 |
 | `parrot_1` | Birds Kea.mp3 | Bidone | https://freesound.org/s/66524/ | CC0 |
 | `parrot_2` | Birds Kea.mp3 | Bidone | https://freesound.org/s/66524/ | CC0 |
+| `potion` | bubbles fast.wav | 13henand | https://freesound.org/s/217206/ | CC0 |
 | `punch_1` | Kung Fu punch 4 | peridactyloptrix | https://freesound.org/s/209627/ | CC0 |
 | `punch_2` | Kung Fu punch 1 | peridactyloptrix | https://freesound.org/s/209392/ | CC0 |
 | `quest_done` | TaDa!.aif | jimhancock | https://freesound.org/s/256128/ | CC0 |
@@ -57,6 +61,7 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `roar_2` | Roar.wav | waxsocks | https://freesound.org/s/410343/ | CC0 |
 | `roar_3` | 26-Roar.wav | cazadordoblekatana | https://freesound.org/s/429124/ | CC0 |
 | `sea` | The Black Sea - waves' rustle | tomattka | https://freesound.org/s/400660/ | CC0 |
+| `shield` | light_chimes.wav | j1987 | https://freesound.org/s/72621/ | CC0 |
 | `songbird` | Bird Chirp | swiftoid | https://freesound.org/s/182507/ | CC0 |
 | `sparks` | Welding_Electric Sparks.wav | weaveofkev | https://freesound.org/s/396240/ | CC0 |
 | `step_grass_1` | yellow grass.wav | hmoosher | https://freesound.org/s/381194/ | CC0 |

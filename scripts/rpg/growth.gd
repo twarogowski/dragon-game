@@ -11,6 +11,13 @@ var level: int = 1
 var xp: int = 0
 var points: int = 0
 
+## Punkty z noszonych przedmiotów. Nie liczą się do limitu cechy.
+var gear: Dictionary[StringName, int] = {}:
+	set(value):
+		if value != gear:
+			gear = value
+			changed.emit()
+
 var _values: Dictionary[StringName, int] = {}
 
 
@@ -31,9 +38,9 @@ func gained(id: StringName) -> int:
 	return value(id) - sheet.find(id).start
 
 
-## Mnożnik, np. 0.06 za punkt i trzy dołożone punkty dają 1.18.
+## Mnożnik, np. 0.06 za punkt i trzy punkty (dołożone lub z przedmiotów) dają 1.18.
 func bonus(id: StringName, per_point: float) -> float:
-	return 1.0 + gained(id) * per_point
+	return 1.0 + (gained(id) + gear.get(id, 0)) * per_point
 
 
 func is_max_level() -> bool:

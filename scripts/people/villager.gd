@@ -89,6 +89,11 @@ func _physics_process(delta: float) -> void:
 		_think = 0.25
 		_decide()
 	velocity = Vector3.ZERO
+	if effects.is_frozen():  # lodowy posąg: czas dla niego stoi
+		_time_left += delta
+		_think = 0.1
+		model.speed = 0.0
+		return
 	if not effects.is_shocked():
 		_act(delta)
 	_step(delta)
@@ -132,6 +137,13 @@ func get_hit(by: Node3D) -> bool:
 	if culture.hostile and foe and foe.culture != culture:
 		_calm = 20.0
 	return true
+
+
+## Zamienia na chwilę w lodowy posąg.
+func freeze(seconds: float) -> void:
+	if state != State.DOWN:
+		say("Brrr!", seconds)
+		effects.apply(&"frost", seconds)
 
 
 func start_brawl(rival: Villager) -> void:

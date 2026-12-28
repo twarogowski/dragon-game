@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/dragon_saddle.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+id = &"saddle_flower"
+title = "Kwieciste siodło"
+hint = "Smok czuje się w nim jak na wakacjach."
+price = 60
+slot = 4
+bonuses = Dictionary[StringName, int]({
+&"agility": 2
+})
+model = ExtResource("model")
+color = Color(0.898, 0.333, 0.549, 1)
