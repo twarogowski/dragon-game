@@ -342,9 +342,12 @@ func _fight(foe: Node3D, delta: float) -> void:
 
 
 func _strike(foe: Node3D) -> void:
-	if global_position.distance_to(foe.global_position) > REACH * 1.3:
-		return
-	if foe.get_hit(self):
+	var in_reach := global_position.distance_to(foe.global_position) <= REACH * 1.3
+	if not in_reach or not foe.get_hit(self):
+		# Chybił: zanim znów się zamachnie, sprawdzi, czy wciąż jest o co walczyć.
+		_victim = null
+		_think = 0.0
+	else:
 		_calm = CALM_TIME if culture.hostile else 1.5
 		say(_pick(culture.victory))
 		if foe is Rider and not culture.hostile:
