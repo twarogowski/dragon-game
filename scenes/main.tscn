@@ -70,6 +70,11 @@
 [ext_resource type="PackedScene" path="res://scenes/merchants/wizard.tscn" id="wizard"]
 [ext_resource type="PackedScene" path="res://scenes/merchants/islander_trader.tscn" id="islander_trader"]
 [ext_resource type="PackedScene" path="res://scenes/merchants/viking_trader.tscn" id="viking_trader"]
+[ext_resource type="PackedScene" path="res://scenes/merchants/elf_trader.tscn" id="elf_trader"]
+[ext_resource type="PackedScene" path="res://scenes/merchants/dwarf_trader.tscn" id="dwarf_trader"]
+[ext_resource type="Resource" path="res://resources/people/elves.tres" id="elves"]
+[ext_resource type="Resource" path="res://resources/people/dwarves.tres" id="dwarves"]
+[ext_resource type="Resource" path="res://resources/races/human.tres" id="human_race"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -109,6 +114,7 @@ script = ExtResource("1")
 script = ExtResource("20")
 player_id = 1
 rider_sheet = ExtResource("21")
+race = ExtResource("human_race")
 dragon_sheet = ExtResource("22")
 rules = ExtResource("23")
 
@@ -116,6 +122,7 @@ rules = ExtResource("23")
 script = ExtResource("20")
 player_id = 2
 rider_sheet = ExtResource("21")
+race = ExtResource("human_race")
 dragon_sheet = ExtResource("22")
 rules = ExtResource("23")
 
@@ -337,7 +344,7 @@ position = Vector3(-950, 0, 360)
 position = Vector3(-975, 0, 385)
 
 [node name="Fish11" parent="World" groups=["on_ground"] instance=ExtResource("28")]
-position = Vector3(-10, 0, 880)
+position = Vector3(-14, 0, 893)
 
 [node name="Fish12" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(-32, 0, 895)
@@ -431,6 +438,24 @@ people = 9
 houses = 6
 radius = 28.0
 trader = ExtResource("viking_trader")
+
+[node name="ElfVillage" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("51")
+culture = ExtResource("elves")
+island = NodePath("../JungleIsland")
+people = 8
+houses = 5
+radius = 26.0
+trader = ExtResource("elf_trader")
+
+[node name="DwarfVillage" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("51")
+culture = ExtResource("dwarves")
+island = NodePath("../AutumnIsland")
+people = 9
+houses = 6
+radius = 29.0
+trader = ExtResource("dwarf_trader")
 
 [node name="VikingRaiders" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("51")

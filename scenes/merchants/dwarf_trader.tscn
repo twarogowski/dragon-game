@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/people/merchant.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/dwarf_smith.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/people/dwarf_3.tres" id="look"]
+[ext_resource type="PackedScene" path="res://assets/models/stall.glb" id="stall"]
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="item"]
+[ext_resource type="Resource" path="res://resources/items/hat_dwarf.tres" id="hat_dwarf"]
+[ext_resource type="Resource" path="res://resources/items/amulet_anvil.tres" id="amulet_anvil"]
+[ext_resource type="Resource" path="res://resources/items/armor_iron.tres" id="armor_iron"]
+[ext_resource type="Resource" path="res://resources/items/saddle_racing.tres" id="saddle_racing"]
+[ext_resource type="Resource" path="res://resources/items/cape_fur.tres" id="cape_fur"]
+[ext_resource type="Resource" path="res://resources/items/potion_speed.tres" id="potion_speed"]
+[ext_resource type="Resource" path="res://resources/items/potion_mana.tres" id="potion_mana"]
+
+[node name="Dwarf_trader" type="Node3D"]
+script = ExtResource("1")
+title = "Kowal Borin"
+model = ExtResource("model")
+look = ExtResource("look")
+stall = ExtResource("stall")
+paint = Color(0.55, 0.2, 0.14, 1)
+stock = Array[ExtResource("item")]([ExtResource("hat_dwarf"), ExtResource("amulet_anvil"), ExtResource("armor_iron"), ExtResource("saddle_racing"), ExtResource("cape_fur"), ExtResource("potion_speed"), ExtResource("potion_mana")])
+greetings = PackedStringArray("Solidna robota! Pukaj, nie pęknie!", "Zbroja dla smoka? U mnie najgrubsza!", "Tylko nie targuj się przy kowadle!")
+thanks = PackedStringArray("Ha! Dobry wybór!", "Złoto dzwoni, broda się cieszy!", "Na sto lat wystarczy!")

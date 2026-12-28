@@ -3,6 +3,7 @@ extends Node3D
 ## Porusza rękami, nogami i peleryną jeźdźca. Nie wpływa na ruch postaci.
 
 const ARM_OUT := 0.9  # w modelu ręce są odchylone w bok; to samo co ARM_OUT w generate_rider.py
+const SADDLE_HIP := 0.84  # na tej wysokości siodło spodziewa się bioder
 const SIDES: Dictionary[StringName, float] = {&"R": 1.0, &"L": -1.0}
 
 var speed: float = 0.0
@@ -32,6 +33,13 @@ func _ready() -> void:
 ## Miejsce na przedmiot, które rusza się razem z kością, np. &"Head".
 func place(bone: StringName) -> Node3D:
 	return _rig.place(bone)
+
+
+## O ile podnieść postać na siodle, żeby jej biodra były tam, gdzie u człowieka.
+func seat_lift() -> float:
+	var skeleton := _rig.skeleton
+	var hips := skeleton.get_bone_rest(skeleton.find_bone(&"Hips")).origin.y
+	return SADDLE_HIP - hips * scale.y
 
 
 func _process(delta: float) -> void:

@@ -1,7 +1,7 @@
 extends TestCase
-## Modele postaci, smoka i zwierząt: jedna ciągła skóra i nie więcej trójkątów niż dawniej.
+## Modele postaci, smoka i zwierząt: jedna ciągła skóra i ograniczona liczba trójkątów.
 
-## Tyle trójkątów miały modele złożone z osobnych brył.
+## Najwyżej tyle trójkątów. Starsze modele nie mogą mieć więcej, niż miały złożone z osobnych brył.
 const LIMITS: Dictionary[String, int] = {
 	"dragon": 13996,
 	"rider": 6166,
@@ -10,6 +10,11 @@ const LIMITS: Dictionary[String, int] = {
 	"islander_warrior": 9158,
 	"viking": 8952,
 	"wizard": 8336,
+	"elf": 8000,
+	"elf_woman": 8000,
+	"dwarf": 8000,
+	"dwarf_smith": 8000,
+	"dwarf_woman": 8000,
 	"bear": 3684,
 	"bird": 902,
 	"crocodile": 4444,

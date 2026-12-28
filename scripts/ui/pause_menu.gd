@@ -4,9 +4,15 @@ extends ChoiceList
 
 signal quit_chosen
 signal restart_chosen
+signal races_chosen
 
 const MAIN: Array[Dictionary] = [
 	{id = &"play", text = "Gramy dalej", hint = "Wracacie do gry."},
+	{
+		id = &"races",
+		text = "Zmień postacie",
+		hint = "Człowiek, elf albo krasnolud. Poziomy i rzeczy zostają."
+	},
 	{
 		id = &"quit",
 		text = "Zapisz i wyjdź",
@@ -76,6 +82,9 @@ func choose() -> void:
 	match entries[selected].id:
 		&"play":
 			close()
+		&"races":
+			close()
+			races_chosen.emit()
 		&"quit":
 			quit_chosen.emit()
 		&"quit_anyway":

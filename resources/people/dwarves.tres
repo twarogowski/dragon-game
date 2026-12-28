@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="Culture" format=3]
+
+[ext_resource type="Script" path="res://scripts/people/culture.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rider_look.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/people/village_item.gd" id="item"]
+[ext_resource type="PackedScene" path="res://assets/models/barrels.glb" id="barrels"]
+[ext_resource type="PackedScene" path="res://assets/models/deephall.glb" id="deephall"]
+[ext_resource type="PackedScene" path="res://assets/models/dwarf.glb" id="dwarf"]
+[ext_resource type="PackedScene" path="res://assets/models/dwarf_smith.glb" id="dwarf_smith"]
+[ext_resource type="PackedScene" path="res://assets/models/dwarf_woman.glb" id="dwarf_woman"]
+[ext_resource type="PackedScene" path="res://assets/models/goldcart.glb" id="goldcart"]
+[ext_resource type="PackedScene" path="res://assets/models/greatforge.glb" id="greatforge"]
+[ext_resource type="PackedScene" path="res://assets/models/kingstone.glb" id="kingstone"]
+[ext_resource type="PackedScene" path="res://assets/models/stonehouse.glb" id="stonehouse"]
+[ext_resource type="Resource" path="res://resources/people/dwarf_1.tres" id="dwarf_1"]
+[ext_resource type="Resource" path="res://resources/people/dwarf_2.tres" id="dwarf_2"]
+[ext_resource type="Resource" path="res://resources/people/dwarf_3.tres" id="dwarf_3"]
+[ext_resource type="Resource" path="res://resources/people/dwarf_3.tres" id="dwarf_3"]
+[ext_resource type="Resource" path="res://resources/people/dwarf_4.tres" id="dwarf_4"]
+[ext_resource type="Resource" path="res://resources/people/dwarf_1.tres" id="dwarf_1"]
+
+[sub_resource type="Resource" id="i_kingstone"]
+script = ExtResource("item")
+model = ExtResource("kingstone")
+size = Vector3(2.4, 3.6, 2.4)
+room = 2.2
+near = 0.35
+far = 0.6
+
+[sub_resource type="Resource" id="i_greatforge"]
+script = ExtResource("item")
+model = ExtResource("greatforge")
+count = 2
+size = Vector3(5.4, 3, 4.6)
+room = 4.0
+near = 0.5
+far = 0.95
+smoke_height = 6.0
+smoke_spot = Vector2(-0.9, 1.1)
+
+[sub_resource type="Resource" id="i_goldcart"]
+script = ExtResource("item")
+model = ExtResource("goldcart")
+count = 2
+size = Vector3(1.4, 1.6, 2.4)
+room = 2.8
+near = 0.5
+far = 1.2
+facing = 2
+
+[sub_resource type="Resource" id="i_barrels"]
+script = ExtResource("item")
+model = ExtResource("barrels")
+count = 3
+size = Vector3(3, 2.2, 1.2)
+room = 2.3
+near = 0.35
+far = 1.15
+
+[sub_resource type="Resource" id="k_deephall"]
+script = ExtResource("item")
+model = ExtResource("deephall")
+size = Vector3(9.6, 6.6, 6.8)
+
+[sub_resource type="Resource" id="k_stonehouse"]
+script = ExtResource("item")
+model = ExtResource("stonehouse")
+size = Vector3(6, 5, 6.8)
+
+[resource]
+script = ExtResource("1")
+id = &"dwarves"
+title = "Krasnoludy"
+models = Array[PackedScene]([ExtResource("dwarf_smith"), ExtResource("dwarf_woman"), ExtResource("dwarf")])
+looks = Array[ExtResource("2")]([ExtResource("dwarf_1"), ExtResource("dwarf_2"), ExtResource("dwarf_3"), ExtResource("dwarf_3"), ExtResource("dwarf_4"), ExtResource("dwarf_1")])
+dance = &"cheer"
+gift_coins = 3
+music = &"drums"
+paint = Color(0.6, 0.22, 0.14, 1)
+greetings = PackedStringArray("Na moją brodę, gość!", "Witaj! Wycieraj buty!", "Ho, ho! Siadaj, zaraz będzie zupa!", "Kamień z tobą, jeźdźcze!")
+party = PackedStringArray("Hej ho!", "Kopiemy, kopiemy, a złota wciąż mało!", "Kto ma najdłuższą brodę?", "Jeszcze jeden kufel soku!")
+victory = PackedStringArray("Twarde z nas orzechy!")
+stories = PackedStringArray("Pod tą górą jest tunel aż na drugą stronę. Tylko zapomnieliśmy, gdzie ma wyjście.", "Mój młot nazywa się Stefan. Nie śmiej się, bo się obrazi.", "Broda bez warkocza jest jak smok bez skrzydeł.", "Elfy mieszkają na drzewach! A jak pójdą spać i spadną?", "Najlepszą zbroję dla smoka kuje Borin. Jego stragan znajdziesz w wiosce.", "Ten pomnik to król Durgrim. Podobno mrugnął w zeszły czwartek.", "Złoto świeci, ale najbardziej grzeje gorąca zupa.", "Gdy uderzy mnie wiking, to jego boli ręka.")
+talks = PackedStringArray("Kto zjadł mój ser?|A co, miał podpis?", "Znalazłeś złoto?|Nie, ale znalazłem twój but.", "Kujesz miecz?|Łyżkę. Bardzo groźną łyżkę.", "Uczesałeś brodę?|Tak! Wypadły z niej dwa grzebienie i ptak.", "Idziemy kopać?|Już kopałem. Ziemniaki.", "Podasz mi młot?|Stefana? On ma dziś wolne.", "Boisz się wysokości?|Ja? Skąd! Po prostu wolę dywany.", "Co tam niesiesz?|Skarb! Dobra, kanapki.")
+house = ExtResource("stonehouse")
+house_size = Vector3(6, 5, 6.8)
+other_houses = Array[ExtResource("item")]([SubResource("k_deephall"), SubResource("k_stonehouse"), SubResource("k_stonehouse")])
+items = Array[ExtResource("item")]([SubResource("i_kingstone"), SubResource("i_greatforge"), SubResource("i_goldcart"), SubResource("i_barrels")])

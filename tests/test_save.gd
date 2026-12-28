@@ -183,6 +183,7 @@ func test_escape_pauses_and_both_players_can_choose() -> void:
 	check(menu.selected == 1, "gracz 1 nie wybiera")
 	await _tap(KEY_DOWN)
 	check(menu.selected == 2, "gracz 2 nie wybiera: %d" % menu.selected)
+	await _tap(KEY_DOWN)
 	await _tap(KEY_ENTER)
 	check(asked[0] == 0 and menu.selected == 0, "nowa gra bez pytania")
 	await _tap(KEY_DOWN)

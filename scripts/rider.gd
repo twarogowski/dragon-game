@@ -12,6 +12,8 @@ signal whistled(heard: bool)
 signal shop_entered(merchant: Merchant)
 ## Eliksir zaczął działać.
 signal boosted(potion: Item)
+## Jeździec zmienił rasę i ma nowy model.
+signal model_changed
 
 const ATTRIBUTE_BONUS := 0.06  # za każdy dołożony punkt cechy
 const STAMINA_BONUS := 0.2
@@ -31,6 +33,10 @@ const TIRED_UNTIL := 0.3  # zmęczony jeździec pobiegnie dopiero od tego poziom
 @export var dragon: Dragon
 
 var controls: PlayerInput
+## Rasa wybrana przez gracza albo null.
+var race: Race:
+	get:
+		return profile.race if profile else null
 ## Smok, na którym siedzi jeździec, albo null.
 var mount: Dragon
 ## Jeździec stoi, gdy gracz ogląda kartę postaci.
@@ -58,11 +64,15 @@ func _ready() -> void:
 		look.apply_to(model)
 	if profile:
 		profile.bag.drunk.connect(_drink)
+		profile.race_changed.connect(_become_race)
+		_become_race()
 
 
 func _process(_delta: float) -> void:
 	if mount:
 		global_transform = mount.seat.global_transform
+	# Niski krasnolud siada tak samo wysoko jak człowiek.
+	model.position.y = model.seat_lift() if mount else 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -198,11 +208,12 @@ func can_be_hit() -> bool:
 func get_hit(by: Node3D) -> bool:
 	if not can_be_hit():
 		return false
-	_dizzy = DIZZY_TIME
+	var toughness := race.toughness if race else 1.0
+	_dizzy = DIZZY_TIME / toughness
 	_safe = SAFE_TIME
 	var away := global_position - by.global_position
 	away.y = 0.0
-	velocity = away.normalized() * 7.0 + Vector3.UP * 4.5
+	velocity = (away.normalized() * 7.0 + Vector3.UP * 4.5) / sqrt(toughness)
 	var thief := by as Villager
 	var stolen := thief != null and thief.culture.hostile and profile != null and profile.fish > 0
 	if stolen:
@@ -237,11 +248,35 @@ func sprint_speed() -> float:
 
 
 func jump_height() -> float:
-	return settings.jump_height * bonus(&"strength", 0.12) * _boost(&"jump", JUMP_BOOST)
+	var talent := race.jump if race else 1.0
+	return settings.jump_height * talent * bonus(&"strength", 0.12) * _boost(&"jump", JUMP_BOOST)
 
 
 func sprint_time() -> float:
-	return settings.stamina * bonus(&"endurance", STAMINA_BONUS)
+	var talent := race.stamina if race else 1.0
+	return settings.stamina * talent * bonus(&"endurance", STAMINA_BONUS)
+
+
+## Zakłada model i strój wybranej rasy, także w trakcie gry.
+func _become_race() -> void:
+	if race == null:
+		return
+	look = race.looks[player_id - 1]
+	if model.scene_file_path == race.model.resource_path:
+		look.apply_to(model)
+	else:
+		var old := model
+		var view: Node3D = race.model.instantiate()
+		view.set_script(preload("res://scripts/rider_model.gd"))
+		view.name = "Model"
+		model = view as RiderModel
+		look.apply_to(model)
+		effects.change_model(model)
+		remove_child(old)
+		add_child(model)
+		RiderLook.take_off(old)
+		old.queue_free()
+	model_changed.emit()
 
 
 func _move(delta: float) -> void:
@@ -283,7 +318,7 @@ func _scare_wary_dragon() -> void:
 
 func _drink(potion: Item) -> void:
 	if potion.effect == &"mana":
-		magic.mana = Magic.MAX_MANA
+		magic.mana = magic.max_mana()
 	else:
 		boosts[potion.effect] = potion.seconds
 	Sounds.play_on(self, &"potion", 30.0)

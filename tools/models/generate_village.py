@@ -50,11 +50,11 @@ def roof(part, half, length, low, top, mat, bulge=0.0, thick=0.18, steps=5):
                     part.face(ids, [(k / 3, i / 3), ((k + 1) / 3, i / 3), ((k + 1) / 3, (i + 1) / 3), (k / 3, (i + 1) / 3)], mat)
 
 
-def make(name, build):
-    start(SLOTS)
+def make(name, build, slots=SLOTS, small=None):
+    start(slots)
     part = Part(name.capitalize(), empty("Root"))
     build(part)
-    natural(part, name, big=0.16, shade=0.3)  # krzywe belki i ściany, jak robione ręcznie
+    natural(part, name, big=0.16, small=small, shade=0.3)  # krzywe belki i ściany, jak robione ręcznie
     part.build()
     export(MODELS / f"{name}.glb")
 
@@ -457,5 +457,6 @@ def roundhouse(p):
 
 BUILDERS = [hut, chiefhouse, roundhouse, turfhouse, canoehouse, heiau, tiki, canoe, imu, drums, garden, surfboards, tikitorch,
             longhouse, longship, forge, runestone, fishrack, palisade, watchtower, feast, sledge, bonfire]
-for build in BUILDERS:
-    make(build.__name__, build)
+if __name__ == "__main__":
+    for build in BUILDERS:
+        make(build.__name__, build)

@@ -5,6 +5,7 @@ extends Node
 const EVERY := 30.0  # sekund między zapisami
 const SOON := 2.0  # tyle po ukończeniu czegoś ważnego
 const ITEMS := "res://resources/items/%s.tres"
+const RACES := "res://resources/races/%s.tres"
 const SPELLS := "res://resources/spells/%s.tres"
 
 @export var world: Node3D
@@ -13,6 +14,8 @@ const SPELLS := "res://resources/spells/%s.tres"
 
 ## Null oznacza, że gra niczego nie zapisuje, na przykład w testach.
 var file: SaveFile
+## Nie było czego wczytać, więc gracze dopiero zaczynają przygodę.
+var is_new_game: bool = false
 
 var _left: float = EVERY
 
@@ -39,7 +42,8 @@ func start(path: String) -> void:
 		return
 	file = SaveFile.new(path)
 	var data := file.read()
-	if not data.is_empty():
+	is_new_game = data.is_empty()
+	if not is_new_game:
 		_restore(data)
 	quests.changed.connect(save_soon)
 	for profile in quests.profiles:
@@ -93,6 +97,7 @@ func _collect_player(id: int) -> Dictionary:
 	var dragon := rider.dragon
 	var profile := rider.profile
 	return {
+		"race": String(profile.race.id) if profile.race else "",
 		"rider": profile.rider.to_save(),
 		"dragon": profile.dragon.to_save(),
 		"bag": profile.bag.to_save(),
@@ -124,6 +129,9 @@ func _restore(data: Dictionary) -> void:
 func _restore_player(rider: Rider, data: Dictionary) -> void:
 	var dragon := rider.dragon
 	var profile := rider.profile
+	var race := _load_known(RACES, data.get("race", "")) as Race
+	if race:
+		profile.race = race
 	profile.rider.restore(data.get("rider", {}))
 	profile.dragon.restore(data.get("dragon", {}))
 	profile.show_map = bool(data.get("map", true))
