@@ -30,4 +30,5 @@ func _fly(animal: Dictionary) -> void:
 		island.global_position + Vector3(cos(turn) * far, altitude + bob, sin(turn) * far)
 	)
 	view.rotation = Vector3(0.0, -turn - PI, 0.0)
-	_flap(animal, sin(_time * 6.5 + animal.phase) * 0.45)
+	var beat: float = _time * 6.5 + animal.phase
+	_flap(animal, sin(beat) * 0.45, sin(beat - 1.0) * 0.4)

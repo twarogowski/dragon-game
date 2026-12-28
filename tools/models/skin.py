@@ -392,8 +392,11 @@ class Skin:
     def pack(self, weights):
         return np.stack([weights[bone] for bone in self.order], 1)
 
-    def build(self):
-        """Tworzy siatkę, szkielet i wagi. Kości mają osie świata, więc obrót zero to poza z modelu."""
+    def build(self, still=None):
+        """Tworzy siatkę, szkielet i wagi. Kości mają osie świata, więc obrót zero to poza z modelu.
+
+        still: rodzic dla modelu bez kości, który gra porusza tylko w całości.
+        """
         verts, normals, faces, uvs, mats, colors, weights = [], [], [], [], [], [], []
         base = 0
         for v, n, f, uv, m, c, w in self.chunks:
@@ -415,6 +418,12 @@ class Skin:
         mesh.polygons.foreach_set("material_index", mats)
         mesh.polygons.foreach_set("use_smooth", [True] * len(faces))
         mesh.normals_split_custom_set_from_vertices(normals.tolist())
+
+        if still:
+            obj = bpy.data.objects.new(self.name, mesh)
+            bpy.context.scene.collection.objects.link(obj)
+            obj.parent = still
+            return obj
 
         data = bpy.data.armatures.new(self.name)
         rig = bpy.data.objects.new(self.name, data)

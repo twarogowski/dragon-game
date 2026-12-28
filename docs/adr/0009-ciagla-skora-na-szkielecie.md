@@ -1,4 +1,4 @@
-# ADR-0009: Postacie i smoki jako ciągła skóra na szkielecie
+# ADR-0009: Postacie, smoki i zwierzęta jako ciągła skóra na szkielecie
 
 - Status: Przyjęta
 - Data: 2026-12-28
@@ -19,6 +19,7 @@ Postacie i smoki składały się z osobnych, sztywnych brył obracanych w stawac
 - Animacje nagrane w Blenderze: ruch zależy od prędkości, skrętu i gestów, więc prościej liczyć go w grze.
 
 ## Konsekwencje
-- Nowa postać to nowy opis kształtu w `generate_rider.py`, nie ręczne modelowanie.
+- Nowa postać lub nowe zwierzę to nowy opis kształtu w `generate_rider.py` albo `generate_animals.py`, nie ręczne modelowanie.
 - `tests/test_models.gd` pilnuje, żeby liczba trójkątów nie przekroczyła dawnej.
-- Zwierzęta zostają na razie złożone z brył. Mogą przejść na ten sam sposób.
+- Zwierzęta mają wspólne nazwy kości (`Head`, `Limb1`–`Limb4`, `Tip1`–`Tip4`, `Tail`), więc jeden kod porusza wszystkimi gatunkami.
+- Ryba do zbierania to jedna siatka bez kości, bo gra porusza nią tylko w całości.

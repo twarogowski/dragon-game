@@ -22,6 +22,10 @@ func turn(bone: StringName, rotation: Quaternion) -> void:
 	skeleton.set_bone_pose_rotation(_bones[bone], rotation)
 
 
+func resize(bone: StringName, size: float) -> void:
+	skeleton.set_bone_pose_scale(_bones[bone], Vector3.ONE * size)
+
+
 ## Węzeł, który porusza się razem z kością. Dla tej samej kości zawsze ten sam.
 func place(bone: StringName) -> Node3D:
 	var old: Node3D = skeleton.get_node_or_null(NodePath(bone))

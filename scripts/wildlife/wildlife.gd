@@ -63,21 +63,23 @@ func _ready() -> void:
 		add_child(view)
 		view.global_position = spot
 		view.scale = Vector3.ONE * size * _rng.randf_range(0.8, 1.2)
-		_vary(view)
+		var rig := ModelRig.new(view)
+		_vary(view, rig)
 		_paint(view, main_colors[i % main_colors.size()] * _rng.randf_range(1.0, 1.3))
-		var limbs: Array[Node3D] = []
+		var limbs: Array[StringName] = []
 		for n in LIMBS:
-			var limb: Node3D = view.find_child("Limb%d" % (n + 1), true, false)
-			if limb:
-				limbs.append(limb)
+			if rig.has("Limb%d" % (n + 1)):
+				limbs.append("Limb%d" % (n + 1))
 		(
 			animals
 			. append(
 				{
 					index = i,
 					view = view,
+					rig = rig,
 					limbs = limbs,
-					head = view.find_child("Head", true, false),
+					stride = 0.0,
+					tilt = 0.0,
 					home = spot,
 					goal = spot,
 					wait = _rng.randf_range(0.0, 6.0),
@@ -144,15 +146,21 @@ func _fly(animal: Dictionary) -> void:
 	view.rotation = Vector3(0.0, -turn - PI, -0.35)  # przechyla się do środka zakrętu
 	if glides:
 		var effort := maxf(sin(_time * 0.45 + animal.phase) - 0.75, 0.0) * 4.0
-		_flap(animal, 0.1 + sin(_time * 5.0) * 0.5 * effort)
+		var bend := sin(_time * 5.0 - 0.9) * 0.45 * effort - 0.06
+		_flap(animal, 0.1 + sin(_time * 5.0) * 0.5 * effort, bend)
 		return
 	var strength := 0.4 + 0.6 * absf(sin(_time * 0.5 + animal.phase))
-	_flap(animal, sin(_time * 11.0 + animal.phase) * 0.6 * strength)
+	var beat: float = _time * 11.0 + animal.phase
+	_flap(animal, sin(beat) * 0.6 * strength, sin(beat - 1.0) * 0.55 * strength)
 
 
-func _flap(animal: Dictionary, angle: float) -> void:
-	animal.limbs[0].rotation.z = angle
-	animal.limbs[1].rotation.z = -angle
+## angle: podniesienie całego skrzydła, bend: zgięcie w połowie.
+func _flap(animal: Dictionary, angle: float, bend: float) -> void:
+	var rig: ModelRig = animal.rig
+	rig.turn(&"Limb1", Quaternion(Vector3.BACK, angle))
+	rig.turn(&"Limb2", Quaternion(Vector3.BACK, -angle))
+	rig.turn(&"Tip1", Quaternion(Vector3.BACK, bend))
+	rig.turn(&"Tip2", Quaternion(Vector3.BACK, -bend))
 
 
 ## Podnosi tor lotu tak, żeby ptak nie wleciał w górę.
@@ -189,15 +197,28 @@ func _walk(animal: Dictionary, rider: Node3D, gap: float, delta: float) -> void:
 	elif animal.wait <= 0.0:
 		animal.wait = _rng.randf_range(3.0, 9.0)
 		animal.goal = _find_goal(view.global_position, animal.home)
-	var stride := 0.5 if moving else 0.0
-	for n in animal.limbs.size():
-		var side := 1.0 if n in [0, 3] else -1.0
-		var swing: float = sin(_time * (3.0 + speed * 2.5) + animal.phase) * side * stride
-		animal.limbs[n].rotation.x = lerpf(animal.limbs[n].rotation.x, swing, 0.2)
-	animal.head.rotation.y = sin(_time * 0.6 + animal.phase) * 0.4
-	animal.head.rotation.x = lerpf(animal.head.rotation.x, _head_tilt(animal), 0.1)
+	_move_body(animal, speed, moving)
 	if habitat == Habitat.LAND:
 		_lean_on_slope(view)
+
+
+func _move_body(animal: Dictionary, speed: float, moving: bool) -> void:
+	var rig: ModelRig = animal.rig
+	animal.stride = lerpf(animal.stride, 0.5 if moving else 0.0, 0.1)
+	var step: float = _time * (3.0 + speed * 2.5) + animal.phase
+	for n in animal.limbs.size():
+		var side := 1.0 if n in [0, 3] else -1.0
+		rig.turn(animal.limbs[n], Quaternion(Vector3.RIGHT, sin(step) * side * animal.stride))
+		var tip := "Tip%d" % (n + 1)
+		if rig.has(tip):  # łapa zgina się, gdy idzie do przodu
+			var bend: float = maxf(cos(step) * side, 0.0) * 1.3 * animal.stride
+			rig.turn(tip, Quaternion(Vector3.RIGHT, -bend))
+	animal.tilt = lerpf(animal.tilt, _head_tilt(animal), 0.1)
+	var look := sin(_time * 0.6 + animal.phase) * 0.4
+	rig.turn(&"Head", Quaternion.from_euler(Vector3(animal.tilt, look, 0.0)))
+	if rig.has(&"Tail"):
+		var wag: float = sin(_time * 1.8 + animal.phase) * (0.22 + 0.2 * animal.stride)
+		rig.turn(&"Tail", Quaternion(Vector3.UP, wag))
 
 
 ## Decyduje, co zrobić: ustawia cel i zwraca prędkość. Płochliwe zwierzęta uciekają.
@@ -292,10 +313,9 @@ func _find_place() -> Vector3:
 
 
 ## Każde zwierzę jest trochę inne: chudsze lub grubsze, z większą albo mniejszą głową.
-func _vary(view: Node3D) -> void:
+func _vary(view: Node3D, rig: ModelRig) -> void:
 	view.scale *= Vector3(_rng.randf_range(0.9, 1.12), 1.0, _rng.randf_range(0.94, 1.08))
-	var head: Node3D = view.find_child("Head", true, false)
-	head.scale = Vector3.ONE * _rng.randf_range(0.92, 1.1)
+	rig.resize(&"Head", _rng.randf_range(0.92, 1.1))
 
 
 func _paint(view: Node3D, main: Color) -> void:

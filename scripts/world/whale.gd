@@ -15,6 +15,7 @@ var _wait: float = 3.0
 var _time: float = -1.0
 
 @onready var _body: Node3D = $Whale
+@onready var _rig := ModelRig.new(_body)
 @onready var _splash: GPUParticles3D = $Splash
 
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 			var material := StandardMaterial3D.new()
 			material.albedo_color = colors[part.mesh.surface_get_material(i).resource_name]
 			material.albedo_texture = load("res://assets/textures/hide_albedo.webp")
+			material.vertex_color_use_as_albedo = true
 			material.roughness = 0.25
 			part.set_surface_override_material(i, material)
 	_body.hide()
@@ -43,6 +45,9 @@ func _physics_process(delta: float) -> void:
 	_body.position = _place(t)
 	_body.rotation.x = atan2(_place(t + 0.01).y - _place(t).y, LENGTH * 0.01)
 	_body.rotation.z = sin(t * PI) * 0.7
+	_rig.turn(&"Tail", Quaternion(Vector3.RIGHT, sin(_time * 4.0) * 0.35))
+	_rig.turn(&"Limb1", Quaternion(Vector3.BACK, sin(_time * 3.0) * 0.3 + 0.2))
+	_rig.turn(&"Limb2", Quaternion(Vector3.BACK, -sin(_time * 3.0) * 0.3 - 0.2))
 	for crossing: float in [0.2, 0.8]:
 		if before < crossing and t >= crossing:
 			_splash.position = Vector3(0, 0.3, _place(crossing).z)

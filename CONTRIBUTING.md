@@ -35,7 +35,7 @@ gdformat scripts tests && gdlint scripts tests       # formatowanie i kontrola k
 | `assets/` | tekstury i modele |
 | `tools/` | generatory uruchamiane poza grą |
 
-Modele powstają ze skryptów w `tools/models/`, np. `blender --background --factory-startup --python tools/models/generate_dragon.py`. Ludzi i rybę tworzy `generate_rider.py`; po `--` można podać, które modele zbudować, np. `-- viking wizard`. Ciągłą skórę ze szkieletem robi `skin.py`.
+Modele powstają ze skryptów w `tools/models/`, np. `blender --background --factory-startup --python tools/models/generate_dragon.py`. Ludzi tworzy `generate_rider.py`, a zwierzęta `generate_animals.py`; po `--` można podać, które modele zbudować, np. `-- viking wizard`. Ciągłą skórę ze szkieletem robi `skin.py`.
 
 Dźwięki to nagrania na licencji CC0. Ich źródła są w [assets/sounds/README.md](assets/sounds/README.md). Kod odtwarza je po nazwie pliku: `Sounds.play_on(self, &"roar")`.
 
