@@ -18,3 +18,7 @@ rest = 0.8
 xp = 2
 coins = Vector2i(1, 2)
 heart_chance = 0.15
+voice = &"slime"
+hurt_sound = &"squish"
+death_sound = &"slime_pop"
+pitch = 1.5

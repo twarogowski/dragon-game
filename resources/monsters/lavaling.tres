@@ -16,3 +16,6 @@ shot_every = 4.5
 shot_color = Color(1, 0.478, 0.118, 1)
 xp = 8
 coins = Vector2i(3, 6)
+voice = &"lava_growl"
+hurt_sound = &"stone_hit"
+death_sound = &"sizzle"

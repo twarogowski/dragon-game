@@ -36,6 +36,7 @@ func use(_rider: Rider) -> void:
 	if is_open:
 		return
 	is_open = true
-	Sounds.play_on(self, &"coins", 40.0, 0.0)
+	Sounds.play_on(self, &"chest", 40.0, -2.0)
+	Sounds.play_on(self, &"coins", 40.0, -4.0)
 	DustBurst.at(self, global_position + Vector3.UP * 0.9, 0.7, Color("ffd76a"))
 	dungeon.open_loot(loot)

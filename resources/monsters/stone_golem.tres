@@ -15,3 +15,6 @@ windup = 0.85
 rest = 1.2
 xp = 10
 coins = Vector2i(5, 9)
+voice = &"golem"
+hurt_sound = &"stone_hit"
+death_sound = &"rubble"

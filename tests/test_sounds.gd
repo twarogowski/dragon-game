@@ -67,7 +67,12 @@ func test_every_sound_named_in_game_has_a_file() -> void:
 	names.append_array(Ambience.LOUDNESS.keys())
 	names.append_array(DragonVoice.BREATHS.values())
 	var pattern := RegEx.create_from_string('(?:play_on|loop_on|announce|_cry)\\([^&\\n]*&"(\\w+)"')
-	for folder in ["", "audio/", "people/", "quests/", "wildlife/", "world/"]:
+	for kind in _monster_kinds():
+		names.append_array([kind.voice, kind.hurt_sound, kind.death_sound])
+	for kind in dungeon_kinds():
+		names.append_array([kind.ambience, kind.step_sound])
+	for folder in DirAccess.get_directories_at("res://scripts/") + PackedStringArray([""]):
+		folder += "/" if folder else ""
 		for file in DirAccess.get_files_at("res://scripts/" + folder):
 			if file.ends_with(".gd"):
 				var code := FileAccess.get_file_as_string("res://scripts/" + folder + file)
@@ -200,6 +205,53 @@ func test_steps_follow_the_ground() -> void:
 	rider.global_position.y = -0.5
 	check(voice.ground_sound() == &"step_water", "woda brzmi jak %s" % voice.ground_sound())
 	await _stop()
+
+
+func test_each_dungeon_has_its_own_floor_and_background() -> void:
+	await _start()
+	var dungeon: Dungeon = main.get_node("World/Dungeon")
+	var voice: RiderVoice = rider.get_node("Voice")
+	for title: String in ["CryptGate", "SunkenGate"]:
+		dungeon.enter(main.get_node("World/" + title))
+		await steps(3)
+		ambience.listen()
+		var kind := dungeon.kind
+		check(voice.ground_sound() == kind.step_sound, "złe kroki: %s" % voice.ground_sound())
+		check(_heard(kind.ambience) > 0.5, "cicho w lochu %s" % kind.title)
+		check(_heard(&"birds") == 0.0 and _heard(&"sea") == 0.0, "pod ziemią słychać wyspę")
+		dungeon.leave()
+	check(voice.ground_sound() == &"step_grass", "na trawie słychać kamień")
+	await _stop()
+
+
+func test_monsters_speak_with_their_own_voice() -> void:
+	await _start()
+	var voices: Array[StringName] = []
+	for kind in _monster_kinds():
+		if kind.resource_path.ends_with("slimelet.tres"):
+			continue  # mały szlam to ten sam szlam, tylko piszczy wyżej
+		check(kind.voice not in voices, "%s ma cudzy głos" % kind.title)
+		voices.append(kind.voice)
+		var place := Node3D.new()
+		main.get_node("World").add_child(place)
+		var monster := Monster.create(kind, 1)
+		place.add_child(monster)
+		monster.wake()
+		check(_playing(monster, kind.voice) == 1, "%s budzi się po cichu" % kind.title)
+		monster.take_hit(0.1)
+		check(_playing(monster, kind.hurt_sound) == 1, "nie słychać ciosu: %s" % kind.title)
+		monster.take_hit(999.0)
+		await steps(2)
+		check(_playing(place, kind.death_sound) >= 1, "%s znika bez dźwięku" % kind.title)
+		place.free()
+	await _stop()
+
+
+func _monster_kinds() -> Array[MonsterKind]:
+	var found: Array[MonsterKind] = []
+	for file in DirAccess.get_files_at("res://resources/monsters/"):
+		found.append(load("res://resources/monsters/" + file))
+	return found
 
 
 func test_animals_and_hunters_have_voices() -> void:

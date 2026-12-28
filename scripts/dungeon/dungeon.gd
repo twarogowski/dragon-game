@@ -58,9 +58,10 @@ func enter(new_gate: DungeonGate) -> void:
 		var spot := rooms[0].global_position + Vector3(-way.z, DROP_HEIGHT, way.x) * side
 		spot.y = global_position.y + DROP_HEIGHT
 		_move(party[i], Transform3D(Basis(Vector3.UP, atan2(-way.x, -way.z)), spot))
+		party[i].fighter.step_sound = kind.step_sound
 		party[i].fighter.enter()
 	_look_around(true)
-	Sounds.play_on(party[0], &"cold_wind", 40.0, -12.0)
+	Sounds.play_on(party[0], &"stone_door", 40.0, 0.0)
 	announced.emit(kind.title, 3.0)
 	entered.emit()
 

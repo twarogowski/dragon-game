@@ -491,11 +491,12 @@ weather = NodePath("../Weather")
 script = ExtResource("50")
 rider = NodePath("../Rider2")
 
-[node name="Ambience" type="Node" parent="World" node_paths=PackedStringArray("travellers", "weather", "day")]
+[node name="Ambience" type="Node" parent="World" node_paths=PackedStringArray("travellers", "weather", "day", "dungeon")]
 script = ExtResource("ambience")
 travellers = [NodePath("../Traveller1"), NodePath("../Traveller2")]
 weather = NodePath("../Weather")
 day = NodePath("../DayCycle")
+dungeon = NodePath("../Dungeon")
 
 [node name="IslanderVillage" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
 script = ExtResource("51")

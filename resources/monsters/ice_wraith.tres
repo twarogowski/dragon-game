@@ -16,3 +16,6 @@ windup = 0.6
 effect = &"frost"
 xp = 8
 coins = Vector2i(3, 6)
+voice = &"ghost"
+hurt_sound = &"ice_hit"
+death_sound = &"ice_break"
