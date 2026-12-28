@@ -45,7 +45,7 @@ static func cracked_panel(origin: Vector3, look: DungeonKind) -> ArrayMesh:
 	shell._tools[0].generate_normals()
 	var mesh := shell._tools[0].commit()
 	mesh = cracks.commit(mesh)
-	mesh.surface_set_material(0, material("masonry", look.wall_color))
+	mesh.surface_set_material(0, material(look.wall_texture, look.wall_color))
 	var dark := StandardMaterial3D.new()
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dark.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -234,8 +234,8 @@ func _finish(look: DungeonKind) -> StaticBody3D:
 		tool.generate_normals()
 		tool.index()
 		mesh = tool.commit(mesh)
-	mesh.surface_set_material(WALL, material("masonry", look.wall_color))
-	mesh.surface_set_material(FLOOR, material("flagstone", look.floor_color))
+	mesh.surface_set_material(WALL, material(look.wall_texture, look.wall_color))
+	mesh.surface_set_material(FLOOR, material(look.floor_texture, look.floor_color))
 	var body := StaticBody3D.new()
 	body.collision_layer = 1 | LAYER
 	var view := MeshInstance3D.new()

@@ -15,6 +15,16 @@ var doors: Array[Vector2i] = []
 var hidden_door := Vector2i.ZERO
 
 
+## Zamienia wystrój i potwory na te z danego lochu. Wywołaj przed dodaniem do sceny.
+func dress(look: DungeonKind) -> void:
+	for prop: DungeonProp in find_children("*", "DungeonProp"):
+		prop.model = look.props.get(prop.model, prop.model)
+	for spot: MonsterSpot in find_children("*", "MonsterSpot"):
+		spot.kind = look.monsters.get(spot.kind, spot.kind)
+	for spikes: Spikes in find_children("*", "Spikes"):
+		spikes.jet_color = look.jet_color
+
+
 ## Wywołaj po dodaniu do sceny.
 func build(look: DungeonKind) -> void:
 	var holes: Array[Rect2] = []

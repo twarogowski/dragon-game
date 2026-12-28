@@ -10,6 +10,7 @@ const TOGETHER := 9.0  # tak blisko muszą stać wszyscy
 
 
 func _ready() -> void:
+	add_to_group("dungeon_gate")
 	reach = 6.5
 	add_child(Prop.create(model, Vector3.ZERO, Color.WHITE))
 	for box: Array in [

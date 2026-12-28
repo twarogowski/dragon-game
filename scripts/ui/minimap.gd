@@ -9,6 +9,7 @@ const ON_DRAGON := 360.0
 const INK := Color(0.05, 0.08, 0.14, 0.9)
 const GOLD := Color("ffd35c")
 const TORCH := Color("ff8a2b")
+const GATE := Color("c08cff")
 const PAINT: Shader = preload("res://shaders/minimap.gdshader")
 
 var rider: Rider
@@ -63,6 +64,8 @@ func _collect() -> void:
 	marks.clear()
 	for merchant: Node3D in get_tree().get_nodes_in_group("merchant"):
 		_mark(&"shop", merchant.global_position, GOLD, false)
+	for gate: DungeonGate in get_tree().get_nodes_in_group("dungeon_gate"):
+		_mark(&"dungeon", gate.global_position, GATE, false)
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if not island.discovered:
 			_mark(&"unknown", island.global_position, Color.WHITE, true)
@@ -101,6 +104,11 @@ func _draw() -> void:
 			&"shop":
 				_dot(at, 6.0, mark.color)
 				_letter(at, "$", 11, INK)
+			&"dungeon":  # łuk bramy
+				var arch: Array[Vector2] = [
+					Vector2(-6, 7), Vector2(-6, -3), Vector2(0, -9), Vector2(6, -3), Vector2(6, 7)
+				]
+				_shape(at, arch, mark.color)
 			&"unknown":
 				_letter(at, "?", 20, mark.color, 6)
 			&"torch":

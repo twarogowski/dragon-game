@@ -48,10 +48,12 @@ func fit(hole: Rect2, new_look: DungeonKind) -> void:
 	_shape.shape = BoxShape3D.new()
 	_shape.shape.size = Vector3(size.x, THICK, size.y)
 	_shape.position.y = -THICK / 2
-	var stone := DungeonShell.material("flagstone", look.floor_color.darkened(0.12))
+	var stone := DungeonShell.material(look.floor_texture, look.floor_color.darkened(0.12))
 	stone.vertex_color_use_as_albedo = false
 	stone.uv1_triplanar = true
 	stone.uv1_scale = Vector3.ONE / DungeonShell.TILE
+	if look.pit_color.a > 0.0:
+		_fill_with_glow()
 	# Szpary między kawałkami zdradzają uważnym graczom, że to pułapka.
 	var cut := size * Vector2(randf_range(0.36, 0.64), randf_range(0.36, 0.64))
 	for i in 4:
@@ -67,6 +69,16 @@ func fit(hole: Rect2, new_look: DungeonKind) -> void:
 		part.position = Vector3(middle.x, -THICK / 2 - 0.01, middle.y)
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_slab.add_child(part)
+
+
+## Lawa albo świecąca woda na dnie.
+func _fill_with_glow() -> void:
+	var pool := MeshInstance3D.new()
+	pool.mesh = PlaneMesh.new()
+	pool.mesh.size = size
+	pool.material_override = SpellWave.glow(look.pit_color, look.pit_color.a)
+	pool.position.y = -DEPTH + 0.7
+	add_child(pool)
 
 
 func covers(point: Vector3, margin := 0.0) -> bool:

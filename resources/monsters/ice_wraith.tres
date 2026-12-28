@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MonsterKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/monster_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/icewraith.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+title = "Lodowy upiór"
+model = ExtResource("2")
+size = 1.05
+hover = 0.25
+paint = Color(0.498, 0.663, 0.788, 1)
+health = 2.5
+speed = 3.8
+windup = 0.6
+effect = &"frost"
+xp = 8
+coins = Vector2i(3, 6)

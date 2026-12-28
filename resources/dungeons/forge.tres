@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="DungeonKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_entrance.tscn" id="entrance"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_tombs.tscn" id="tombs"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_hall.tscn" id="hall"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_ruin.tscn" id="ruin"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_ossuary.tscn" id="ossuary"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_chapel.tscn" id="chapel"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_throne.tscn" id="throne"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_spikes.tscn" id="spikes"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_pits.tscn" id="pits"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_runes.tscn" id="runes"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_fires.tscn" id="fires"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_twins.tscn" id="twins"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_cage.tscn" id="cage"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_secret.tscn" id="secret"]
+[ext_resource type="Resource" path="res://resources/items/potion_jump.tres" id="potion_jump"]
+[ext_resource type="Resource" path="res://resources/items/potion_mana.tres" id="potion_mana"]
+[ext_resource type="Resource" path="res://resources/items/potion_speed.tres" id="potion_speed"]
+[ext_resource type="Resource" path="res://resources/items/sword_knight.tres" id="sword_knight"]
+[ext_resource type="Resource" path="res://resources/items/sword_rune.tres" id="sword_rune"]
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="item"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/forge_smithy.tscn" id="own"]
+[ext_resource type="Resource" path="res://resources/items/sword_flame.tres" id="own_sword"]
+[ext_resource type="Script" path="res://scripts/dungeon/monster_kind.gd" id="monster_kind"]
+[ext_resource type="PackedScene" path="res://assets/models/cryptpillar.glb" id="cryptpillar"]
+[ext_resource type="PackedScene" path="res://assets/models/lavapillar.glb" id="lavapillar"]
+[ext_resource type="PackedScene" path="res://assets/models/brokenpillar.glb" id="brokenpillar"]
+[ext_resource type="PackedScene" path="res://assets/models/lavabroken.glb" id="lavabroken"]
+[ext_resource type="PackedScene" path="res://assets/models/bonepile.glb" id="bonepile"]
+[ext_resource type="PackedScene" path="res://assets/models/coalheap.glb" id="coalheap"]
+[ext_resource type="PackedScene" path="res://assets/models/urns.glb" id="urns"]
+[ext_resource type="PackedScene" path="res://assets/models/smithtools.glb" id="smithtools"]
+[ext_resource type="PackedScene" path="res://assets/models/sarcophagus.glb" id="sarcophagus"]
+[ext_resource type="PackedScene" path="res://assets/models/anvil.glb" id="anvil"]
+[ext_resource type="PackedScene" path="res://assets/models/bonethrone.glb" id="bonethrone"]
+[ext_resource type="PackedScene" path="res://assets/models/cauldron.glb" id="cauldron"]
+[ext_resource type="Resource" path="res://resources/monsters/skeleton.tres" id="skeleton"]
+[ext_resource type="Resource" path="res://resources/monsters/bone_king.tres" id="bone_king"]
+[ext_resource type="Resource" path="res://resources/monsters/lavaling.tres" id="lavaling"]
+[ext_resource type="Resource" path="res://resources/monsters/magma_golem.tres" id="magma_golem"]
+
+[resource]
+script = ExtResource("1")
+id = &"forge"
+title = "Kuźnia ognia"
+goal = "Znajdźcie i pokonajcie\nMagmowego Golema."
+finish_text = "Magmowy Golem ostygł!"
+enter_text = "zejdź do kuźni"
+start_room = ExtResource("entrance")
+rooms = Array[PackedScene]([ExtResource("tombs"), ExtResource("hall"), ExtResource("ruin"), ExtResource("ossuary"), ExtResource("chapel"), ExtResource("spikes"), ExtResource("pits")])
+own_room = ExtResource("own")
+boss_room = ExtResource("throne")
+puzzle_rooms = Array[PackedScene]([ExtResource("runes"), ExtResource("fires")])
+duo_rooms = Array[PackedScene]([ExtResource("twins"), ExtResource("cage")])
+secret_room = ExtResource("secret")
+wall_texture = "masonry"
+floor_texture = "flagstone"
+props = Dictionary[PackedScene, PackedScene]({
+ExtResource("cryptpillar"): ExtResource("lavapillar"),
+ExtResource("brokenpillar"): ExtResource("lavabroken"),
+ExtResource("bonepile"): ExtResource("coalheap"),
+ExtResource("urns"): ExtResource("smithtools"),
+ExtResource("sarcophagus"): ExtResource("anvil"),
+ExtResource("bonethrone"): ExtResource("cauldron")
+})
+monsters = Dictionary[ExtResource("monster_kind"), ExtResource("monster_kind")]({
+ExtResource("skeleton"): ExtResource("lavaling"),
+ExtResource("bone_king"): ExtResource("magma_golem")
+})
+jet_color = Color(1, 0.42, 0.1, 1)
+pit_color = Color(1, 0.35, 0.07, 1)
+wall_color = Color(0.62, 0.5, 0.47, 1)
+floor_color = Color(0.6, 0.5, 0.48, 1)
+torch_color = Color(1, 0.42, 0.14, 1)
+ambient = Color(0.6, 0.35, 0.28, 1)
+fog = Color(0.07, 0.025, 0.015, 1)
+reward_xp = 160
+reward_coins = 110
+chest_coins = Vector2i(15, 30)
+potions = Array[ExtResource("item")]([ExtResource("potion_speed"), ExtResource("potion_jump"), ExtResource("potion_mana")])
+swords = Array[ExtResource("item")]([ExtResource("own_sword"), ExtResource("sword_knight"), ExtResource("sword_rune")])
+secret_coins = 90

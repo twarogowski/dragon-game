@@ -55,9 +55,9 @@ func change_model(new_model: Node3D) -> void:
 	_paint()
 
 
-## Bez podanego czasu efekt trwa tyle, ile zwykle.
-func apply(id: StringName, seconds: float = 0.0) -> void:
-	if not (allowed or always) or not DURATION.has(id):
+## Bez podanego czasu efekt trwa tyle, ile zwykle. by_monster: działa też bez walki między graczami.
+func apply(id: StringName, seconds: float = 0.0, by_monster := false) -> void:
+	if not (allowed or always or by_monster) or not DURATION.has(id):
 		return
 	if id == &"lightning":
 		if _shock_rest > 0.0:

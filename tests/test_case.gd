@@ -24,3 +24,11 @@ func set_key(key: Key, pressed: bool) -> void:
 	event.pressed = pressed
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
+
+
+## Opisy wszystkich lochów z resources/dungeons/.
+static func dungeon_kinds() -> Array[DungeonKind]:
+	var found: Array[DungeonKind] = []
+	for file in ResourceLoader.list_directory("res://resources/dungeons/"):
+		found.append(load("res://resources/dungeons/" + file))
+	return found

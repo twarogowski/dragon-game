@@ -711,6 +711,39 @@ def masonry() -> str:
     return _stones("masonry", edge, rng.random((rows, cols))[row, cell], 304, 0.014)
 
 
+def icewall() -> str:
+    """Lity lód: gładkie tafle, białe pęknięcia i pęcherzyki powietrza."""
+    u, v = U + (noise(321, 1, 5) - 0.5) * 0.12, V + (noise(322, 1, 5) - 0.5) * 0.12
+    f1, f2, cell, _, _ = voronoi(323, 3, 3, u, v, 0.8)
+    level = np.random.default_rng(324).random(9)[cell]
+    rim = smooth(0.045, 0.0, (f2 - f1) / 6)
+    veins = smooth(0.03, 0.0, np.abs(noise(325, 2, 30, 1.6) - 0.5)) * smooth(0.4, 0.65, noise(326, 1, 5))
+    bubbles = smooth(0.72, 0.84, noise(327, 20, 120, 0.9)) * 0.5
+    t = np.clip(0.28 + level * 0.3 + (noise(328, 1, 40, 1.4) - 0.5) * 0.7 + rim * 0.5 + veins * 0.4 + bubbles * 0.25, 0, 1)
+    h = level * 0.3 - rim * 0.3 - veins * 0.1 + noise(329, 1, 12) * 0.3
+    return finish("icewall", ramp(t, "25527a", "5b9cc4", "a5d6ea", "f2fcff"), h, 0.05, light=0.5, only="albedo")
+
+
+def rootwall() -> str:
+    """Stary mur świątyni porośnięty mchem; w szczelinach biegną korzenie."""
+    rows, cols = 4, 3
+    rng = np.random.default_rng(331)
+    y = (V + (noise(332, 1, 5) - 0.5) * 0.03) * rows
+    row = np.floor(y).astype(int) % rows
+    x = ((U + (row % 2) / (2 * cols) + (noise(333, 1, 5) - 0.5) * 0.02) % 1) * cols
+    side, up = np.abs(x - np.round(x)) / cols, np.abs(y - np.round(y)) / rows
+    level = rng.random((rows, cols))[row, np.floor(x).astype(int) % cols]
+    stone = smooth(0, 0.016, np.minimum(side, up) + (noise(334, 6, 90, 1.1) - 0.5) * 0.014)
+    moss = smooth(0.46, 0.62, noise(335, 2, 60, 1.2) + (1 - stone) * 0.16)
+    root = smooth(0.022, 0.006, np.abs(noise(336, 2, 14, 2.0) - 0.5)) * smooth(0.42, 0.55, noise(337, 1, 4))
+    grain = (noise(338, 3, 120, 1.0) - 0.5) * 0.5
+    color = ramp(np.clip(0.14 + stone * (0.4 + level * 0.3) + grain, 0, 1), "2b2a24", "6b6858", "a19c84", "cdc8ab")
+    color = mix(color, ramp(np.clip(0.5 + grain * 1.6, 0, 1), "1f3512", "41621f", "7c9a3c"), moss * 0.85)
+    color = mix(color, ramp(np.clip(0.5 + grain, 0, 1), "3a2616", "6a4a2c", "94714a"), root)
+    h = stone * (0.55 + level * 0.25) + moss * 0.15 + root * 0.5 + grain * 0.1
+    return finish("rootwall", color, h, 0.05, light=0.5, only="albedo")
+
+
 def flagstone() -> str:
     """Posadzka z wydeptanych płyt o nieregularnych kształtach."""
     u, v = U + (noise(311, 1, 6) - 0.5) * 0.05, V + (noise(312, 1, 6) - 0.5) * 0.05
@@ -721,7 +754,7 @@ def flagstone() -> str:
 MATERIALS = {
     f.__name__: f
     for f in (grass, meadow, rock, cliff, basalt, sand, snow, litter, water, ocean, foam, thatch, planks, tapa, cloth, leather,
-              bark, bark_birch, bark_palm, bark_pine, leaves, needles, blade, sprigs, masonry, flagstone, fur, feathers, shell, hide,
+              bark, bark_birch, bark_palm, bark_pine, leaves, needles, blade, sprigs, masonry, flagstone, icewall, rootwall, fur, feathers, shell, hide,
               dragon_red, dragon_blue)
 }
 

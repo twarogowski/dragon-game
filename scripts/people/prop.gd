@@ -18,7 +18,10 @@ const COLORS: Dictionary[String, Color] = {
 	"fish": Color("c9a98c"),
 	"turf": Color("8f9a5c"),
 	"gold": Color("e8b23c"),
+	"lava": Color("ff5a12"),
+	"ice": Color("a9dcf2"),
 }
+const GLOW: Dictionary[String, float] = {"flame": 1.6, "rune": 0.9, "lava": 0.75, "ice": 0.12}
 const TEXTURES: Dictionary[String, String] = {
 	"wood": "bark",
 	"plank": "planks",
@@ -27,7 +30,8 @@ const TEXTURES: Dictionary[String, String] = {
 	"turf": "meadow",
 	"snow": "snow",
 	"leaf": "blade",
-	"fish": "hide"
+	"fish": "hide",
+	"ice": "icewall",
 }
 
 static var _painted: Dictionary[String, StandardMaterial3D] = {}
@@ -81,13 +85,13 @@ static func _material(slot: String, paint: Color, tapa: bool) -> StandardMateria
 		material.albedo_color = COLORS[slot]
 	if TEXTURES.has(slot):
 		material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % TEXTURES[slot])
-	if slot in ["flame", "rune"]:
+	if GLOW.has(slot):
 		material.emission_enabled = true
 		material.emission = COLORS[slot]
-		material.emission_energy_multiplier = 1.6 if slot == "flame" else 0.9
+		material.emission_energy_multiplier = GLOW[slot]
 	if slot in ["water", "iron", "gold"]:
 		material.roughness = 0.25
-	if slot not in ["flame", "rune"]:
+	if slot not in ["flame", "rune", "lava"]:
 		material.albedo_color *= Color(1.15, 1.15, 1.15)  # wyrównuje cienie z wierzchołków
 	_painted[key] = material
 	return material

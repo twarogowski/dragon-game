@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="MonsterKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/monster_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/spiderqueen.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/dungeon/spider_model.gd" id="motion"]
+[ext_resource type="Resource" path="res://resources/monsters/cave_spider.tres" id="minion"]
+
+[resource]
+script = ExtResource("1")
+title = "Królowa Pająków"
+model = ExtResource("2")
+motion = ExtResource("motion")
+size = 2.0
+paint = Color(0.416, 0.145, 0.251, 1)
+health = 22.0
+speed = 3.2
+reach = 2.8
+windup = 0.7
+rest = 1.1
+sight = 14.0
+shot_every = 4.0
+shot_color = Color(0.722, 1, 0.416, 1)
+is_boss = true
+slam_color = Color(0.722, 1, 0.416, 1)
+minion = ExtResource("minion")
+minion_count = 3
+xp = 60
+coins = Vector2i(30, 45)
+heart_chance = 0.0

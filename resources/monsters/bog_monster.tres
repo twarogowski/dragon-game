@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MonsterKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/monster_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/bogmonster.glb" id="2"]
+[ext_resource type="Resource" path="res://resources/monsters/slime.tres" id="minion"]
+
+[resource]
+script = ExtResource("1")
+title = "Bagienny Potwór"
+model = ExtResource("2")
+size = 1.85
+paint = Color(0.753, 0.224, 0.169, 1)
+health = 28.0
+speed = 2.3
+reach = 2.8
+windup = 0.9
+rest = 1.2
+sight = 14.0
+shot_every = 6.0
+shot_color = Color(0.561, 0.863, 0.29, 1)
+is_boss = true
+slam_color = Color(0.608, 0.91, 0.416, 1)
+minion = ExtResource("minion")
+xp = 60
+coins = Vector2i(30, 45)
+heart_chance = 0.0

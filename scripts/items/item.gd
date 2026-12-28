@@ -33,6 +33,8 @@ const DRAGON_SLOTS: Array[Slot] = [Slot.SADDLE, Slot.ARMOR]
 @export var color: Color = Color.WHITE
 ## Tyle razy mocniej niż zwykły miecz uderza ten przedmiot.
 @export_range(1, 5) var sword_power: float = 1.0
+## Na tyle sekund zamraża trafionego potwora.
+@export_range(0, 5) var sword_chill: float = 0.0
 
 
 func sell_price() -> int:
