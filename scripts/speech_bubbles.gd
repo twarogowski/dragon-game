@@ -1,6 +1,7 @@
 class_name SpeechBubbles
 extends Control
-## Dymki nad głowami mówiących mieszkańców, na ekranie jednego gracza.
+## Dymki nad głowami mówiących mieszkańców i zwierząt, na ekranie jednego gracza.
+## Mówi każdy z grupy „speaker”: ma tekst speech i metodę speech_point().
 
 const MAX_BUBBLES := 6
 const HEARING := 38.0  # z tylu metrów widać dymek
@@ -28,27 +29,27 @@ func count() -> int:
 
 
 func _collect() -> void:
-	var speakers: Array[Villager] = []
-	for person in get_tree().get_nodes_in_group("person"):
-		var villager := person as Villager
-		if villager == null or villager.speech == "":
+	var speakers: Array[Node] = []
+	for speaker in get_tree().get_nodes_in_group("speaker"):
+		if speaker.speech == "":
 			continue
-		var point := villager.speech_point()
+		var point: Vector3 = speaker.speech_point()
 		if (
 			camera.global_position.distance_to(point) < HEARING
 			and camera.is_position_in_frustum(point)
 		):
-			speakers.append(villager)
+			speakers.append(speaker)
 	var eye := camera.global_position
 	speakers.sort_custom(
-		func(a: Villager, b: Villager) -> bool:
-			return eye.distance_to(a.global_position) < eye.distance_to(b.global_position)
+		func(a: Node, b: Node) -> bool:
+			return eye.distance_to(a.speech_point()) < eye.distance_to(b.speech_point())
 	)
 	var view := camera.get_viewport().get_visible_rect().size
-	for villager: Villager in speakers.slice(0, MAX_BUBBLES):
-		var tip := camera.unproject_position(villager.speech_point()) / view * size
-		var far := eye.distance_to(villager.global_position)
-		_add(villager.speech, tip, clampi(int(remap(far, 6.0, HEARING, 19.0, 13.0)), 13, 19))
+	for speaker in speakers.slice(0, MAX_BUBBLES):
+		var point: Vector3 = speaker.speech_point()
+		var tip := camera.unproject_position(point) / view * size
+		var far := eye.distance_to(point)
+		_add(speaker.speech, tip, clampi(int(remap(far, 6.0, HEARING, 19.0, 13.0)), 13, 19))
 
 
 func _add(text: String, tip: Vector2, font_size: int) -> void:

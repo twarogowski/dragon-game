@@ -33,3 +33,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Więcej przyrody: rzeki z wodospadami, lawa płynąca do morza, czarna plaża, rafa koralowa, kwitnące drzewa, paprocie, trawa 3D, bazaltowe kolumny, jaskinia lodowa, maskonury i wieloryby.
 - Wioski mają różne domy: dom wodza, okrągłe chatki i domy z darni.
 - Przywoływanie smoka: gwizdnięcie klawiszem R lub I sprawia, że oswojony smok przylatuje i ląduje obok jeźdźca.
+- Dzikie zwierzęta: wilki polujące stadem i wyjące nocą, niedźwiedzie brunatne, lisy rude i polarne. Drapieżniki najpierw ostrzegają, a wszystkie nowe zwierzęta lądowe boją się smoków.
+- Ptaki na niebie: szybujące orły, klucze gęsi i małe kolorowe ptaki. Żaden nie przelatuje już przez góry.

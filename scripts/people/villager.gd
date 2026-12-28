@@ -45,6 +45,7 @@ func setup(home: Village, index: int) -> void:
 	collision_layer = 1
 	collision_mask = 0
 	add_to_group("person")
+	add_to_group("speaker")
 	add_to_group("power_target")
 	is_warrior = index < culture.warriors
 	var scene := culture.warrior if is_warrior else culture.models[index % culture.models.size()]
