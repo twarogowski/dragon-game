@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="Culture" format=3]
+
+[ext_resource type="Script" path="res://scripts/people/culture.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rider_look.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/people/village_item.gd" id="item"]
+[ext_resource type="PackedScene" path="res://assets/models/archery.glb" id="archery"]
+[ext_resource type="PackedScene" path="res://assets/models/elf.glb" id="elf"]
+[ext_resource type="PackedScene" path="res://assets/models/elf_woman.glb" id="elf_woman"]
+[ext_resource type="PackedScene" path="res://assets/models/elflamp.glb" id="elflamp"]
+[ext_resource type="PackedScene" path="res://assets/models/glowgarden.glb" id="glowgarden"]
+[ext_resource type="PackedScene" path="res://assets/models/moonwell.glb" id="moonwell"]
+[ext_resource type="PackedScene" path="res://assets/models/roothouse.glb" id="roothouse"]
+[ext_resource type="PackedScene" path="res://assets/models/treehouse.glb" id="treehouse"]
+[ext_resource type="Resource" path="res://resources/people/elf_1.tres" id="elf_1"]
+[ext_resource type="Resource" path="res://resources/people/elf_2.tres" id="elf_2"]
+[ext_resource type="Resource" path="res://resources/people/elf_3.tres" id="elf_3"]
+[ext_resource type="Resource" path="res://resources/people/elf_4.tres" id="elf_4"]
+
+[sub_resource type="Resource" id="i_moonwell"]
+script = ExtResource("item")
+model = ExtResource("moonwell")
+size = Vector3(4, 1, 4)
+room = 3.2
+near = 0.35
+far = 0.65
+
+[sub_resource type="Resource" id="i_archery"]
+script = ExtResource("item")
+model = ExtResource("archery")
+count = 2
+size = Vector3(1.4, 2, 1)
+room = 1.8
+near = 0.6
+far = 1.2
+
+[sub_resource type="Resource" id="i_elflamp"]
+script = ExtResource("item")
+model = ExtResource("elflamp")
+count = 7
+room = 1.0
+near = 0.25
+far = 1.0
+facing = 2
+
+[sub_resource type="Resource" id="i_glowgarden"]
+script = ExtResource("item")
+model = ExtResource("glowgarden")
+count = 5
+room = 1.7
+near = 0.35
+far = 1.25
+facing = 2
+
+[sub_resource type="Resource" id="k_treehouse"]
+script = ExtResource("item")
+model = ExtResource("treehouse")
+size = Vector3(3, 12, 3)
+
+[resource]
+script = ExtResource("1")
+id = &"elves"
+title = "Elfy"
+models = Array[PackedScene]([ExtResource("elf"), ExtResource("elf_woman")])
+looks = Array[ExtResource("2")]([ExtResource("elf_1"), ExtResource("elf_2"), ExtResource("elf_3"), ExtResource("elf_4")])
+paint = Color(0.5, 0.36, 0.72, 1)
+greetings = PackedStringArray("Witaj, przyjacielu lasu!", "Niech liście ci szumią!", "Gwiazdy przyniosły gościa!", "Stąpasz ciszej niż pantera!")
+party = PackedStringArray("♪ ♫ ♪", "Posłuchajcie, drzewa śpiewają!", "Ile dziś gwiazd!", "Zatańczmy pod księżycem!")
+victory = PackedStringArray("Las nas obronił!")
+stories = PackedStringArray("Nasze domy rosną razem z drzewami. Mój ma już trzysta lat i nowy pokój!", "W księżycowym źródle nocą widać gwiazdy, nawet gdy pada.", "Pantera nie jest zła. Po prostu nie lubi, gdy ktoś jej depcze po ogonie.", "Raz elf wygrał z krasnoludem w skokach. Krasnolud twierdzi, że to były zawody w piciu soku.", "Świecących grzybów nie jemy. Kto zje, ten świeci przez tydzień!", "Smok, który ufa jeźdźcowi, leci równo z jego oddechem.", "Żyjemy tak długo, że urodziny robimy raz na dziesięć lat. Ale za to jaki tort!", "Na Jesiennej Wyspie mieszkają krasnoludy. Marudzą, ale mają złote serca.")
+talks = PackedStringArray("Znowu zgubiłeś strzałę?|Nie zgubiłem. Las ją pożyczył.", "Która to była godzina?|Chyba wtorek.", "Umyłeś uszy?|Wiesz, ile to przy takich uszach roboty?", "Słyszysz tę papugę?|Tak. Mówi, że fałszujesz.", "Kto zapalił wszystkie lampiony?|Świetliki. Przegrały zakład.", "Trafisz w środek tarczy?|Z zamkniętymi oczami. Tylko schowaj się za drzewo!", "Twój dom znów urósł?|O całe piętro! Schodów mi brakuje.", "Ile masz lat?|Dwieście. Ale czuję się na sto pięćdziesiąt!")
+house = ExtResource("roothouse")
+house_size = Vector3(5, 5, 5)
+other_houses = Array[ExtResource("item")]([SubResource("k_treehouse")])
+items = Array[ExtResource("item")]([SubResource("i_moonwell"), SubResource("i_archery"), SubResource("i_elflamp"), SubResource("i_glowgarden")])

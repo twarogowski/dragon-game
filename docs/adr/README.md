@@ -14,3 +14,4 @@ Każdy ADR zawiera status, datę, kontekst, decyzję, odrzucone opcje i konsekwe
 | [0007](0007-przedmioty-i-czary-jako-zasoby.md) | Przedmioty i czary jako zasoby, jedna waluta | Przyjęta |
 | [0008](0008-zapis-gry-w-json.md) | Zapis gry w pliku JSON, osobny dla każdego świata | Przyjęta |
 | [0009](0009-ciagla-skora-na-szkielecie.md) | Postacie, smoki i zwierzęta jako ciągła skóra na szkielecie | Przyjęta |
+| [0010](0010-rasa-jako-zasob-z-mala-premia.md) | Rasa jako zasób: wygląd i mała premia | Przyjęta |

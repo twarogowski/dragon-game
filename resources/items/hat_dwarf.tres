@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/hat_dwarf.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+id = &"hat_dwarf"
+title = "Hełm krasnoluda"
+hint = "Tak twardy, że spadł na niego kamień i to kamień pękł."
+price = 65
+slot = 1
+bonuses = Dictionary[StringName, int]({
+&"strength": 1,
+&"endurance": 2
+})
+model = ExtResource("model")
+color = Color(0.6, 0.2, 0.15, 1)

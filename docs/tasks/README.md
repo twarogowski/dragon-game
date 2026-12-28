@@ -40,3 +40,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-033 | Minimapa, którą każdy gracz może schować | 1 | T-028, T-032 | Zrobione |
 | T-034 | Smoki i postacie z jednej ciągłej skóry zamiast segmentów | 1 | T-008, T-031 | Zrobione |
 | T-035 | Zwierzęta z jednej ciągłej skóry, zginane łapy, skrzydła i ogony | 1 | T-034 | Zrobione |
+| T-036 | Elfy i krasnoludy: wioski, sklepy i wybór rasy dla każdego gracza | 1 | T-017, T-031, T-034 | Zrobione |

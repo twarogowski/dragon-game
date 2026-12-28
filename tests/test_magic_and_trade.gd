@@ -244,7 +244,7 @@ func test_coins_come_from_rings_and_quests() -> void:
 func test_every_shop_stands_on_free_dry_land_and_keeps_peace() -> void:
 	await _start()
 	var merchants := tree.get_nodes_in_group("merchant")
-	check(merchants.size() == 3, "sprzedawców jest %d" % merchants.size())
+	check(merchants.size() == 5, "sprzedawców jest %d" % merchants.size())
 	for merchant: Merchant in merchants:
 		var isle: Island
 		for one: Island in tree.get_nodes_in_group("island"):

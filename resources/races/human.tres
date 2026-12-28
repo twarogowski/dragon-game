@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Race" format=3]
+
+[ext_resource type="Script" path="res://scripts/rpg/race.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rider_look.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/rider.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/riders/human_red.tres" id="look1"]
+[ext_resource type="Resource" path="res://resources/riders/human_blue.tres" id="look2"]
+
+[resource]
+script = ExtResource("1")
+id = &"human"
+title = "Człowiek"
+hint = "Szybko się uczy: zdobywa trochę więcej doświadczenia."
+model = ExtResource("model")
+looks = Array[ExtResource("2")]([ExtResource("look1"), ExtResource("look2")])
+experience = 1.15

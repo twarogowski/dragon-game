@@ -33,6 +33,7 @@ var _selected: int = 0
 var _toast_tween: Tween
 var _bag := BagPanel.new()
 var _map := Minimap.new()
+var _races := RacePanel.new()
 
 @onready var _help: Label = $Help
 @onready var _bars: Dictionary[Growth, Array] = {
@@ -64,6 +65,9 @@ func _ready() -> void:
 	add_child(_map)
 	_build_sheet()
 	_build_bag()
+	_races.profile = profile
+	add_child(_races)
+	profile.race_changed.connect(_refresh)
 	for growth: Growth in _bars:
 		growth.changed.connect(_refresh)
 		growth.leveled_up.connect(_on_leveled_up.bind(growth))
@@ -100,6 +104,11 @@ func _process(_delta: float) -> void:
 	_power.text = "%s  moc: %s" % [power_key, rider.dragon.breath.label]
 	_power.modulate = rider.dragon.breath.color.lightened(0.35)
 	_show_magic()
+	for label: Label in [_help, _quest, _prompt, _toast]:
+		label.visible = not _races.visible
+	if _races.visible:
+		_use_races()
+		return
 	if controls.just_pressed(&"sheet"):
 		if _bag.visible:
 			_close_bag()
@@ -122,6 +131,28 @@ func _process(_delta: float) -> void:
 		_refresh()
 	if controls.just_pressed(&"fire") or controls.just_pressed(&"right"):
 		_rows[_selected].growth.raise(_rows[_selected].id)
+
+
+## Otwiera wybór rasy. Jeździec odwraca się przodem do kamery, żeby było go widać.
+func choose_race() -> void:
+	if _bag.visible:
+		_bag.close()
+	if is_sheet_open:
+		_toggle_sheet()
+	rider.resting = true
+	_races.open("%s wybiera, %s zatwierdza." % [up_down_keys, right_key])
+
+
+func _use_races() -> void:
+	rider.model.rotation.y = 0.0 if rider.mount else PI
+	var step := int(controls.just_pressed(&"back")) - int(controls.just_pressed(&"forward"))
+	if step != 0:
+		_races.pick(step)
+	var is_done := controls.just_pressed(&"right") or controls.just_pressed(&"fire")
+	if (is_done or controls.just_pressed(&"sheet")) and not _races.is_fresh():
+		_races.hide()
+		rider.model.rotation.y = 0.0
+		rider.resting = false
 
 
 func _build_bag() -> void:
@@ -170,6 +201,7 @@ func _show_magic() -> void:
 	_spell.visible = on_foot
 	_mana.visible = on_foot
 	if on_foot:
+		_mana.max_value = rider.magic.max_mana()
 		_mana.value = rider.magic.mana
 		_spell.text = "%s  czar: %s" % [cast_key, spell.title]
 		if rider.magic.spells().size() > 1:
@@ -289,7 +321,7 @@ func _refresh() -> void:
 		waiting += growth.points
 		_headers[growth].text = (
 			"%s   poziom %d   wolne punkty: %d"
-			% [growth.sheet.title.to_upper(), growth.level, growth.points]
+			% [_full_title(growth).to_upper(), growth.level, growth.points]
 		)
 	_fish.text = "Ryby: %d" % profile.fish
 	_coins.text = "Monety: %d" % profile.bag.coins
@@ -321,6 +353,13 @@ func _refresh() -> void:
 	hint.text = (
 		"%s\n%s\n%s otwiera plecak." % [row.growth.sheet.find(row.id).hint, sheet_help, left_key]
 	)
+
+
+## Na karcie jeźdźca widać też jego rasę.
+func _full_title(growth: Growth) -> String:
+	if growth == profile.rider and profile.race:
+		return "%s: %s" % [growth.sheet.title, profile.race.title]
+	return growth.sheet.title
 
 
 func _on_leveled_up(level: int, growth: Growth) -> void:

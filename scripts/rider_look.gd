@@ -33,6 +33,13 @@ const TEXTURE_LIGHT := 1.25  # wyrównuje przyciemnienie z tekstury
 var white := Color("f4f1ea")
 
 
+## Zdejmuje strój z modelu, który zaraz zniknie. Bez tego silnik zgłasza brak materiałów.
+static func take_off(model: Node3D) -> void:
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			part.set_surface_override_material(i, null)
+
+
 func apply_to(model: Node3D) -> void:
 	model.scale = Vector3(width, height, width)
 	var materials: Dictionary[String, StandardMaterial3D] = {}

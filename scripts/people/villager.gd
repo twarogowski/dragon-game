@@ -299,8 +299,13 @@ func _greet(guest: Rider) -> void:
 	if guest in _met or guest.profile == null:
 		return
 	_met.append(guest)
-	guest.profile.fish += 1
-	say("%s Masz rybę!" % _pick(culture.greetings), 3.5)
+	var gift := "Masz rybę!"
+	if culture.gift_coins > 0:
+		guest.profile.bag.coins += culture.gift_coins
+		gift = "Masz trochę złota!"
+	else:
+		guest.profile.fish += 1
+	say("%s %s" % [_pick(culture.greetings), gift], 3.5)
 
 
 func _flee_from(danger: Vector3) -> void:
@@ -329,7 +334,7 @@ func _act(delta: float) -> void:
 		State.PARTY:
 			if _walk_to(_goal, WALK, 0.6):
 				_look_at(village.fire_position())
-				model.gesture = &"cheer" if culture.hostile else &"hula"
+				model.gesture = culture.dance
 				if _speech_time < -5.0 and randf() < delta * 0.25:
 					say(_pick(culture.party))
 		State.GREET:

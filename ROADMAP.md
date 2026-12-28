@@ -8,7 +8,7 @@ Założenia przyjęte 2026-12-27:
 - **Strefy klimatyczne:** różne krainy, każda z własnym wyglądem i pogodą.
 - **Latające wyspy:** siedliska dzikich smoków.
 - **Więcej wysp:** jest ich sześć: startowa, wulkaniczna, lodowa, jesienna, dżungla i bagienna. Kolejne mogą leżeć dalej. Kształt każdej można wylosować z seeda.
-- **Rasy:** ludzie, elfy i krasnoludy.
+- **Rasy:** ludzie, elfy i krasnoludy. Różnią się wyglądem i małą premią, a żadna nie jest wyraźnie lepsza. Elfy mieszkają w dżungli, krasnoludy na Jesiennej Wyspie.
 - **Magia:** czarodzieje i czary. Czarować może każdy jeździec, który nauczy się tego od czarodzieja.
 - **Dzikie zwierzęta.** Na razie nie da się ich oswajać, oswajamy tylko smoki.
 - **Waluta:** na razie jedna, złote monety, ważna na wszystkich wyspach. Inne waluty mogą dojść później.
@@ -50,7 +50,7 @@ Etapy nie mają dat. Kolejność etapów 2–5 potwierdzamy po zagraniu w poprze
 
 **Teraz: etap 0.** Szczegóły etapu 1: [plan](docs/plans/2026-12-26-smocza-wyspa.review.md).
 
-Część założeń z etapów 3 i 4 powstała wcześniej, już w etapie 1: dwie strefy klimatyczne (tropiki i lód), ich mieszkańcy oraz dzikie zwierzęta. To samo dotyczy pierwszej waluty i zapisu gry (etap 2), handlu (etap 3) i pierwszych czarów (etap 5).
+Część założeń z etapów 3 i 4 powstała wcześniej, już w etapie 1: dwie strefy klimatyczne (tropiki i lód), ich mieszkańcy oraz dzikie zwierzęta. To samo dotyczy wyboru rasy, pierwszej waluty i zapisu gry (etap 2), handlu (etap 3) i pierwszych czarów (etap 5).
 
 ## Co uwzględniamy już teraz
 Żeby późniejsze etapy nie wymagały przebudowy:
@@ -62,7 +62,6 @@ Część założeń z etapów 3 i 4 powstała wcześniej, już w etapie 1: dwie 
 - **Wygląd smoka:** typ, moc, skóra i budowa ciała są od siebie niezależne, żeby dało się je dowolnie łączyć.
 
 ## Do ustalenia
-- Czym różnią się rasy: tylko wyglądem czy też umiejętnościami?
 - Czy oprócz złotych monet potrzebne są inne waluty?
 - Ile dokładnie mocy może mieć jeden smok i jak się je zdobywa?
 - Co się dzieje ze smokiem trafionym mocą drugiego gracza i czy da się to wyłączyć?

@@ -25,8 +25,7 @@ var _parts: Array[MeshInstance3D] = []
 func _ready() -> void:
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	for node in model.find_children("*", "MeshInstance3D", true, false):
-		_parts.append(node)
+	change_model(model)
 
 
 func _physics_process(delta: float) -> void:
@@ -45,6 +44,15 @@ func _exit_tree() -> void:
 	for part in _parts:
 		if is_instance_valid(part):
 			part.material_overlay = null
+
+
+## Przenosi efekty na nowy model, na przykład po zmianie rasy.
+func change_model(new_model: Node3D) -> void:
+	for part in _parts:
+		part.material_overlay = null
+	model = new_model
+	_parts.assign(model.find_children("*", "MeshInstance3D", true, false))
+	_paint()
 
 
 ## Bez podanego czasu efekt trwa tyle, ile zwykle.

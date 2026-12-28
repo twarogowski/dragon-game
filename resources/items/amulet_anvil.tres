@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/amulet.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+id = &"amulet_anvil"
+title = "Amulet kowadła"
+hint = "Rozgrzewa się, gdy biegniesz."
+price = 70
+slot = 3
+bonuses = Dictionary[StringName, int]({
+&"endurance": 3
+})
+model = ExtResource("model")
+color = Color(0.85, 0.35, 0.12, 1)

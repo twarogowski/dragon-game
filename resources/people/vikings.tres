@@ -88,6 +88,7 @@ title = "Wikingowie"
 models = Array[PackedScene]([ExtResource("3")])
 looks = Array[ExtResource("2")]([ExtResource("4"), ExtResource("5"), ExtResource("6")])
 hostile = true
+dance = &"cheer"
 music = &"drums"
 shout_sound = &"viking_shout"
 victory_sound = &"laugh"

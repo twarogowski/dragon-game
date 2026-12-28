@@ -76,8 +76,8 @@ class Part:
                 under = belly and abs((k + 0.5) / sides - 0.5) < 0.17
                 self.face([a + k, a + n, b + n, b + k],
                           [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], "belly" if under else mat)
-        for start, order in ((base, range(sides)),
-                             (base + (len(rings) - 1) * sides, reversed(range(sides)))):
+        for start, order in ((base, reversed(range(sides))),
+                             (base + (len(rings) - 1) * sides, range(sides))):
             # Zaślepki też potrzebują sensownych UV, inaczej mapa normalnych daje czarne plamy.
             uv = [(0.05 * cos(2 * pi * k / sides), 0.05 * sin(2 * pi * k / sides)) for k in range(sides)]
             order = list(order)

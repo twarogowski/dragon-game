@@ -5,7 +5,6 @@ extends Node
 const RIDER_PLACES: Dictionary[Item.Slot, StringName] = {
 	Item.Slot.HAT: &"Head", Item.Slot.AMULET: &"Torso"
 }
-const HAT_FIT := Vector3(1.1, 1.0, 1.1)  # tyle luzu, żeby włosy nie przebijały czapki
 
 @export var rider: Rider
 
@@ -19,7 +18,18 @@ func _ready() -> void:
 		if not rider.dragon.is_node_ready():
 			await rider.dragon.ready
 		rider.profile.bag.changed.connect(_refresh)
+		rider.model_changed.connect(_dress_again)
 		_refresh()
+
+
+## Nowy model jest goły, więc wszystko trzeba założyć jeszcze raz.
+func _dress_again() -> void:
+	for parts: Array in _shown.values():
+		for part: Node in parts:
+			part.queue_free()
+	_shown.clear()
+	_worn.clear()
+	_refresh()
 
 
 func _refresh() -> void:
@@ -47,8 +57,9 @@ func _put_on(item: Item) -> Array[Node3D]:
 			parts.append(_attach(item.head_model, rider.dragon.model.place(&"Head"), item.color))
 	else:
 		var view := _attach(item.model, rider.model.place(RIDER_PLACES[item.slot]), item.color)
-		if item.slot == Item.Slot.HAT:
-			view.scale = HAT_FIT
+		if rider.race:
+			var is_hat := item.slot == Item.Slot.HAT
+			view.scale = rider.race.hat_fit if is_hat else rider.race.amulet_fit
 		parts.append(view)
 	return parts
 

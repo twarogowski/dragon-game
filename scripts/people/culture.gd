@@ -12,6 +12,10 @@ extends Resource
 @export var greetings: PackedStringArray = []
 @export var shouts: PackedStringArray = []
 @export var party: PackedStringArray = []
+## Co robią rękami przy ognisku: hula albo cheer.
+@export var dance: StringName = &"hula"
+## Prezent przy pierwszym spotkaniu; zero monet oznacza rybę.
+@export_range(0, 50) var gift_coins: int = 0
 ## Okrzyk po wygranej.
 @export var victory: PackedStringArray = ["Ha, ha, ha!"]
 ## Co mówią, gdy gracz ich zagadnie; kolejne zdania lecą po kolei.

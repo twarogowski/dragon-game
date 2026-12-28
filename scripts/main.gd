@@ -37,6 +37,9 @@ func _ready() -> void:
 	_connect_sounds()
 	_menu.quit_chosen.connect(_save_and_quit)
 	_menu.restart_chosen.connect(_start_again)
+	_menu.races_chosen.connect(_choose_races)
+	if _save.is_new_game:
+		_choose_races()
 	# Świat rysują widoki graczy, więc główne okno nie musi robić tego trzeci raz.
 	get_tree().root.disable_3d = true
 
@@ -47,6 +50,11 @@ func _draw_map() -> void:
 	var map := ImageTexture.create_from_image(WorldMap.paint(islands))
 	for id in [1, 2]:
 		(get_node("Hud/Player%d" % id) as PlayerHud).show_world(map)
+
+
+func _choose_races() -> void:
+	for id in [1, 2]:
+		(get_node("Hud/Player%d" % id) as PlayerHud).choose_race()
 
 
 func _connect_quests() -> void:

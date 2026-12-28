@@ -21,13 +21,21 @@ var _bubble: MeshInstance3D
 
 func _physics_process(delta: float) -> void:
 	_rest = maxf(_rest - delta, 0.0)
-	mana = minf(mana + REGEN * rider.bonus(&"wisdom", WISDOM_BONUS) * delta, MAX_MANA)
+	mana = minf(mana + REGEN * rider.bonus(&"wisdom", WISDOM_BONUS) * _talent() * delta, max_mana())
 	if _shield > 0.0:
 		_shield = maxf(_shield - delta, 0.0)
 		if _bubble and _shield < 1.0:
 			_bubble.visible = fmod(_shield, 0.25) > 0.1  # miga, gdy zaraz zniknie
 		if _shield == 0.0:
 			_drop_bubble()
+
+
+func max_mana() -> float:
+	return MAX_MANA * _talent()
+
+
+func _talent() -> float:
+	return rider.race.mana if rider.race else 1.0
 
 
 func is_shielded() -> bool:

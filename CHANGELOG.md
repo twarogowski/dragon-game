@@ -53,3 +53,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Minimapa: okrągła mapka w rogu ekranu każdego gracza pokazuje teren, smoka, drugiego gracza, sklepy, zgaszone znicze i nieodkryte wyspy. W locie obejmuje większy obszar. Gracz 1 chowa ją klawiszem T, a gracz 2 klawiszem Y; gra to zapamiętuje.
 - Smoki i postacie z jednej ciągłej skóry zamiast segmentów: gładkie stawy, łokcie, twarze z powiekami, dłonie z palcami, mięśnie i pazury smoków. Trójkątów jest mniej niż przedtem.
 - Wszystkie zwierzęta też z jednej ciągłej skóry: łapy zginają się w stawach, ogony się kołyszą, ptaki łamią skrzydła w locie, a każdy gatunek ma własne umaszczenie.
+- Elfy i krasnoludy: każdy gracz wybiera na początku, czy jest człowiekiem, elfem czy krasnoludem, i może to później zmienić w menu Esc. Człowiek szybciej zdobywa doświadczenie, elf wyżej skacze i ma więcej many, a krasnolud dłużej biega i trudniej go przewrócić.
+- Wioska elfów w dżungli: domy na wielkich drzewach, księżycowe źródło, lampiony i świecące grzyby. Wioska krasnoludów na Jesiennej Wyspie: brama pod górę, kamienne domy, kuźnie i wózki ze złotem.
+- Dwa nowe sklepy: Elfka Liriel i Kowal Borin, a w nich diadem elfów, płaszcz z liści, hełm krasnoluda i amulet kowadła.
+- Poprawka: beczki, bębny, słupy i tafle wody w wioskach miały niewidoczne końce.

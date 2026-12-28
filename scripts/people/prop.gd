@@ -17,6 +17,7 @@ const COLORS: Dictionary[String, Color] = {
 	"rune": Color("6fe3ff"),
 	"fish": Color("c9a98c"),
 	"turf": Color("8f9a5c"),
+	"gold": Color("e8b23c"),
 }
 const TEXTURES: Dictionary[String, String] = {
 	"wood": "bark",
@@ -84,7 +85,7 @@ static func _material(slot: String, paint: Color, tapa: bool) -> StandardMateria
 		material.emission_enabled = true
 		material.emission = COLORS[slot]
 		material.emission_energy_multiplier = 1.6 if slot == "flame" else 0.9
-	if slot in ["water", "iron"]:
+	if slot in ["water", "iron", "gold"]:
 		material.roughness = 0.25
 	if slot not in ["flame", "rune"]:
 		material.albedo_color *= Color(1.15, 1.15, 1.15)  # wyrównuje cienie z wierzchołków

@@ -306,6 +306,7 @@ class Skin:
         self.bones = bones  # nazwa: (rodzic, punkt obrotu)
         self.order = list(bones)
         self.chunks = []
+        self.warp = None  # funkcja, która na koniec zmienia proporcje gotowej postaci razem z kośćmi
 
     def shape(self, shape, mat, weigh, budgets, cell, charts, hidden_by=(), field=None, other=None,
               tint=None, around=2, hide=0.03, even=False):
@@ -392,6 +393,13 @@ class Skin:
     def pack(self, weights):
         return np.stack([weights[bone] for bone in self.order], 1)
 
+    def _reshape(self, verts, normals):
+        """Zmienia proporcje i poprawia normalne tak, żeby dalej stały prosto na powierzchni."""
+        step = 1e-4
+        slopes = np.stack([(self.warp(verts + step * axis) - self.warp(verts - step * axis)) / (2 * step) for axis in np.eye(3)], 1)
+        turned = np.linalg.solve(slopes, normals[:, :, None])[:, :, 0]
+        return self.warp(verts), unit(turned)
+
     def build(self, still=None):
         """Tworzy siatkę, szkielet i wagi. Kości mają osie świata, więc obrót zero to poza z modelu.
 
@@ -409,6 +417,10 @@ class Skin:
             weights.append(w)
             base += len(v)
         verts, normals, uvs, colors, weights = map(np.concatenate, (verts, normals, uvs, colors, weights))
+        joints = {bone: np.array(at, float) for bone, (_, at) in self.bones.items()}
+        if self.warp:
+            verts, normals = self._reshape(verts, normals)
+            joints = {bone: self.warp(at[None])[0] for bone, at in joints.items()}
         mesh = bpy.data.meshes.new(self.name + "Skin")
         mesh.from_pydata(verts.tolist(), [], faces)
         mesh.uv_layers.new().data.foreach_set("uv", uvs.ravel())
@@ -430,7 +442,8 @@ class Skin:
         bpy.context.scene.collection.objects.link(rig)
         bpy.context.view_layer.objects.active = rig
         bpy.ops.object.mode_set(mode="EDIT")
-        for bone, (parent, at) in self.bones.items():
+        for bone, (parent, _) in self.bones.items():
+            at = joints[bone]
             made = data.edit_bones.new(bone)
             made.head, made.tail = at, (at[0], at[1], at[2] + 0.1)  # w górę, czyli bez obrotu w Godocie
             made.roll = 0
