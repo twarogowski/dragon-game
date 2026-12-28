@@ -39,3 +39,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Bardziej naturalne modele bez zwiększania liczby trójkątów: nieregularne korony z gałązkami na wietrze, krzywe pnie, do trzech wariantów jednego gatunku, inny odcień i kształt każdej rośliny i każdego zwierzęcia, krzywe ściany domów.
 - Drugi wojownik wyspiarzy nie uderza już gracza, któremu wioska wybaczyła.
 - Seed świata: `--seed=...` albo pole `World Seed` w scenie głównej losuje góry, brzegi, rzeki, lawę i lasy. Ta sama liczba lub słowo zawsze daje ten sam świat, a bez seeda świat jest taki jak dotąd.
+- 16 nowych tekstur: sierść, pióra, skorupa i skóra zwierząt, tkaniny, kora brzozy, palmy i świerku, igły, długie liście, sucha łąka, ściółka, śnieg, warstwowe urwiska i lawa. Trawa i liście są drobniejsze, a gałązki mają cztery kształty liści.

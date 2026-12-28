@@ -5,6 +5,14 @@ extends Node3D
 enum Habitat { SHORE, LAND, AIR }
 
 const LIMBS := 4
+const COAT_LIGHT := 1.3  # wyrównuje przyciemnienie z tekstury
+## Ile razy zagęścić wzór na ciele zwierzęcia.
+const COAT_SCALE: Dictionary[String, Vector3] = {
+	"fur": Vector3(1, 1.4, 1),
+	"feathers": Vector3(1, 2.5, 1),
+	"hide": Vector3(1, 1.5, 1),
+	"shell": Vector3(0.5, 1.5, 1),
+}
 
 @export var island: Island
 @export var model: PackedScene
@@ -14,6 +22,8 @@ const LIMBS := 4
 @export_range(0.2, 4) var size: float = 1.0
 @export var main_colors: PackedColorArray = [Color.WHITE]
 @export var second_color: Color = Color.GRAY
+@export_enum("fur", "feathers", "hide", "shell") var coat: String = "fur"
+@export_enum("fur", "feathers", "hide", "shell") var second_coat: String = "fur"
 ## Z tej odległości zwierzę ucieka przed ludźmi; 0 oznacza, że się nie boi.
 @export_range(0, 30) var shy: float = 0.0
 ## Z tej odległości ucieka przed smokiem; 0 oznacza, że się nie boi.
@@ -273,7 +283,13 @@ func _paint(view: Node3D, main: Color) -> void:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in part.mesh.get_surface_count():
 			var material := StandardMaterial3D.new()
-			material.albedo_color = colors[part.mesh.surface_get_material(i).resource_name]
+			var slot := part.mesh.surface_get_material(i).resource_name
+			material.albedo_color = colors[slot]
+			if slot in ["main", "second"]:
+				var kind := coat if slot == "main" else second_coat
+				material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % kind)
+				material.uv1_scale = COAT_SCALE[kind]
+				material.albedo_color *= Color(COAT_LIGHT, COAT_LIGHT, COAT_LIGHT)
 			material.vertex_color_use_as_albedo = true
 			material.roughness = 0.85
 			part.set_surface_override_material(i, material)

@@ -31,3 +31,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-024 | Różne gatunki drzew, krzaków i kwiatów w każdej strefie | 1 | T-006, T-017 | Zrobione |
 | T-025 | Bardziej naturalne modele roślin, skał, zwierząt i domów w tym samym budżecie trójkątów | 1 | T-023, T-024 | Zrobione |
 | T-026 | Seed świata: losowany teren wszystkich wysp z jednej liczby | 1 | T-017, T-024 | Zrobione |
+| T-027 | Naturalniejsze tekstury terenu, roślin, zwierząt i ubrań | 1 | T-025, T-026 | Zrobione |

@@ -9,6 +9,8 @@ extends Resource
 @export var rock_tint: Color = Color.WHITE
 ## 0 to skała porośnięta mchem, 1 to zupełnie naga.
 @export_range(0, 1) var bare_rock: float = 0.0
+## Tekstura urwisk: warstwowa skała albo zastygła lawa.
+@export_enum("cliff", "basalt") var cliff_texture: String = "cliff"
 @export var leaf_tint: Color = Color.WHITE
 @export var pine_tint: Color = Color("5f8f6a")
 

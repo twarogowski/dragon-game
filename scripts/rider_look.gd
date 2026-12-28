@@ -2,6 +2,17 @@ class_name RiderLook
 extends Resource
 ## Wygląd jeźdźca: proporcje i kolory. Nowa postać to nowy plik w resources/riders/.
 
+const TEXTURES: Dictionary[String, String] = {
+	"hair": "fur",
+	"accent": "fur",
+	"tunic": "cloth",
+	"trousers": "cloth",
+	"cape": "cloth",
+	"leather": "leather",
+	"wood": "bark_pine",
+}
+const TEXTURE_LIGHT := 1.25  # wyrównuje przyciemnienie z tekstury
+
 ## Wzrost względem modelu (1,75 m), np. 0.75 dla krasnoluda.
 @export_range(0.5, 1.5) var height: float = 1.0
 ## Szerokość względem modelu, np. 1.2 dla kogoś krępego.
@@ -28,6 +39,10 @@ func apply_to(model: Node3D) -> void:
 		var material := StandardMaterial3D.new()
 		material.albedo_color = get(slot)
 		material.roughness = 0.75
+		if TEXTURES.has(slot):
+			material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % TEXTURES[slot])
+			material.albedo_color *= Color(TEXTURE_LIGHT, TEXTURE_LIGHT, TEXTURE_LIGHT)
+			material.uv1_scale = Vector3(1, 2, 1)
 		materials[slot] = material
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var part: MeshInstance3D = node
