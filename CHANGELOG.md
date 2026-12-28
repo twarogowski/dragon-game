@@ -51,3 +51,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Zapis gry: postępy zapisują się same co pół minuty, po ważnych wydarzeniach i przy wyjściu. Gra pamięta poziomy, plecak, monety, czary, oswojone smoki, questy, znicze, odkryte wyspy, porę dnia i miejsce obu graczy. Każdy świat z seeda ma własny zapis.
 - Menu pod klawiszem Esc: zatrzymuje grę i pozwala grać dalej, zapisać i wyjść albo zacząć od nowa. Wcześniej Esc od razu zamykał grę.
 - Minimapa: okrągła mapka w rogu ekranu każdego gracza pokazuje teren, smoka, drugiego gracza, sklepy, zgaszone znicze i nieodkryte wyspy. W locie obejmuje większy obszar. Gracz 1 chowa ją klawiszem T, a gracz 2 klawiszem Y; gra to zapamiętuje.
+- Smoki i postacie z jednej ciągłej skóry zamiast segmentów: gładkie stawy, łokcie, twarze z powiekami, dłonie z palcami, mięśnie i pazury smoków. Trójkątów jest mniej niż przedtem.

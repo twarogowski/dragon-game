@@ -5,6 +5,8 @@ extends Node3D
 ## Skrzydła ruszają w dół; power mówi, jak mocny to zamach, od 0 do 1.
 signal flapped(power: float)
 
+const TAIL_BONES := 5
+
 var flying: bool = false
 ## -1 nurkuje, 0 szybuje, 1 mocno się wznosi.
 var effort: float = 0.0
@@ -20,9 +22,12 @@ var _jaw: float = 0.0
 var _nod: float = 0.0
 
 @onready var _body: Node3D = $Dragon
-@onready var _head: Node3D = $Dragon/Head
-@onready var _jaw_node: Node3D = $Dragon/Head/Jaw
-@onready var _tail: Array[Node3D] = [$Dragon/Tail1, $Dragon/Tail1/Tail2, $Dragon/Tail1/Tail2/Tail3]
+@onready var _rig := ModelRig.new(self)
+
+
+## Miejsce na przedmiot, które rusza się razem z kością, np. &"Head".
+func place(bone: StringName) -> Node3D:
+	return _rig.place(bone)
 
 
 func _process(delta: float) -> void:
@@ -37,16 +42,15 @@ func _process(delta: float) -> void:
 	_move_wings()
 	_move_legs()
 
-	var sway := 0.16 if flying else 0.1
-	for i in _tail.size():
-		_tail[i].rotation.y = sin(_time * 2.1 - i * 0.9) * sway - turn * 0.2
-		_tail[i].rotation.x = (
-			sin(_time * 1.6 - i * 0.8) * 0.07 + (0.0 if flying else 0.07 - i * 0.1)
-		)
-	_jaw_node.rotation.x = -_jaw * 0.55
+	var sway := 0.11 if flying else 0.07
+	for i in TAIL_BONES:
+		var side := sin(_time * 2.1 - i * 0.6) * sway - turn * 0.13
+		var lift := sin(_time * 1.6 - i * 0.5) * 0.045 + (0.0 if flying else 0.07 - i * 0.05)
+		_turn("Tail%d" % (i + 1), Vector3(lift, side, 0.0))
+	_turn(&"Jaw", Vector3(-_jaw * 0.55, 0.0, 0.0))
 	_nod = move_toward(_nod, 0.0, delta)
 	var bow := sin(_nod * 9.0) * 0.3 * minf(_nod, 1.0)
-	_head.rotation = Vector3(sin(_time * 1.3) * 0.04 + _jaw * 0.12 + bow, -turn * 0.35, 0.0)
+	_turn(&"Head", Vector3(sin(_time * 1.3) * 0.04 + _jaw * 0.12 + bow, -turn * 0.35, 0.0))
 	var bob := -sin(_flap) * 0.13 * (0.4 + maxf(effort, 0.0)) if flying else 0.0
 	_body.position.y = lerpf(_body.position.y, bob, 1.0 - exp(-10.0 * delta))
 
@@ -63,18 +67,24 @@ func _move_wings() -> void:
 	var sweep := 0.55 * maxf(-effort, 0.0)  # w nurkowaniu skrzydła idą do tyłu
 	for side in [1.0, -1.0]:
 		var letter := "R" if side > 0.0 else "L"
-		var wing: Node3D = _body.get_node("Wing" + letter)
-		var hand: Node3D = wing.get_node("Hand" + letter)
 		var open := smoothstep(0.0, 1.0, _open)
-		wing.rotation = Vector3(0.0, -side * lerpf(0.95, sweep, open), side * lerpf(0.5, up, open))
+		var wing_sweep := lerpf(0.95, sweep, open)
+		_turn("Wing" + letter, Vector3(0.0, -side * wing_sweep, side * lerpf(0.5, up, open)))
 		var hand_sweep := lerpf(0.75, sweep * 0.6, open)
-		hand.rotation = Vector3(0.0, -side * hand_sweep, side * lerpf(-0.45, bend, open))
+		_turn("Hand" + letter, Vector3(0.0, -side * hand_sweep, side * lerpf(-0.45, bend, open)))
 
 
 func _move_legs() -> void:
 	var tuck := smoothstep(0.0, 1.0, _open)
-	for leg in ["LegFrontR", "LegBackL", "LegFrontL", "LegBackR"]:
-		var phase := 0.0 if leg in ["LegFrontR", "LegBackL"] else PI
-		var swing := sin(_step + phase) * 0.45 * clampf(absf(walk_speed) / 3.0, 0.0, 1.0)
-		var node: Node3D = _body.get_node(leg)
-		node.rotation.x = lerpf(swing, -1.15, tuck)
+	var pace := clampf(absf(walk_speed) / 3.0, 0.0, 1.0)
+	for leg: String in ["FrontR", "BackL", "FrontL", "BackR"]:
+		var phase := 0.0 if leg in ["FrontR", "BackL"] else PI
+		var swing := sin(_step + phase) * 0.42 * pace
+		# Łapa zgina się, gdy idzie do przodu: przednia do tyłu, tylna pod brzuch.
+		var bend := maxf(cos(_step + phase), 0.0) * 0.55 * pace
+		_turn("Leg" + leg, Vector3(lerpf(swing + bend * 0.3, -1.0, tuck), 0.0, 0.0))
+		_turn("Shin" + leg, Vector3(lerpf(-bend, -0.35, tuck), 0.0, 0.0))
+
+
+func _turn(bone: StringName, angle: Vector3) -> void:
+	_rig.turn(bone, Quaternion.from_euler(angle))

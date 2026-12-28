@@ -39,12 +39,15 @@ script = ExtResource("2")
 [node name="Seat" type="Marker3D" parent="Model/Dragon"]
 position = Vector3(0, 1.47, -0.95)
 
-[node name="Mouth" type="Node3D" parent="Model/Dragon/Head"]
+[node name="Head" type="BoneAttachment3D" parent="Model/Dragon/Skeleton3D"]
+bone_name = "Head"
+
+[node name="Mouth" type="Node3D" parent="Model/Dragon/Skeleton3D/Head"]
 position = Vector3(0, -0.05, -1.35)
 
-[node name="FireBreath" parent="Model/Dragon/Head/Mouth" instance=ExtResource("4")]
+[node name="FireBreath" parent="Model/Dragon/Skeleton3D/Head/Mouth" instance=ExtResource("4")]
 
-[node name="LightningBreath" parent="Model/Dragon/Head/Mouth" instance=ExtResource("8")]
+[node name="LightningBreath" parent="Model/Dragon/Skeleton3D/Head/Mouth" instance=ExtResource("8")]
 
 [node name="Effects" type="Node" parent="." node_paths=PackedStringArray("model")]
 script = ExtResource("9")

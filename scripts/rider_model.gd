@@ -2,6 +2,9 @@ class_name RiderModel
 extends Node3D
 ## Porusza rękami, nogami i peleryną jeźdźca. Nie wpływa na ruch postaci.
 
+const ARM_OUT := 0.9  # w modelu ręce są odchylone w bok; to samo co ARM_OUT w generate_rider.py
+const SIDES: Dictionary[StringName, float] = {&"R": 1.0, &"L": -1.0}
+
 var speed: float = 0.0
 var airborne: bool = false
 var sitting: bool = false
@@ -12,11 +15,23 @@ var gesture: StringName = &""
 
 var _step: float = 0.0
 var _time: float = 0.0
+var _rig: ModelRig
+var _angles: Dictionary[StringName, Vector3] = {}
+## Kostur lub włócznia: prawa ręka trzyma je pionowo.
+var _holds_upright: bool = false
 
 @onready var _root: Node3D = $Rider
-@onready var _torso: Node3D = $Rider/Torso
-@onready var _head: Node3D = $Rider/Torso/Head
-@onready var _cape: Node3D = get_node_or_null("Rider/Torso/Cape")
+
+
+func _ready() -> void:
+	_rig = ModelRig.new(self)
+	_holds_upright = _rig.has(&"Upright")
+	_time = randf() * 10.0  # żeby stojący obok siebie nie oddychali równo
+
+
+## Miejsce na przedmiot, które rusza się razem z kością, np. &"Head".
+func place(bone: StringName) -> Node3D:
+	return _rig.place(bone)
 
 
 func _process(delta: float) -> void:
@@ -24,62 +39,104 @@ func _process(delta: float) -> void:
 	_step += delta * (3.0 + speed * 1.15) if speed > 0.2 else 0.0
 	var stride := clampf(speed / 6.0, 0.0, 1.0)
 	var ease_out := 1.0 - exp(-14.0 * delta)
-	for side: float in [1.0, -1.0]:
-		var letter := "R" if side > 0.0 else "L"
+	for letter: StringName in SIDES:
+		var side := SIDES[letter]
 		var thigh := Vector3.ZERO
 		var shin := 0.0
-		var arm := Vector3(0.0, 0.0, side * 0.12)
+		var arm := Vector3(0.0, 0.0, side * 0.1)
+		var forearm := Vector3(0.22 + sin(_time * 1.4) * 0.03, 0.0, 0.0)
 		if sitting:
 			thigh = Vector3(1.15, 0.0, side * 0.62)
 			shin = -1.2
-			arm = Vector3(0.95, 0.0, side * 0.05)
+			arm = Vector3(0.6, 0.0, side * 0.08)
+			forearm = Vector3(0.65, 0.0, -side * 0.15)
 		elif airborne:
 			thigh.x = 0.7 if side > 0.0 else -0.25
 			shin = -0.9
-			arm = Vector3(-0.3, 0.0, side * 1.1)
+			arm = Vector3(-0.3, 0.0, side * 1.0)
+			forearm.x = 0.45
 		else:
 			var swing := sin(_step) * side
 			thigh.x = swing * 0.85 * stride
 			shin = -maxf(-cos(_step) * side, 0.0) * 1.1 * stride
-			arm.x = -swing * 0.9 * stride
+			arm.x = -swing * 0.8 * stride
+			forearm.x += (0.75 - swing * 0.35) * stride
 		if gesture != &"" and not sitting:
 			arm = _gesture_arm(side, arm)
-		_blend("Rider/Thigh" + letter, thigh, ease_out)
-		_blend("Rider/Thigh%s/Shin%s" % [letter, letter], Vector3(shin, 0.0, 0.0), ease_out)
-		_blend("Rider/Torso/Arm" + letter, arm, ease_out)
+			forearm = _gesture_forearm(side, forearm)
+		if _holds_upright and side > 0.0 and gesture != &"swing":
+			arm = Vector3(0.12 + arm.x * 0.25, 0.0, 0.16)
+			forearm = Vector3(PI / 2 - arm.x, 0.0, 0.0)
+		_blend("Thigh" + letter, thigh, ease_out)
+		_blend("Shin" + letter, Vector3(shin, 0.0, 0.0), ease_out)
+		_blend("Arm" + letter, arm, ease_out, side * ARM_OUT)
+		_blend("Forearm" + letter, forearm, ease_out, side * ARM_OUT)
+	var hips := sin(_time * 5.0) * 0.16 if gesture == &"hula" else 0.0
 	var lean := -0.16 * stride if not sitting else -0.12
-	_torso.rotation.x = lerpf(_torso.rotation.x, lean, ease_out)
-	_head.rotation.x = -_torso.rotation.x * 0.8 + sin(_time * 1.4) * 0.02
+	var twist := sin(_step) * 0.13 * stride if not sitting else 0.0
+	lean += sin(_time * 1.4) * 0.012
+	_blend(&"Torso", Vector3(lean, twist, hips), ease_out)
+	var look := sin(_time * 0.37) * sin(_time * 0.23) * 0.25 * (1.0 - stride)
+	_blend(&"Head", Vector3(-lean * 0.8, look - twist * 0.8, -hips * 0.6), ease_out)
 	var wind := 0.75 if sitting or airborne else stride * 0.6
-	if _cape:
-		_cape.rotation.x = lerpf(_cape.rotation.x, -wind + sin(_time * 5.0) * 0.06, ease_out)
+	_blend(&"Cape", Vector3(-wind + sin(_time * 5.0) * 0.06, 0.0, 0.0), ease_out)
 	_root.position.y = absf(sin(_step)) * 0.05 * stride + (0.18 if fallen else 0.0)
 	_root.rotation.x = lerp_angle(
 		_root.rotation.x, PI / 2 if fallen else 0.0, 1.0 - exp(-9.0 * delta)
 	)
-	var hips := sin(_time * 5.0) * 0.16 if gesture == &"hula" else 0.0
-	_torso.rotation.z = lerpf(_torso.rotation.z, hips, ease_out)
 
 
-## Obrót ręki dla gestu; side to 1 dla prawej i -1 dla lewej.
+## Obrót ramienia dla gestu; side to 1 dla prawej i -1 dla lewej.
 func _gesture_arm(side: float, resting: Vector3) -> Vector3:
 	match gesture:
 		&"wave":
-			return Vector3(0.0, 0.0, 2.5 + sin(_time * 9.0) * 0.35) if side > 0.0 else resting
+			return Vector3(0.0, 0.0, side * 1.9) if side == _waving_side() else resting
 		&"hula":
 			var flow := sin(_time * 2.5)
-			return Vector3(0.5 + sin(_time * 5.0 + side) * 0.2, 0.0, side * 1.2 + flow * 0.35)
+			return Vector3(0.5 + sin(_time * 5.0 + side) * 0.2, 0.0, side * 1.1 + flow * 0.35)
 		&"talk":
-			return Vector3(0.75 + sin(_time * 3.0 + side * 1.3) * 0.3, 0.0, side * 0.35)
+			return Vector3(0.35 + sin(_time * 3.0 + side * 1.3) * 0.15, 0.0, side * 0.25)
 		&"cheer":
-			return Vector3(0.2, 0.0, side * (2.4 + sin(_time * 8.0 + side) * 0.3))
+			return Vector3(0.2, 0.0, side * (2.2 + sin(_time * 8.0 + side) * 0.25))
 		&"swing":
 			return (
-				Vector3(2.9 - fposmod(_time * 5.0, 1.0) * 1.6, 0.0, 0.1) if side > 0.0 else resting
+				Vector3(2.7 - fposmod(_time * 5.0, 1.0) * 1.6, 0.0, 0.1) if side > 0.0 else resting
 			)
 	return resting
 
 
-func _blend(path: NodePath, target: Vector3, weight: float) -> void:
-	var part: Node3D = get_node(path)
-	part.rotation = part.rotation.lerp(target, weight)
+func _gesture_forearm(side: float, resting: Vector3) -> Vector3:
+	match gesture:
+		&"wave":
+			var sway := 0.7 + sin(_time * 9.0) * 0.4
+			return Vector3(0.1, 0.0, side * sway) if side == _waving_side() else resting
+		&"hula":
+			return Vector3(0.15, 0.0, side * 0.25 + sin(_time * 2.5 - 0.8) * 0.4)
+		&"talk":
+			return Vector3(1.15 + sin(_time * 4.0 + side) * 0.3, 0.0, -side * 0.1)
+		&"cheer":
+			return Vector3(0.1, 0.0, side * (0.35 + sin(_time * 8.0 + side - 0.7) * 0.25))
+		&"swing":
+			return Vector3(0.35, 0.0, 0.0) if side > 0.0 else resting
+	return resting
+
+
+## Macha prawą ręką, chyba że coś w niej trzyma.
+func _waving_side() -> float:
+	return -1.0 if _holds_upright else 1.0
+
+
+## built_out: o ile kończyna jest w modelu odchylona w bok od pionu.
+func _blend(bone: StringName, target: Vector3, weight: float, built_out := 0.0) -> void:
+	if not _rig.has(bone):
+		return
+	var angle: Vector3 = _angles.get(bone, Vector3.ZERO)
+	angle = angle.lerp(target, weight)
+	_angles[bone] = angle
+	var turn := Quaternion.from_euler(angle)
+	if built_out:
+		var out := Quaternion(Vector3.BACK, built_out)
+		turn = turn * out.inverse()
+		if bone.begins_with("Forearm"):
+			turn = out * turn
+	_rig.turn(bone, turn)

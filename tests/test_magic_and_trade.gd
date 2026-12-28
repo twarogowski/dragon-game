@@ -127,7 +127,7 @@ func test_gear_is_visible_and_strengthens() -> void:
 	await steps(2)
 	check(dragon.flight.max_speed > speed, "siodło nie przyspiesza smoka")
 	check(dragon.breath.strength > 1.0, "zbroja nie wzmacnia mocy")
-	var head := rider.model.get_node("Rider/Torso/Head")
+	var head := rider.model.place(&"Head")
 	check(head.find_child("HatWizard", true, false) != null, "nie widać kapelusza")
 	var body := dragon.model.get_node("Dragon")
 	check(body.find_child("DragonSaddle", true, false) != null, "nie widać siodła")

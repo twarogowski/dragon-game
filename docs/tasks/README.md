@@ -38,3 +38,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-031 | Magia, przedmioty, złote monety i handel | 1 | T-011, T-018, T-030 | Zrobione |
 | T-032 | Zapis gry i menu pod klawiszem Esc | 1 | T-010, T-011, T-031 | Zrobione |
 | T-033 | Minimapa, którą każdy gracz może schować | 1 | T-028, T-032 | Zrobione |
+| T-034 | Smoki i postacie z jednej ciągłej skóry zamiast segmentów | 1 | T-008, T-031 | Zrobione |

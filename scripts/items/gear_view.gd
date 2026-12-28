@@ -2,10 +2,10 @@ class_name GearView
 extends Node
 ## Pokazuje na postaci i smoku to, co gracz ma na sobie.
 
-const RIDER_PLACES: Dictionary[Item.Slot, NodePath] = {
-	Item.Slot.HAT: ^"Rider/Torso/Head", Item.Slot.AMULET: ^"Rider/Torso"
+const RIDER_PLACES: Dictionary[Item.Slot, StringName] = {
+	Item.Slot.HAT: &"Head", Item.Slot.AMULET: &"Torso"
 }
-const HAT_FIT := Vector3(1.24, 1.06, 1.24)  # tyle luzu, żeby włosy nie przebijały czapki
+const HAT_FIT := Vector3(1.1, 1.0, 1.1)  # tyle luzu, żeby włosy nie przebijały czapki
 
 @export var rider: Rider
 
@@ -44,9 +44,9 @@ func _put_on(item: Item) -> Array[Node3D]:
 		var body: Node3D = rider.dragon.model.get_node("Dragon")
 		parts.append(_attach(item.model, body, item.color))
 		if item.head_model:
-			parts.append(_attach(item.head_model, body.get_node("Head"), item.color))
+			parts.append(_attach(item.head_model, rider.dragon.model.place(&"Head"), item.color))
 	else:
-		var view := _attach(item.model, rider.model.get_node(RIDER_PLACES[item.slot]), item.color)
+		var view := _attach(item.model, rider.model.place(RIDER_PLACES[item.slot]), item.color)
 		if item.slot == Item.Slot.HAT:
 			view.scale = HAT_FIT
 		parts.append(view)
