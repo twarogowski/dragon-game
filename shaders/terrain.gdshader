@@ -23,6 +23,9 @@ uniform float map_size = 640.0;
 uniform vec3 river_color : source_color = vec3(0.25, 0.62, 0.72);
 uniform float river_speed = 1.0;
 
+// Ustawia ją Weather: po deszczu ziemia jest ciemniejsza i błyszczy.
+global uniform float wetness;
+
 varying vec3 place;
 varying vec3 up_normal;
 
@@ -90,7 +93,9 @@ void fragment() {
 	// Mokry piasek tuż przy wodzie.
 	color *= mix(0.62, 1.0, smoothstep(-0.2, 0.9, place.y));
 
-	float rough = mix(0.95, 0.6, snow);
+	float damp = wetness * (1.0 - snow);
+	color *= mix(1.0, 0.74, damp);
+	float rough = mix(mix(0.95, 0.6, snow), 0.5, damp);
 	vec3 glow = vec3(0.0);
 	if (mark.r + mark.g > 0.01) {
 		// Wzór spływa po wysokości terenu, więc na stromiznach sam zmienia się w wodospad.

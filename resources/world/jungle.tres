@@ -194,4 +194,5 @@ tree_count = 220
 bush_count = 200
 boulder_count = 110
 river_color = Color(0.270, 0.550, 0.500, 1)
+drizzles = true
 extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2"), SubResource("i3"), SubResource("i4"), SubResource("i5"), SubResource("i6"), SubResource("i7"), SubResource("i8"), SubResource("i9"), SubResource("i10"), SubResource("i11"), SubResource("i12")])

@@ -460,3 +460,11 @@ sky_horizon={
 "type": "color",
 "value": Color(0.72, 0.86, 0.95, 1)
 }
+wetness={
+"type": "float",
+"value": 0.0
+}
+storm={
+"type": "float",
+"value": 0.0
+}

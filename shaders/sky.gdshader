@@ -12,6 +12,11 @@ uniform float dusk = 0.0;
 uniform float star_turn = 0.0;
 uniform float clouds = 0.5;
 uniform float aurora = 0.6;
+uniform float overcast = 0.0;
+uniform float flash = 0.0;
+uniform float bolt_angle = 0.0;
+uniform float rainbow = 0.0;
+uniform vec3 rainbow_center = vec3(0.0, -0.2, -1.0);
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
 // Cztery meteory: xyz to kierunek głowy lub ogona, w głowy to jasność.
 uniform vec4 meteor_head[4];
@@ -62,6 +67,25 @@ vec3 aurora_light(vec3 dir, float time) {
 	return mix(vec3(0.10, 0.95, 0.55), vec3(0.55, 0.22, 0.95), smoothstep(0.03, 0.34, up)) * curtain * north;
 }
 
+// Łuk 42 stopnie od swojego środka, naprzeciw słońca, czerwony na zewnątrz.
+vec3 rainbow_light(vec3 dir) {
+	float band = (acos(clamp(dot(dir, rainbow_center), -1.0, 1.0)) - 0.733) / 0.036;
+	vec3 hue = vec3(1.0) - smoothstep(0.0, 0.55, abs(vec3(band) - vec3(0.55, 0.0, -0.55)));
+	return hue * smoothstep(0.0, 0.08, dir.y);
+}
+
+// Poszarpana linia od chmur do ziemi.
+float bolt(vec3 dir) {
+	vec2 way = vec2(cos(bolt_angle), sin(bolt_angle));
+	float ahead = dot(dir.xz, way);
+	float side = dot(dir.xz, vec2(-way.y, way.x)) / max(ahead, 0.05);
+	float path = (texture(noise, vec2(dir.y * 0.9, bolt_angle)).r - 0.5) * 0.45;
+	path += (texture(noise, vec2(dir.y * 5.0, bolt_angle + 0.3)).r - 0.5) * 0.09;
+	float gap = abs(side - path);
+	return (smoothstep(0.007, 0.001, gap) + 0.3 * smoothstep(0.07, 0.0, gap))
+			* step(0.0, ahead) * smoothstep(0.55, 0.4, dir.y);
+}
+
 void sky() {
 	vec3 dir = EYEDIR;
 	float up = max(dir.y, 0.0);
@@ -107,7 +131,7 @@ void sky() {
 		color += vec3(0.45, 0.58, 0.9) * (pow(to_moon, 90.0) * 0.38 + pow(to_moon, 8.0) * 0.10) * night * above;
 
 		// Chmury na dwóch warstwach szumu, podświetlone od strony słońca lub księżyca.
-		if (dir.y > 0.015 && clouds > 0.0) {
+		if (dir.y > 0.015 && clouds + overcast > 0.0) {
 			vec2 uv = dir.xz / (dir.y + 0.16) * 0.13;
 			float big = texture(noise, uv + TIME * vec2(0.0011, 0.0004)).r;
 			float small = texture(noise, uv * 3.1 - TIME * vec2(0.0009, 0.0013)).r;
@@ -118,7 +142,17 @@ void sky() {
 			vec3 shade = mix(vec3(0.80, 0.86, 0.94), vec3(0.42, 0.28, 0.45), dusk);
 			vec3 lit = mix(bright, shade, thick * 0.75);
 			vec3 dark = vec3(0.035, 0.05, 0.10) + vec3(0.22, 0.28, 0.42) * pow(to_moon, 6.0) * (1.0 - thick * 0.6);
-			color = mix(color, mix(lit, dark, night), cover * mix(0.9, 0.72, night));
+			// Pełne zachmurzenie: jedna szara warstwa z ciemniejszymi kłębami.
+			float sheet = overcast * smoothstep(0.015, 0.10, dir.y);
+			vec3 heavy = mix(horizon_color, top_color, 0.35 + 0.65 * thick) * mix(1.12, 0.74, body);
+			float covered = mix(cover * mix(0.9, 0.72, night), 1.0, sheet);
+			color = mix(color, mix(mix(lit, dark, night), heavy, sheet), covered);
+		}
+		if (rainbow > 0.01) {
+			color += rainbow_light(dir) * rainbow * 0.30;
+		}
+		if (flash > 0.01) {
+			color += vec3(0.85, 0.88, 1.0) * bolt(dir) * flash * above;
 		}
 		// Pod horyzontem jest kolor mgły, więc morze łączy się z niebem.
 		COLOR = mix(horizon_color, color, smoothstep(-0.01, 0.02, dir.y));

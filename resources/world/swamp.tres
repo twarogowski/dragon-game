@@ -170,5 +170,5 @@ tree_count = 260
 boulder_count = 60
 river_color = Color(0.270, 0.330, 0.200, 1)
 river_speed = 0.4
-weather = ExtResource("3")
+air = ExtResource("3")
 extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2"), SubResource("i3"), SubResource("i4"), SubResource("i5"), SubResource("i6"), SubResource("i7"), SubResource("i8"), SubResource("i9"), SubResource("i10")])
