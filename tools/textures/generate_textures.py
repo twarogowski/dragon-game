@@ -136,29 +136,28 @@ def finish(name: str, color: np.ndarray, h: np.ndarray, depth: float, light=0.35
 # --- materiały ---------------------------------------------------------------
 
 
-def grass() -> str:
-    rng = np.random.default_rng(11)
-    patch = noise(12, 1, 7)
-    canvas = Canvas(noise(13, 8, 60) * 0.1, ramp(patch, "1f4a26", "2c5f2b"))
-    for i in range(9000):
+def _lawn(name: str, seed: int, roots: tuple, tips: tuple, blades: int, blooms: int) -> str:
+    rng = np.random.default_rng(seed)
+    patch = noise(seed + 1, 1, 9)
+    canvas = Canvas(noise(seed + 2, 8, 60) * 0.1, ramp(patch, *roots) * 0.8)
+    for i in range(blades):
         x, y = rng.random(2)
-        z = i / 9000 * 0.55
-        warm = patch[int(y * N), int(x * N)] * 0.7 + rng.random() * 0.3
-        tip = ramp(np.array(warm), "4fae4a", "8fce4e", "d3e667")
-        root = ramp(np.array(warm), "1d5a33", "2f7a34")
-        bend = rng.normal(0, 1.1)
+        z = i / blades * 0.55
+        warm = patch[int(y * N), int(x * N)] * 0.6 + rng.random() * 0.4
+        tip, root = ramp(np.array(warm), *tips), ramp(np.array(warm), *roots)
+        bend = rng.normal(0, 1.4)
 
         def blade(s, t, z=z, tip=tip, root=root, bend=bend):
             k = np.clip((s + 1) / 2, 0, 1)
             t = t - bend * k**2
             w = (1 - k) ** 0.6 * 0.95
             col = root + (tip - root) * (k**0.8)[..., None]
-            col = col * (1 + 0.16 * np.sign(t) * (np.abs(t) > 0.06))[..., None]
+            col = col * (1 + 0.1 * np.sign(t) * (np.abs(t) > 0.06))[..., None]
             return (np.abs(s) < 1) & (np.abs(t) < w), z + 0.35 * k - 0.08 * np.abs(t), col
 
-        canvas.stamp(x, y, -np.pi / 2 + rng.normal(0, 0.55), rng.uniform(0.022, 0.04),
-                     rng.uniform(0.0035, 0.0058), blade)
-    for _ in range(26):
+        canvas.stamp(x, y, -np.pi / 2 + rng.normal(0, 0.9), rng.uniform(0.012, 0.026),
+                     rng.uniform(0.0022, 0.004), blade)
+    for _ in range(blooms):
         x, y = rng.random(2)
         petal = rgb(rng.choice(["fff6e0", "ffd9ec", "ffe98a"]))
         turn = rng.random() * 6.28
@@ -170,9 +169,18 @@ def grass() -> str:
             col = np.where((r < 0.27)[..., None], rgb("f5a623"), col)
             return r < edge, 1.05 + 0.1 * (1 - r), col
 
-        size = rng.uniform(0.008, 0.012)
+        size = rng.uniform(0.005, 0.008)
         canvas.stamp(x, y, 0, size, size, flower)
-    return finish("grass", canvas.c, canvas.h, 0.02)
+    return finish(name, canvas.c, canvas.h, 0.02, only="albedo")
+
+
+def grass() -> str:
+    return _lawn("grass", 11, ("22421f", "35592a"), ("5f9640", "86ad4c", "b9c869"), 15000, 14)
+
+
+def meadow() -> str:
+    """Suchsza trawa: słomkowa i oliwkowa, na plamy wśród zieleni."""
+    return _lawn("meadow", 211, ("33471f", "4c5628"), ("7a9544", "9aa350", "c2b76c"), 14000, 0)
 
 
 def rock() -> str:
@@ -331,13 +339,13 @@ def bark() -> str:
 
 def leaves() -> str:
     rng = np.random.default_rng(61)
-    canvas = Canvas(np.zeros((N, N)), np.broadcast_to(rgb("123a2a"), (N, N, 3)))
-    count = 1500
+    canvas = Canvas(np.zeros((N, N)), np.broadcast_to(rgb("16301f"), (N, N, 3)))
+    count = 2600
     for i in range(count):
         x, y = rng.random(2)
         z = i / count
         hue = np.clip(z * 0.65 + rng.random() * 0.4, 0, 1)
-        body = ramp(np.array(hue), "1f6b3d", "3f9a45", "7cc24c", "bfe05f")
+        body = ramp(np.array(hue), "2b5c33", "4a8a3f", "7dad4a", "b2c963")
 
         def leaf(s, t, z=z, body=body):
             w = np.clip(1 - s**2, 0, 1) ** 0.75 * (1 - 0.3 * s)
@@ -348,29 +356,39 @@ def leaves() -> str:
             height = z + 0.13 * np.sqrt(np.clip(1 - q**2, 0, 1)) + 0.05 * s
             return (np.abs(s) < 1) & (q < 1), height, body * tone[..., None]
 
-        length = rng.uniform(0.032, 0.052)
+        length = rng.uniform(0.022, 0.04)
         canvas.stamp(x, y, rng.random() * 6.283, length, length * rng.uniform(0.4, 0.52), leaf)
-    return finish("leaves", canvas.c, canvas.h, 0.022)
+    return finish("leaves", canvas.c, canvas.h, 0.022, only="albedo")
 
 
 def sprigs() -> str:
-    """Gałązki z przezroczystym tłem: po lewej liście, po prawej igły."""
-    rng = np.random.default_rng(97)
+    """Gałązki z przezroczystym tłem: po lewej liście, po prawej igły.
+
+    Wiersze od góry: zwykłe owalne, drobne okrągłe (brzoza), klapowane (dąb), wąskie (wierzba).
+    """
+    kinds = [(54, 1.0, 0.27, 0.0), (120, 0.55, 0.42, 0.0), (44, 1.15, 0.30, 0.3), (90, 1.1, 0.10, 0.0)]
+    rows = [_sprig_row(97 + i, *kind) for i, kind in enumerate(kinds)]
+    Image.fromarray(np.vstack(rows)).save(OUT / "sprigs_albedo.webp", method=6, quality=90, exact=True)
+    return "sprigs"
+
+
+def _sprig_row(seed: int, count: int, size: float, width: float, lobes: float) -> np.ndarray:
+    rng = np.random.default_rng(seed)
     big = 1024
     img = Image.new("RGBA", (big * 2, big), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
     def color(t, light=1.0):
-        return (*(np.clip(ramp(np.array(t), "1f6b3d", "3f9a45", "7cc24c", "bfe05f") * light, 0, 1) * 255).astype(int), 255)
+        return (*(np.clip(ramp(np.array(t), "2b5c33", "4a8a3f", "7dad4a", "b2c963") * light, 0, 1) * 255).astype(int), 255)
 
-    for i in range(54):  # liście od ciemnych pod spodem do jasnych na wierzchu
-        z = i / 53
+    for i in range(count):  # liście od ciemnych pod spodem do jasnych na wierzchu
+        z = i / (count - 1)
         a, d = rng.random() * 2 * np.pi, 330 * rng.random() ** 0.6 * (1 - 0.25 * z)
         x, y = big / 2 + d * np.cos(a), big / 2 + d * np.sin(a)
-        way, long = a + rng.normal(0, 0.6), rng.uniform(120, 175)
+        way, long = a + rng.normal(0, 0.6), rng.uniform(120, 175) * size
         along, side = np.array([np.cos(way), np.sin(way)]), np.array([-np.sin(way), np.cos(way)])
-        s = np.linspace(0, 1, 12)
-        wide = long * 0.27 * np.sin(np.pi * s**0.8) ** 0.8
+        s = np.linspace(0, 1, 25)
+        wide = long * width * np.sin(np.pi * s**0.8) ** 0.8 * (1 - lobes * (0.5 + 0.5 * np.cos(s * 8 * np.pi)))
         middle = np.array([x, y]) + s[:, None] * along * long
         tone = 0.1 + 0.6 * z + 0.25 * rng.random()
         for sign, light in ((1, 0.95), (-1, 0.78)):
@@ -388,8 +406,239 @@ def sprigs() -> str:
                 needle = way + sign * rng.uniform(0.5, 0.85)
                 tip = spot + (95 - 50 * s) * np.array([np.cos(needle), np.sin(needle)])
                 draw.line([tuple(spot), tuple(tip)], fill=color(0.15 + 0.5 * s + 0.2 * rng.random(), 0.9), width=15)
-    img.resize((512, 256), Image.LANCZOS).save(OUT / "sprigs_albedo.webp", method=6, quality=90, exact=True)
-    return "sprigs"
+    return np.asarray(img.resize((512, 256), Image.LANCZOS))
+
+
+def gray(t: np.ndarray, lo: float = 0.45, hi: float = 1.0) -> np.ndarray:
+    """Szarość, którą gra mnoży przez kolor zwierzęcia, ubrania albo skały."""
+    return np.repeat((lo + (hi - lo) * np.clip(t, 0, 1))[..., None], 3, -1)
+
+
+def fur() -> str:
+    """Sierść: pasma włosów wzdłuż ciała, zbite w kępki."""
+    warp = (noise(301, 3, 16) - 0.5) * 0.035
+    y, x = (np.arange(N)[:, None], np.arange(N)[None, :])
+    move = (warp * N).astype(int)
+    hair = noise(302, 110, 900, 0.3, stretch=5)[y, (x + move) % N]
+    clump = noise(303, 22, 160, 0.7, stretch=2.2)[y, (x + move) % N]
+    tone = noise(304, 1, 6)
+    t = 0.55 + (hair - 0.5) * 0.8 + (clump - 0.5) * 0.6 + (tone - 0.5) * 0.45
+    return finish("fur", gray(t, 0.45, 1.0), hair * 0.4 + clump * 0.4, 0.008, light=0.3, only="albedo")
+
+
+def _tiles(rows: int, cols: int, seed: int, shape):
+    canvas, rng = Canvas(np.zeros((N, N)), np.full((N, N, 3), 0.35)), np.random.default_rng(seed)
+    for row in range(rows):
+        for col in range(cols):
+            x = (col + 0.5 * (row % 2) + rng.uniform(-0.12, 0.12)) / cols
+            y = (row + rng.uniform(-0.12, 0.12)) / rows
+            tint, lift = rng.uniform(0.72, 1.0), rng.uniform(0, 0.08)
+            canvas.stamp(x % 1, y % 1, np.pi / 2 + rng.normal(0, 0.09), 1.35 / rows, 0.62 / cols, shape(tint, lift))
+    return canvas
+
+
+def feathers() -> str:
+    """Pióra zachodzące na siebie, z dutką i promieniami."""
+    def one(tint, lift):
+        def feather(s, t):
+            w = np.sqrt(np.clip(1 - np.clip(s, 0, 1) ** 2.2, 0, 1)) * smooth(-1.05, -0.5, s)
+            q = np.abs(t) / np.maximum(w, 1e-4)
+            barbs = 0.5 + 0.5 * np.sin((s * 1.2 - np.abs(t) * 0.8) * 46)
+            tone = tint * (0.74 + 0.2 * (s + 1) / 2 + 0.09 * barbs - 0.22 * smooth(0.75, 1, q))
+            tone = tone + 0.18 * (np.abs(t) < 0.05)
+            return (np.abs(s) < 1) & (q < 1), 0.5 - 0.35 * s + lift + 0.1 * (1 - np.minimum(q, 1)), gray(tone, 0, 1)
+        return feather
+    canvas = _tiles(16, 12, 311, one)
+    return finish("feathers", canvas.c, canvas.h, 0.02, light=0.3, only="albedo")
+
+
+def shell() -> str:
+    """Skorupa żółwia: duże tarczki ze słojami."""
+    u, v = U + (noise(321, 1, 6) - 0.5) * 0.05, V + (noise(322, 1, 6) - 0.5) * 0.05
+    f1, f2, cell, *_ = voronoi(323, 5, 8, u, v, 0.35)
+    level = np.random.default_rng(324).random(40)
+    seam = smooth(0.0, 0.12, f2 - f1)
+    rings = 0.5 + 0.5 * np.sin(f1 * 62 + noise(325, 4, 40) * 5)
+    t = 0.30 + 0.32 * (1 - f1) + 0.14 * rings + 0.18 * level[cell] + (noise(326, 20, 300, 0.7) - 0.5) * 0.3
+    return finish("shell", gray(t * (0.35 + 0.65 * seam), 0.2, 1.05), seam * 0.6 + rings * 0.08, 0.03, only="albedo")
+
+
+def hide() -> str:
+    """Gładka skóra foki, żółwia i wieloryba: plamki i drobne zmarszczki."""
+    spots = smooth(0.56, 0.66, noise(331, 10, 60, 1.2))
+    f1, f2, *_ = voronoi(332, 46, 46, U + (noise(333, 4, 30) - 0.5) * 0.03, V)
+    crease = smooth(0.0, 0.22, f2 - f1)
+    t = 0.74 + 0.08 * crease - 0.34 * spots + (noise(334, 2, 14) - 0.5) * 0.45 + (noise(335, 60, 500, 0.5) - 0.5) * 0.2
+    return finish("hide", gray(t, 0.4, 1.0), crease * 0.08, 0.01, only="albedo")
+
+
+def bark_birch() -> str:
+    """Kora brzozy: biała, z poziomymi kreskami i ciemnymi bliznami."""
+    dash = smooth(0.72, 0.79, noise(341, 14, 200, 0.9, stretch=0.16))
+    thin = smooth(0.6, 0.8, noise(342, 40, 420, 0.6, stretch=0.1))
+    scar = smooth(0.70, 0.78, noise(343, 3, 40, 1.2, stretch=0.45))
+    tone = np.clip(0.62 + (noise(344, 1, 10) - 0.5) * 0.7 + (noise(345, 40, 500, 0.5, stretch=0.4) - 0.5) * 0.35, 0, 1)
+    color = ramp(tone, "d2c9bc", "ece6dc", "fbf8f2")
+    color = mix(color, np.broadcast_to(rgb("8d7c6d"), color.shape), thin * 0.15)
+    dark = np.clip(dash * 0.85 + scar, 0, 1)
+    color = mix(color, ramp(noise(346, 30, 300, 0.7), "1c1817", "4a403a"), dark)
+    return finish("bark_birch", color, 0.5 - dark * 0.3, 0.02, only="albedo")
+
+
+def bark_palm() -> str:
+    """Pień palmy: pierścienie po opadłych liściach."""
+    rows = 15
+    level = V * rows + (noise(351, 2, 9) - 0.5) * 0.45
+    k = level % 1
+    fibre = noise(352, 30, 600, 0.7, stretch=5)
+    ledge = smooth(0.0, 0.16, k)
+    tone = np.random.default_rng(353).random(rows)[np.floor(level).astype(int) % rows]
+    t = np.clip(0.14 + 0.42 * k + (fibre - 0.5) * 0.7 + 0.2 * tone, 0, 1)
+    color = ramp(t, "4b3a2c", "7d674e", "a9906d", "cdb891") * (0.45 + 0.55 * ledge)[..., None]
+    return finish("bark_palm", color, k * 0.5 + fibre * 0.2, 0.025, light=0.4, only="albedo")
+
+
+def bark_pine() -> str:
+    """Kora świerku: rudawe, łuszczące się płytki."""
+    u, v = U + (noise(361, 2, 20) - 0.5) * 0.08, V + (noise(362, 2, 20) - 0.5) * 0.06
+    f1, f2, cell, ox, oy = voronoi(363, 16, 13, u, v, 0.95)
+    level = np.random.default_rng(364).random(16 * 13)
+    plate = smooth(0.0, 0.2, f2 - f1)
+    flake = noise(365, 20, 400, 0.8, stretch=2.5)
+    t = np.clip(0.08 + plate * (0.3 + 0.32 * level[cell]) + (flake - 0.5) * 0.55 + oy * 0.25, 0, 1)
+    color = ramp(t, "241a18", "53392e", "82604c", "a98a72")
+    return finish("bark_pine", color, plate * (0.5 + 0.3 * level[cell]) + flake * 0.2, 0.04, light=0.45, only="albedo")
+
+
+def needles() -> str:
+    """Gęste igły świerku ułożone w pęczki."""
+    rng = np.random.default_rng(371)
+    canvas = Canvas(np.zeros((N, N)), np.broadcast_to(rgb("14281d"), (N, N, 3)))
+    count = 1500
+    for i in range(count):
+        x, y, way, z = rng.random(), rng.random(), np.pi / 2 + rng.normal(0, 0.7), i / count
+        tone = np.clip(z * 0.6 + rng.random() * 0.4, 0, 1)
+        body = ramp(np.array(tone), "2c5a3a", "4d8450", "86ab62")
+        for k in range(7):
+            turn = way + (k - 3) * 0.24
+
+            def needle(s, t, z=z, body=body):
+                w = np.clip(1 - np.clip(s, -1, 1) ** 4, 0, 1)
+                return (np.abs(s) < 1) & (np.abs(t) < w), z + 0.08 * s, body * (0.72 + 0.28 * (s + 1) / 2 - 0.1 * np.sign(t))[..., None]
+
+            canvas.stamp((x + 0.017 * np.cos(turn)) % 1, (y + 0.017 * np.sin(turn)) % 1, turn, 0.018, 0.0017, needle)
+    return finish("needles", canvas.c, canvas.h, 0.02, only="albedo")
+
+
+def blade() -> str:
+    """Długi liść palmy, paproci i trawy: nerw przez środek i skośne żyłki; V biegnie od nasady."""
+    side = np.abs(U - 0.5) * 2
+    veins = 0.5 + 0.5 * np.sin((V * 26 - side * 7) * 2 * np.pi)
+    fibre = noise(381, 20, 500, 0.6, stretch=6)
+    t = np.clip(0.30 + 0.22 * V + 0.13 * veins + (fibre - 0.5) * 0.45 + (noise(382, 1, 8) - 0.5) * 0.35, 0, 1)
+    color = ramp(t, "2a5a30", "4a8a3e", "7fae4a", "b5c962")
+    color = mix(color, np.broadcast_to(rgb("c3cf83"), color.shape), (1 - smooth(0.02, 0.06, side)) * 0.8)
+    color = mix(color, np.broadcast_to(rgb("9a8a4a"), color.shape), smooth(0.9, 1.0, side + (fibre - 0.5) * 0.2) * 0.5)
+    return finish("blade", color, veins * 0.15 + fibre * 0.1, 0.01, only="albedo")
+
+
+def snow() -> str:
+    """Śnieg: miękkie zaspy, drobne ziarno i iskierki."""
+    drift = noise(391, 2, 16, 2.0, stretch=2.2)
+    crust = noise(392, 16, 130, 1.3)
+    grain = noise(393, 200, 1000, 0.2)
+    t = np.clip(0.30 + (drift - 0.5) * 1.0 + 0.32 * crust + (grain - 0.5) * 0.3, 0, 1)
+    color = ramp(t, "c3d2e6", "dfe8f3", "f3f7fc", "ffffff")
+    color = np.clip(color + (smooth(0.80, 0.9, grain) * 0.25)[..., None], 0, 1)
+    return finish("snow", color, drift * 0.6 + crust * 0.4, 0.03, light=0.3, ao=0.8, only="albedo")
+
+
+def litter() -> str:
+    """Ściółka leśna: zeschłe liście, igły i patyki na ziemi."""
+    rng = np.random.default_rng(401)
+    soil = noise(402, 3, 300, 1.0)
+    canvas = Canvas(soil * 0.1, ramp(soil, "2b2016", "4d3a26"))
+    for i in range(2300):
+        x, y = rng.random(2)
+        z = i / 2300 * 0.5
+        body = ramp(np.array(rng.random()), "4a3320", "7a5228", "a8763a", "6f7038", "8f5a34")
+        curl = rng.normal(0, 0.5)
+
+        def leaf(s, t, z=z, body=body, curl=curl):
+            t = t - curl * s**2
+            w = np.clip(1 - s**2, 0, 1) ** 0.8
+            q = np.abs(t) / np.maximum(w, 1e-4)
+            tone = 0.7 + 0.25 * np.sign(t) * 0.5 + 0.2 * (np.abs(t) < 0.07) + 0.15 * smooth(0.6, 1, q)
+            return (np.abs(s) < 1) & (q < 1), z + 0.12 * (1 - np.minimum(q, 1) ** 2), body * tone[..., None]
+
+        length = rng.uniform(0.010, 0.024)
+        canvas.stamp(x, y, rng.random() * 6.28, length, length * rng.uniform(0.3, 0.6), leaf)
+    for _ in range(90):
+        x, y = rng.random(2)
+        wood = ramp(np.array(rng.random()), "3b2a1e", "80664a")
+        canvas.stamp(x, y, rng.random() * 6.28, rng.uniform(0.03, 0.07), 0.0022,
+                     lambda s, t, wood=wood: ((np.abs(s) < 1) & (np.abs(t) < 1), 0.62 - 0.1 * t**2, wood * (0.7 + 0.4 * (1 - t**2))[..., None]))
+    return finish("litter", canvas.c, canvas.h, 0.02, light=0.4, only="albedo")
+
+
+def cliff() -> str:
+    """Urwisko: poziome warstwy skały, pionowe spękania i zacieki."""
+    bend = (noise(411, 1, 6) - 0.5) * 0.16 + (noise(412, 5, 40) - 0.5) * 0.035
+    rng = np.random.default_rng(413)
+    edges = np.sort(rng.random(15))
+    level = (V + bend) % 1
+    layer = np.searchsorted(edges, level) % 15
+    low = np.concatenate([[edges[-1] - 1], edges])[np.searchsorted(edges, level)]
+    high = np.concatenate([edges, [edges[0] + 1]])[np.searchsorted(edges, level)]
+    k = (level - low) / (high - low)
+    hard, tone = rng.random(15)[layer], rng.random(15)[layer]
+    f1, f2, cell, ox, oy = voronoi(414, 13, 6, U + (noise(415, 2, 30) - 0.5) * 0.09, V + bend, 0.95)
+    crack = smooth(0.0, 0.10, f2 - f1)
+    rough = noise(416, 8, 400, 1.1)
+    h = 0.35 * hard + 0.22 * np.sqrt(np.clip(k * (1 - k) * 4, 0, 1)) + 0.18 * crack + 0.3 * rough + 0.12 * ox
+    t = np.clip(0.02 + h * 0.62 + (tone - 0.5) * 0.28 + (rough - 0.5) * 0.35, 0, 1)
+    color = ramp(t, "3f3d3d", "6c6762", "918a80", "b3a999", "d3c9b6")
+    streak = smooth(0.56, 0.74, noise(417, 6, 80, 1.0, stretch=7))
+    color = color * (1 - 0.28 * streak)[..., None]
+    lichen = smooth(0.62, 0.72, noise(418, 6, 120, 1.1))
+    color = mix(color, ramp(rough, "6f7a4e", "a5a56a"), lichen * 0.5)
+    return finish("cliff", color, h, 0.07, light=0.55, only="albedo")
+
+
+def basalt() -> str:
+    """Zastygła lawa: ciemna, porowata, z rdzawymi nalotami."""
+    flow = noise(421, 2, 26, 1.3, stretch=0.6)
+    f1, *_ = voronoi(422, 60, 60, U + (noise(423, 6, 50) - 0.5) * 0.03, V, 0.95)
+    size = noise(424, 4, 40)
+    pore = (1 - smooth(0.10, 0.30, f1 / np.maximum(size * 1.7, 0.05))) * smooth(0.4, 0.6, size)
+    rough = noise(425, 10, 500, 1.0)
+    fold = noise(427, 5, 70, 1.2, stretch=0.4)
+    h = 0.4 * flow + 0.2 * fold + 0.3 * rough - 0.35 * pore
+    t = np.clip(0.18 + flow * 0.35 + (rough - 0.5) * 0.7 + fold * 0.12 - pore * 0.35, 0, 1)
+    color = ramp(t, "3a3638", "625c5d", "8a8281", "aba19b")
+    rust = smooth(0.58, 0.75, noise(426, 3, 70, 1.2))
+    color = mix(color, ramp(rough, "6a4030", "a86a48"), rust * 0.5)
+    return finish("basalt", color, h, 0.06, light=0.5, only="albedo")
+
+
+def cloth() -> str:
+    """Tkany materiał: osnowa, wątek i lekkie zagniecenia."""
+    n = 110
+    a, b = np.sin(U * n * 2 * np.pi), np.sin(V * n * 2 * np.pi)
+    over = (np.floor(U * n * 2) + np.floor(V * n * 2)) % 2
+    thread = np.where(over > 0, np.abs(a), np.abs(b))
+    fold = noise(431, 1, 9, 1.7, stretch=0.5)
+    t = 0.45 + 0.28 * thread + (fold - 0.5) * 0.9 + (noise(432, 60, 700, 0.4) - 0.5) * 0.3
+    return finish("cloth", gray(t, 0.5, 1.0), thread * 0.2 + fold, 0.01, light=0.3, only="albedo")
+
+
+def leather() -> str:
+    """Skóra wyprawiona i drewno narzędzi: drobne bruzdy i przetarcia."""
+    f1, f2, cell, *_ = voronoi(441, 70, 70, U + (noise(442, 5, 60) - 0.5) * 0.02, V)
+    crease = smooth(0.0, 0.25, f2 - f1)
+    worn = noise(443, 2, 30, 1.2)
+    t = 0.52 + 0.10 * crease + (worn - 0.5) * 0.9
+    return finish("leather", gray(t, 0.45, 1.0), crease * 0.1 + worn, 0.012, only="albedo")
 
 
 def dragon(name: str, seed: int, dark: str, mid: str, bright: str, glow: str) -> str:
@@ -432,7 +681,9 @@ def dragon_blue() -> str:
 
 MATERIALS = {
     f.__name__: f
-    for f in (grass, rock, sand, water, ocean, foam, thatch, planks, tapa, bark, leaves, sprigs, dragon_red, dragon_blue)
+    for f in (grass, meadow, rock, cliff, basalt, sand, snow, litter, water, ocean, foam, thatch, planks, tapa, cloth, leather,
+              bark, bark_birch, bark_palm, bark_pine, leaves, needles, blade, sprigs, fur, feathers, shell, hide,
+              dragon_red, dragon_blue)
 }
 
 

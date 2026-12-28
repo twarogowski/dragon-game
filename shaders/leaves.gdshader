@@ -5,6 +5,8 @@ render_mode cull_disabled, specular_disabled;
 
 uniform sampler2D sprigs : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 tint = vec3(1.0);
+uniform float kind = 0.0;  // wiersz atlasu: gatunek liści
+const float KINDS = 4.0;
 uniform float wind = 0.04;
 const float FAR = 80.0;  // dalej gałązek i tak nie widać
 
@@ -21,7 +23,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 sprig = texture(sprigs, UV);
+	vec4 sprig = texture(sprigs, vec2(UV.x, (UV.y + kind) / KINDS));
 	if (sprig.a < 0.45) {
 		discard;
 	}

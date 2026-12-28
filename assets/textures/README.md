@@ -2,7 +2,7 @@
 
 ![Podgląd tekstur w Godocie](../../docs/images/tekstury.webp)
 
-Prawie każdy materiał ma dwa pliki 1024×1024, które łączą się bez szwów: `_albedo` (kolor) i `_normal` (wypukłości, format OpenGL używany przez Godota).
+Każdy materiał ma plik `_albedo` (kolor) 1024×1024, który łączy się bez szwów. Światło i cienie wypukłości są już w kolorze. Część starszych materiałów ma też `_normal` (wypukłości, format OpenGL), ale gra używa dziś tylko `ocean_normal`.
 
 | Materiał | Do czego | Sugerowana szorstkość (`roughness`) |
 |---|---|---|
@@ -12,9 +12,14 @@ Prawie każdy materiał ma dwa pliki 1024×1024, które łączą się bez szwów
 | `water` | morze i jeziora | 0,12 |
 | `ocean` | zmarszczki na morzu (tylko `_normal`) | – |
 | `foam` | piana (tylko `_albedo`) | – |
-| `bark` | pnie drzew | 0,95 |
-| `leaves` | korony drzew i krzewy | 0,7 |
-| `sprigs` | gałązki wystające z koron, z przezroczystością (tylko `_albedo`, 512×256) | 0,9 |
+| `meadow`, `litter` | łaty suchej trawy i ściółka na łąkach | 0,95 |
+| `cliff`, `basalt` | urwiska: warstwowa skała i zastygła lawa | 0,9 |
+| `snow` | śnieg na ziemi, drzewach i dachach | 0,6 |
+| `bark`, `bark_birch`, `bark_palm`, `bark_pine` | pnie: zwykłe, brzoza, palmy, świerki | 0,95 |
+| `leaves`, `needles`, `blade` | korony drzew, igły oraz długie liście palm i traw | 0,9 |
+| `fur`, `feathers`, `hide`, `shell` | sierść, pióra, gładka skóra i skorupa; szare, bo kolor nadaje gra | 0,85 |
+| `cloth`, `leather` | ubrania i skórzane rzeczy; szare, bo kolor nadaje gra | 0,75 |
+| `sprigs` | gałązki wystające z koron, z przezroczystością: cztery gatunki liści w wierszach (512×1024) | 0,9 |
 | `dragon_red`, `dragon_blue` | łuski smoków | 0,35 |
 
 Tekstur nie edytujemy ręcznie. Tworzy je `tools/textures/generate_textures.py`, bez obcych materiałów:

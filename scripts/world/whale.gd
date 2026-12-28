@@ -25,6 +25,7 @@ func _ready() -> void:
 		for i in part.mesh.get_surface_count():
 			var material := StandardMaterial3D.new()
 			material.albedo_color = colors[part.mesh.surface_get_material(i).resource_name]
+			material.albedo_texture = load("res://assets/textures/hide_albedo.webp")
 			material.roughness = 0.25
 			part.set_surface_override_material(i, material)
 	_body.hide()

@@ -19,7 +19,14 @@ const COLORS: Dictionary[String, Color] = {
 	"turf": Color("8f9a5c"),
 }
 const TEXTURES: Dictionary[String, String] = {
-	"wood": "bark", "plank": "planks", "thatch": "thatch", "stone": "rock", "turf": "grass"
+	"wood": "bark",
+	"plank": "planks",
+	"thatch": "thatch",
+	"stone": "rock",
+	"turf": "meadow",
+	"snow": "snow",
+	"leaf": "blade",
+	"fish": "hide"
 }
 
 static var _painted: Dictionary[String, StandardMaterial3D] = {}
@@ -60,6 +67,8 @@ static func _material(slot: String, paint: Color, tapa: bool) -> StandardMateria
 		material.albedo_color = Color.WHITE if tapa else paint
 		if tapa:
 			material.albedo_texture = load("res://assets/textures/tapa_albedo.webp")
+		else:
+			material.albedo_texture = load("res://assets/textures/cloth_albedo.webp")
 	elif slot == "paint":
 		material.albedo_color = paint
 	else:

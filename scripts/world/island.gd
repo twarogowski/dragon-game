@@ -24,6 +24,31 @@ const RIVER_BANK := 11.0
 const PLAIN_COLORS: Dictionary[String, Color] = {
 	"frost": Color("f3f3ee"), "dark": Color("33281f"), "stem": Color("86a04a")
 }
+## Tekstury materiałów; gatunki z SPECIES mają własne.
+const SLOT_TEXTURES: Dictionary[String, String] = {
+	"leaves": "leaves", "bark": "bark", "rock": "rock", "snow": "snow", "frost": "snow"
+}
+const SPECIES: Dictionary[String, Dictionary] = {
+	"pine": {"leaves": "needles", "bark": "bark_pine"},
+	"snowpine": {"leaves": "needles", "bark": "bark_pine"},
+	"juniper": {"leaves": "needles", "bark": "bark_pine"},
+	"birch": {"frost": "bark_birch"},
+	"palm": {"leaves": "blade", "bark": "bark_palm"},
+	"fern": {"leaves": "blade", "bark": "bark_palm"},
+	"banana": {"leaves": "blade", "bark": "bark_palm"},
+	"bamboo": {"leaves": "blade"},
+	"bigleaf": {"leaves": "blade"},
+	"agave": {"leaves": "blade"},
+	"tuft": {"leaves": "blade"},
+	"reeds": {"leaves": "blade"},
+	"basalt": {"rock": "basalt"},
+}
+## Na grubych pniach wzór kory trzeba zagęścić.
+const THICK_TRUNKS: Array[String] = ["oak", "banyan", "willow"]
+## Wiersz atlasu gałązek: 0 owalne, 1 drobne, 2 klapowane, 3 wąskie.
+const SPRIG_KINDS: Dictionary[String, int] = {
+	"birch": 1, "appletree": 1, "blossom": 1, "berrybush": 1, "oak": 2, "willow": 3, "lavender": 3
+}
 ## Liście z jednej warstwy trzeba rysować z obu stron.
 const THIN_LEAVES: Array[String] = [
 	"palm", "fern", "tuft", "willow", "reeds", "banana", "bamboo", "bigleaf"
@@ -176,6 +201,15 @@ func _build_terrain() -> void:
 	for slot: String in ["grass", "sand", "rock"]:
 		material.set_shader_parameter(slot, load("res://assets/textures/%s_albedo.webp" % slot))
 		material.set_shader_parameter(slot + "_tint", climate.get(slot + "_tint"))
+	var layers := {
+		"cliff_side": climate.cliff_texture,
+		"dry_grass": "meadow",
+		"litter": "litter",
+		"snow_cover": "snow",
+	}
+	for slot: String in layers:
+		var path := "res://assets/textures/%s_albedo.webp" % layers[slot]
+		material.set_shader_parameter(slot, load(path))
 	material.set_shader_parameter("beach_height", climate.beach_height)
 	material.set_shader_parameter("bare_rock", climate.bare_rock)
 	material.set_shader_parameter("snow_height", climate.snow_height)
@@ -585,16 +619,21 @@ func _plant_mesh(
 	for i in mesh.get_surface_count():
 		var slot := only_slot if only_slot else mesh.surface_get_material(i).resource_name
 		if slot == "sprig":
-			mesh.surface_set_material(i, _sprig_material(tint))
+			mesh.surface_set_material(i, _sprig_material(tint, SPRIG_KINDS.get(model, 0)))
 			continue
 		var material := StandardMaterial3D.new()
-		if slot in ["leaves", "bark", "rock"]:
-			material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % slot)
+		var texture: String = SPECIES.get(model, {}).get(slot, SLOT_TEXTURES.get(slot, ""))
+		if texture:
+			material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % texture)
+			if slot == "bark" and model in THICK_TRUNKS:
+				material.uv1_scale = Vector3(2, 2, 1)
 		material.albedo_color = Color.WHITE if slot == "bark" else tint
 		if slot in ["flower", "fruit"]:
 			material.albedo_color = accent if accent.a > 0.0 else climate.flower_tint
 		if PLAIN_COLORS.has(slot):
 			material.albedo_color = PLAIN_COLORS[slot]
+		if texture == "snow" and slot == "frost":
+			material.albedo_color = Color(1.25, 1.36, 1.5)  # chłodna biel mimo ciepłych cieni
 		material.vertex_color_use_as_albedo = true
 		material.albedo_color *= Color(SHADE_MAKEUP, SHADE_MAKEUP, SHADE_MAKEUP)
 		material.roughness = 0.35 if slot == "snow" else 0.9
@@ -607,9 +646,10 @@ func _plant_mesh(
 	return mesh
 
 
-func _sprig_material(tint: Color) -> ShaderMaterial:
+func _sprig_material(tint: Color, kind: int) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = LEAVES
 	material.set_shader_parameter("sprigs", load("res://assets/textures/sprigs_albedo.webp"))
+	material.set_shader_parameter("kind", float(kind))
 	material.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * SHADE_MAKEUP)
 	return material

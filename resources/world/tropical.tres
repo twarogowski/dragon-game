@@ -238,6 +238,7 @@ view = 110
 script = ExtResource("1")
 grass_tint = Color(0.68, 0.8, 0.5, 1)
 bare_rock = 0.8
+cliff_texture = "basalt"
 sand_tint = Color(1.06, 1.03, 0.98, 1)
 rock_tint = Color(0.5, 0.44, 0.44, 1)
 leaf_tint = Color(0.55, 0.8, 0.42, 1)
