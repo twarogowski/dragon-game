@@ -62,6 +62,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/crocodile.glb" id="a_crocodile"]
 [ext_resource type="PackedScene" path="res://assets/models/frog.glb" id="a_frog"]
 [ext_resource type="Script" path="res://scripts/wildlife/hunters.gd" id="58"]
+[ext_resource type="Script" path="res://scripts/world/weather.gd" id="weather"]
 [ext_resource type="Script" path="res://scripts/wildlife/flock.gd" id="59"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
@@ -187,6 +188,10 @@ directional_shadow_max_distance = 90.0
 script = ExtResource("34")
 environment = NodePath("../WorldEnvironment")
 light = NodePath("../Sun")
+
+[node name="Weather" type="Node" parent="World" node_paths=PackedStringArray("day")]
+script = ExtResource("weather")
+day = NodePath("../DayCycle")
 
 [node name="Torch1" parent="World" instance=ExtResource("36")]
 position = Vector3(-20, 0, -120)
@@ -372,11 +377,13 @@ position = Vector3(32, 0, 8)
 [node name="Fish8" parent="World" groups=["on_ground"] instance=ExtResource("28")]
 position = Vector3(2, 0, -8)
 
-[node name="Traveller1" type="Node" parent="World" node_paths=PackedStringArray("rider")]
+[node name="Traveller1" type="Node" parent="World" node_paths=PackedStringArray("rider", "weather")]
+weather = NodePath("../Weather")
 script = ExtResource("50")
 rider = NodePath("../Rider1")
 
-[node name="Traveller2" type="Node" parent="World" node_paths=PackedStringArray("rider")]
+[node name="Traveller2" type="Node" parent="World" node_paths=PackedStringArray("rider", "weather")]
+weather = NodePath("../Weather")
 script = ExtResource("50")
 rider = NodePath("../Rider2")
 

@@ -68,19 +68,18 @@ func test_dragon_can_reach_every_corner_of_every_island() -> void:
 	await _stop()
 
 
-func test_weather_follows_the_island() -> void:
+func test_leaves_and_wisps_belong_to_their_islands() -> void:
 	await _start()
 	var rider: Rider = main.get_node("World/Rider1")
 	var traveller: Traveller = main.get_node("World/Traveller1")
-	for title: String in ["AutumnIsland", "SwampIsland", "IceIsland", "Island"]:
+	for title: String in ["AutumnIsland", "SwampIsland", "Island"]:
 		var isle := _isle(title)
-		rider.global_position = (
-			isle.global_position + Vector3(isle.shape.meadow.x, 30, isle.shape.meadow.y)
-		)
+		var meadow := isle.shape.meadow
+		rider.global_position = isle.global_position + Vector3(meadow.x, 30, meadow.y)
 		await steps(3)
-		for kind in traveller._weather:
-			var falls: bool = traveller._weather[kind].emitting
-			check(falls == (kind == isle.climate.weather), "zła pogoda: %s" % isle.title)
+		for kind in traveller._particles:
+			var floats := traveller._particles[kind].emitting
+			check(floats == (kind == isle.climate.air), "złe powietrze: %s" % isle.title)
 	await _stop()
 
 

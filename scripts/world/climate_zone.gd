@@ -52,5 +52,9 @@ extends Resource
 @export_range(0, 1000) var crystal_count: int = 0
 
 @export_group("Pogoda")
-## Cząsteczki wokół gracza: śnieg, liście albo ogniki. Puste oznacza czyste powietrze.
-@export var weather: PackedScene
+## Co zawsze unosi się w powietrzu: liście albo ogniki. Może być puste.
+@export var air: PackedScene
+## Co pada z chmur; puste oznacza deszcz.
+@export var falling: PackedScene
+## Czy pada już z samych chmur, a nie tylko w czasie opadów.
+@export var drizzles: bool = false
