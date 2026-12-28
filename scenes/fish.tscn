@@ -7,10 +7,12 @@
 albedo_color = Color(0.98, 0.55, 0.2, 1)
 metallic = 0.2
 roughness = 0.3
+vertex_color_use_as_albedo = true
 
 [sub_resource type="StandardMaterial3D" id="fin"]
 albedo_color = Color(1, 0.82, 0.35, 1)
 roughness = 0.5
+vertex_color_use_as_albedo = true
 
 [sub_resource type="StandardMaterial3D" id="eye"]
 albedo_color = Color(0.08, 0.08, 0.12, 1)

@@ -1,5 +1,5 @@
 extends TestCase
-## Modele postaci i smoka: jedna ciągła skóra na szkielecie i nie więcej trójkątów niż dawniej.
+## Modele postaci, smoka i zwierząt: jedna ciągła skóra i nie więcej trójkątów niż dawniej.
 
 ## Tyle trójkątów miały modele złożone z osobnych brył.
 const LIMITS: Dictionary[String, int] = {
@@ -10,6 +10,19 @@ const LIMITS: Dictionary[String, int] = {
 	"islander_warrior": 9158,
 	"viking": 8952,
 	"wizard": 8336,
+	"bear": 3684,
+	"bird": 902,
+	"crocodile": 4444,
+	"deer": 2020,
+	"eagle": 1688,
+	"fox": 3572,
+	"frog": 1160,
+	"goose": 872,
+	"panther": 3384,
+	"seal": 2616,
+	"turtle": 1432,
+	"whale": 2018,
+	"wolf": 3572,
 }
 
 
@@ -60,6 +73,34 @@ func test_arms_hang_down_and_hat_follows_the_head() -> void:
 		await tree.process_frame
 	check(hat.global_position.y < standing.y - 0.8, "czapka nie położyła się razem z postacią")
 	model.queue_free()
+	await tree.process_frame
+
+
+func test_wings_and_legs_really_move() -> void:
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	tree.root.add_child(main)
+	await tree.process_frame
+	var eagles: Wildlife = main.get_node("World/Eagles")
+	var eagle: Dictionary = eagles.animals[0]
+	eagles._flap(eagle, 0.0, 0.0)
+	var level := _bone(eagle.rig.skeleton, "Tip1").y
+	eagles._flap(eagle, 0.6, 0.0)
+	check(_bone(eagle.rig.skeleton, "Tip1").y > level + 0.2, "prawe skrzydło się nie unosi")
+	check(_bone(eagle.rig.skeleton, "Tip2").y > level + 0.2, "lewe skrzydło się nie unosi")
+	var wolves: Wildlife = main.get_node("World/Wolves")
+	var wolf: Dictionary = wolves.animals[0]
+	var lowest := INF
+	var highest := -INF
+	for i in 60:
+		wolves._time += 1.0 / 60.0
+		wolves._move_body(wolf, 1.0, true)
+		var knee: Vector3 = (
+			wolf.rig.skeleton.get_bone_global_pose(wolf.rig.skeleton.find_bone("Tip1")).origin
+		)
+		lowest = minf(lowest, knee.z)
+		highest = maxf(highest, knee.z)
+	check(highest - lowest > 0.1, "łapa wilka stoi w miejscu")
+	main.queue_free()
 	await tree.process_frame
 
 

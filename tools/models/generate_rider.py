@@ -1,4 +1,4 @@
-"""Buduje ludzi i rybę: rider, islander_man, islander_woman, islander_warrior, viking, wizard oraz fish (.glb).
+"""Buduje ludzi: rider, islander_man, islander_woman, islander_warrior, viking i wizard (.glb).
 
 Użycie: blender --background --factory-startup --python tools/models/generate_rider.py [-- nazwa ...]
 
@@ -16,12 +16,12 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from mesh_parts import Part, empty, export, start  # noqa: E402
+from mesh_parts import Part, export, start  # noqa: E402
 from skin import Below, Mirror, Placed, Shape, Skin, Tube, smooth  # noqa: E402
 
 MODELS = Path(__file__).resolve().parents[2] / "assets" / "models"
 KINDS = ("rider", "islander_man", "islander_woman", "islander_warrior", "viking", "wizard")
-ONLY = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else (*KINDS, "fish")
+ONLY = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else KINDS
 SLOTS = ["skin", "hair", "tunic", "trousers", "leather", "cape", "eye", "accent", "metal", "wood", "white"]
 HIP, NECK, KNEE, ELBOW = 0.84, 1.44, 0.45, 0.27
 SHOULDER = np.array((0.172, 0.0, 1.335))
@@ -562,18 +562,3 @@ def person(kind):
 for kind in KINDS:
     if kind in ONLY:
         person(kind)
-
-# --- ryba --------------------------------------------------------------------
-if "fish" in ONLY:
-    start(["fish", "fin", "eye"])
-    fish = Part("Fish", empty("Root"))
-    fish.tube([(0, 0.42, 0, 0.02, 0.03), (0, 0.3, 0, 0.08, 0.12), (0, 0.05, 0, 0.11, 0.18),
-               (0, -0.25, 0, 0.05, 0.08), (0, -0.36, 0, 0.025, 0.045)], sides=12, steps=4, around=1)
-    fish.tube([(0, -0.33, 0, 0.02, 0.04), (0, -0.48, 0, 0.018, 0.17), (0, -0.58, 0, 0.008, 0.2)],
-              sides=8, steps=3, mat="fin")
-    fish.cone((0, 0.05, 0.14), (0, -0.16, 0.32), 0.07, "fin")
-    for s in (-1, 1):
-        fish.cone((0.09 * s, 0.1, -0.04), (0.22 * s, -0.06, -0.1), 0.04, "fin")
-        fish.ball((0.075 * s, 0.29, 0.03), 0.025, "eye", 0.6)
-    fish.build()
-    export(MODELS / "fish.glb")
