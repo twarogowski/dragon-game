@@ -14,6 +14,7 @@ extends Node
 @onready var _quests: QuestLog = $Quests
 @onready var _save: SaveGame = $SaveGame
 @onready var _menu: PauseMenu = $Menu/PauseMenu
+@onready var _dungeon: Dungeon = $World/Dungeon
 
 
 ## Działa, zanim wyspy się zbudują, bo dzieci są gotowe później niż wejście rodzica do drzewa.
@@ -30,6 +31,7 @@ func _ready() -> void:
 	PowerEffects.allowed = powers_hit_players
 	# Najpierw wczytanie, żeby odtwarzane postępy nie zaliczały questów drugi raz.
 	_save.start(save_path if save_path else SaveGame.path_for(get_tree(), world_seed))
+	set_players(_save.player_count)
 	for id in [1, 2]:
 		(get_node("Screen/View%d/Viewport/Camera" % id) as ChaseCamera).snap()
 	_draw_map()
@@ -38,6 +40,9 @@ func _ready() -> void:
 	_menu.quit_chosen.connect(_save_and_quit)
 	_menu.restart_chosen.connect(_start_again)
 	_menu.races_chosen.connect(_choose_races)
+	_menu.players_chosen.connect(func() -> void: set_players(3 - _save.player_count))
+	_dungeon.entered.connect(func() -> void: _menu.is_underground = true)
+	_dungeon.left.connect(func() -> void: _menu.is_underground = false)
 	if _save.is_new_game:
 		_choose_races()
 	# Świat rysują widoki graczy, więc główne okno nie musi robić tego trzeci raz.
@@ -53,8 +58,33 @@ func _draw_map() -> void:
 
 
 func _choose_races() -> void:
-	for id in [1, 2]:
+	for id in range(1, _save.player_count + 1):
 		(get_node("Hud/Player%d" % id) as PlayerHud).choose_race()
+
+
+## Jeden gracz dostaje cały ekran, a drugi jeździec znika, dopóki nie wróci do gry.
+func set_players(count: int) -> void:
+	var both := count == 2
+	_save.player_count = count
+	_menu.player_count = count
+	_quests.is_solo = not both
+	var second: Rider = $World/Rider2
+	if not both and second.mount:
+		second.dismount()  # jego smok sam wyląduje
+	second.playing = both
+	second.visible = both
+	second.process_mode = Node.PROCESS_MODE_INHERIT if both else Node.PROCESS_MODE_DISABLED
+	($Screen/View2 as Control).visible = both
+	var view: SubViewport = $Screen/View2/Viewport
+	view.render_target_update_mode = (
+		SubViewport.UPDATE_ALWAYS if both else SubViewport.UPDATE_DISABLED
+	)
+	view.audio_listener_enable_3d = both
+	var hud: PlayerHud = $Hud/Player2
+	hud.visible = both
+	hud.process_mode = second.process_mode
+	($Hud/Player1 as Control).anchor_right = 0.5 if both else 1.0
+	_save.save_soon()
 
 
 func _connect_quests() -> void:

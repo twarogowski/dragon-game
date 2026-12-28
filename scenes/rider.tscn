@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://scripts/magic/magic.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/items/gear_view.gd" id="9"]
 
+[ext_resource type="Script" path="res://scripts/dungeon/fighter.gd" id="10"]
+
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.35
 height = 1.7
@@ -39,6 +41,10 @@ rider = NodePath("..")
 
 [node name="Magic" type="Node" parent="." node_paths=PackedStringArray("rider")]
 script = ExtResource("8")
+rider = NodePath("..")
+
+[node name="Fighter" type="Node" parent="." node_paths=PackedStringArray("rider")]
+script = ExtResource("10")
 rider = NodePath("..")
 
 [node name="Gear" type="Node" parent="." node_paths=PackedStringArray("rider")]

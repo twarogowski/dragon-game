@@ -688,6 +688,7 @@ def person(kind):
     export(MODELS / f"{kind}.glb")
 
 
-for kind in KINDS:
-    if kind in ONLY:
-        person(kind)
+if __name__ == "__main__":
+    for kind in KINDS:
+        if kind in ONLY:
+            person(kind)

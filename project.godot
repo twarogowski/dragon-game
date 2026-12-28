@@ -553,6 +553,7 @@ p2_map={
 
 renderer/rendering_method="gl_compatibility"
 lights_and_shadows/directional_shadow/size=2048
+limits/opengl/max_lights_per_object=12
 renderer/rendering_method.mobile="gl_compatibility"
 
 [shader_globals]

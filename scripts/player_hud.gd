@@ -11,8 +11,12 @@ const ARROWS := "↑↗→↘↓↙←↖"  # od kierunku patrzenia, w prawo
 @export var quests: QuestLog
 @export var traveller: Traveller
 @export var camera: Camera3D
+@export var dungeon: Dungeon
 @export_multiline var help_on_foot: String
 @export_multiline var help_on_dragon: String
+## Ruch, skok i bieg, np. „W S”, do podpowiedzi w lochu.
+@export var jump_key: String
+@export var run_key: String
 @export var interact_key: String
 @export var power_key: String
 @export var sheet_key: String
@@ -34,6 +38,7 @@ var _toast_tween: Tween
 var _bag := BagPanel.new()
 var _map := Minimap.new()
 var _races := RacePanel.new()
+var _fight := DungeonPanel.new()
 
 @onready var _help: Label = $Help
 @onready var _bars: Dictionary[Growth, Array] = {
@@ -63,6 +68,11 @@ func _ready() -> void:
 	_toast.modulate.a = 0.0
 	_map.rider = rider
 	add_child(_map)
+	_fight.rider = rider
+	_fight.dungeon = dungeon
+	add_child(_fight)
+	if dungeon:
+		dungeon.announced.connect(_show_toast)
 	_build_sheet()
 	_build_bag()
 	_races.profile = profile
@@ -94,8 +104,14 @@ func show_world(map: Texture2D) -> void:
 func _process(_delta: float) -> void:
 	if controls.just_pressed(&"map"):
 		profile.show_map = not profile.show_map
-	_map.visible = profile.show_map
+	var underground := rider.fighter.active
+	_map.visible = profile.show_map and not underground
 	_help.text = help_on_dragon if rider.mount else help_on_foot
+	if underground:
+		_help.text = _dungeon_help()
+	for label: Label in [_fish, _trust]:
+		label.visible = not underground
+	_trust.visible = _trust.visible and not rider.dragon.taming.is_tame()
 	_stamina.visible = rider.mount == null and rider.stamina < 1.0
 	_stamina.value = rider.stamina
 	_prompt.text = _prompt_text()
@@ -215,13 +231,27 @@ func _show_magic() -> void:
 	_boosts.text = "Eliksir: " + ", ".join(active)
 
 
+func _dungeon_help() -> String:
+	var lines: Array[String] = [
+		"%s  cios mieczem" % power_key,
+		"%s  skok" % jump_key,
+		"%s  bieg" % run_key,
+	]
+	if rider.magic.current():
+		lines.append("%s  czar" % cast_key)
+	return "\n".join(lines)
+
+
 func _quest_text() -> String:
+	if rider.fighter.active:
+		var here := dungeon.kind
+		return "%s\n%s" % [here.title, "Wyjście czeka!" if dungeon.is_won else here.goal]
 	var quest := quests.current()
 	if quest == null:
 		return "Wszystkie questy ukończone!\nLatajcie, gdzie chcecie."
 	var done := quests.progress(quest)
-	var dots := "●".repeat(done) + "○".repeat(quest.goal - done)
-	var text := "%s  %s\n%s" % [quest.title, dots, quest.description]
+	var dots := "●".repeat(done) + "○".repeat(quests.goal(quest) - done)
+	var text := "%s  %s\n%s" % [quest.title, dots, quests.description(quest)]
 	if quest.id == &"torches":
 		text += "\nNajbliższy znicz: %d m" % _nearest_torch()
 	return text + _island_hint()
@@ -266,6 +296,8 @@ func _on_wrong_power(torch: Torch) -> void:
 
 func _prompt_text() -> String:
 	var text := ""
+	if rider.fighter.active or Usable.nearest(rider):
+		return _place_text()
 	if rider.shop_nearby():
 		text = "%s  sklep: %s" % [interact_key, rider.shop_nearby().title]
 	elif rider.can_mount():
@@ -285,6 +317,24 @@ func _prompt_text() -> String:
 	elif rider.is_near_dragon():
 		text = "Smok ci nie ufa. Przynieś mu rybę."
 	return text
+
+
+## Podpowiedź w lochu i przy jego bramie.
+func _place_text() -> String:
+	var fighter := rider.fighter
+	if fighter.is_down:
+		if quests.is_solo:
+			return ""
+		return "Kolega może ci pomóc wstać!"
+	var friend := fighter.fallen_friend()
+	if friend:
+		var done := "●".repeat(int(friend.rescue * 5.0))
+		return "Przytrzymaj %s, żeby pomóc koledze wstać  %s" % [interact_key, done]
+	var thing := Usable.nearest(rider)
+	if thing == null:
+		return ""
+	var text := thing.prompt_for(rider)
+	return "%s  %s" % [interact_key, text] if thing.can_use(rider) else text
 
 
 func _toggle_sheet() -> void:
@@ -328,7 +378,6 @@ func _refresh() -> void:
 	if _bag.visible:
 		_bag.refresh()
 	var taming := rider.dragon.taming
-	_trust.visible = not taming.is_tame()
 	_trust.text = "Zaufanie: " + "♥".repeat(taming.trust)
 	_trust.text += "♡".repeat(maxi(taming.fish_needed - taming.trust, 0))
 	_notice.text = "%s  karta postaci" % sheet_key

@@ -31,6 +31,8 @@ const TIRED_UNTIL := 0.3  # zmęczony jeździec pobiegnie dopiero od tego poziom
 @export var look: RiderLook
 @export var profile: PlayerProfile
 @export var dragon: Dragon
+## Nieprawda, gdy gra tylko jeden gracz, a to jest drugi jeździec.
+@export var playing: bool = true
 
 var controls: PlayerInput
 ## Rasa wybrana przez gracza albo null.
@@ -55,6 +57,7 @@ var _safe: float = 0.0
 @onready var model: RiderModel = $Model
 @onready var effects: PowerEffects = $Effects
 @onready var magic: Magic = $Magic
+@onready var fighter: Fighter = $Fighter
 @onready var _shape: CollisionShape3D = $Shape
 
 
@@ -80,9 +83,14 @@ func _physics_process(delta: float) -> void:
 		boosts[id] -= delta
 		if boosts[id] <= 0.0:
 			boosts.erase(id)
-	if controls.just_pressed(&"interact") and not resting and _dizzy == 0.0:
+	var is_free := not resting and _dizzy == 0.0 and not fighter.is_down
+	if controls.just_pressed(&"interact") and is_free:
+		var thing := Usable.nearest(self)
 		if can_dismount():
 			dismount()
+		elif thing:
+			if thing.can_use(self):
+				thing.use(self)
 		elif shop_nearby():
 			shop_entered.emit(shop_nearby())
 		elif can_mount():
@@ -91,9 +99,12 @@ func _physics_process(delta: float) -> void:
 			dragon.taming.feed(profile)
 		elif talk_partner():
 			talk_partner().talk_to(self)
-	if mount == null and controls.just_pressed(&"power") and not resting and _dizzy == 0.0:
-		call_dragon()
-	if mount == null and not resting and _dizzy == 0.0 and not effects.is_frozen():
+	if mount == null and controls.just_pressed(&"power") and is_free:
+		if fighter.active:
+			fighter.attack()
+		else:
+			call_dragon()
+	if mount == null and is_free and not effects.is_frozen():
 		if controls.just_pressed(&"down"):
 			magic.cast()
 		elif controls.just_pressed(&"spell"):
@@ -103,7 +114,7 @@ func _physics_process(delta: float) -> void:
 		_scare_wary_dragon()
 	_safe = maxf(_safe - delta, 0.0)
 	_dizzy = maxf(_dizzy - delta, 0.0)
-	model.fallen = _dizzy > 0.5
+	model.fallen = _dizzy > 0.5 or fighter.is_down
 	model.sitting = mount != null
 	model.speed = 0.0 if mount else Vector2(velocity.x, velocity.z).length()
 	model.airborne = mount == null and not is_on_floor()
@@ -125,7 +136,7 @@ func shop_nearby() -> Merchant:
 
 ## Czy smok jest na tyle daleko, że warto go zawołać.
 func can_call_dragon() -> bool:
-	if mount or dragon == null or dragon.pilot or dragon.autopilot.is_active:
+	if mount or dragon == null or dragon.pilot or dragon.autopilot.is_active or fighter.active:
 		return false
 	return global_position.distance_to(dragon.global_position) > CALL_DISTANCE
 
@@ -199,7 +210,7 @@ func dismount() -> void:
 
 
 func can_be_hit() -> bool:
-	if mount or _safe > 0.0 or magic.is_shielded():
+	if mount or _safe > 0.0 or magic.is_shielded() or fighter.active:
 		return false
 	return not Merchant.keeps_peace_at(get_tree(), global_position)
 
@@ -281,6 +292,7 @@ func _become_race() -> void:
 
 func _move(delta: float) -> void:
 	var stunned := resting or effects.is_shocked() or effects.is_frozen() or _dizzy > 0.0
+	stunned = stunned or fighter.is_down
 	var move := Vector2.ZERO if stunned else controls.move()
 	rotate_y(-move.x * deg_to_rad(settings.turn_speed) * delta)
 

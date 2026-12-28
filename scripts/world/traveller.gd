@@ -15,6 +15,10 @@ var _particles: Dictionary[PackedScene, GPUParticles3D] = {}
 
 
 func _physics_process(_delta: float) -> void:
+	if rider.fighter.active or not rider.playing:  # pod ziemią nie pada
+		for cloud: GPUParticles3D in _particles.values():
+			cloud.emitting = false
+		return
 	var here := _find_island()
 	if here != island:
 		island = here

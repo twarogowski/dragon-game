@@ -5,6 +5,7 @@ extends ChoiceList
 signal quit_chosen
 signal restart_chosen
 signal races_chosen
+signal players_chosen
 
 const MAIN: Array[Dictionary] = [
 	{id = &"play", text = "Gramy dalej", hint = "Wracacie do gry."},
@@ -13,6 +14,7 @@ const MAIN: Array[Dictionary] = [
 		text = "Zmień postacie",
 		hint = "Człowiek, elf albo krasnolud. Poziomy i rzeczy zostają."
 	},
+	{id = &"players", text = "", hint = ""},
 	{
 		id = &"quit",
 		text = "Zapisz i wyjdź",
@@ -36,6 +38,10 @@ const FAILED: Array[Dictionary] = [
 		hint = "Przepadnie to, co po ostatnim zapisie."
 	},
 ]
+
+## Ilu graczy teraz gra. W lochu nie da się tego zmienić.
+var player_count: int = 2
+var is_underground: bool = false
 
 
 func _ready() -> void:
@@ -85,6 +91,10 @@ func choose() -> void:
 		&"races":
 			close()
 			races_chosen.emit()
+		&"players":
+			if not is_underground:
+				close()
+				players_chosen.emit()
 		&"quit":
 			quit_chosen.emit()
 		&"quit_anyway":
@@ -101,7 +111,16 @@ func _show_page(title: String, page: Array[Dictionary]) -> void:
 	selected = 0
 	var choices: Array[Dictionary] = []
 	for entry in page:
-		choices.append(entry.merged({note = "", item = null, dim = false}))
+		var choice: Dictionary = entry.merged({note = "", item = null, dim = false})
+		if choice.id == &"players":
+			choice.text = "Gra dla dwóch" if player_count == 1 else "Gra dla jednego"
+			choice.hint = "Każdy gracz ma swoją połowę ekranu."
+			if player_count == 2:
+				choice.hint = "Cały ekran dla gracza 1. Postępy gracza 2 zostają."
+			if is_underground:
+				choice.hint = "Najpierw wyjdźcie z lochu."
+				choice.dim = true
+		choices.append(choice)
 	fill(title, choices, "", "W S albo ↑ ↓ wybiera, Enter, D albo → zatwierdza, Esc wraca do gry.")
 
 

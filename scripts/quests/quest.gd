@@ -5,6 +5,9 @@ extends Resource
 @export var id: StringName
 @export var title: String
 @export_multiline var description: String
+## Opis i cel, gdy gra jeden gracz; puste i zero znaczą to samo co dla dwóch.
+@export_multiline var solo_description: String
+@export_range(0, 100) var solo_goal: int = 0
 ## Ile razy trzeba coś zrobić, np. zapalić pięć zniczy.
 @export_range(1, 100) var goal: int = 1
 ## Doświadczenie za każdy krok i za ukończenie, dla obu graczy.

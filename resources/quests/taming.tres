@@ -8,5 +8,7 @@ id = &"taming"
 title = "Zaufanie smoków"
 description = "Zbierzcie ryby i oswójcie oba smoki."
 goal = 2
+solo_description = "Zbierz ryby i oswój swojego smoka."
+solo_goal = 1
 reward_xp = 60
 finish_text = "Oba smoki wam ufają!"

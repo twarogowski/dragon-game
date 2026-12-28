@@ -13,6 +13,10 @@ var sitting: bool = false
 var fallen: bool = false
 ## Gest rąk: wave, talk, hula, cheer, swing albo pusty.
 var gesture: StringName = &""
+## Cios bronią: od 0 (broń w górze) do 1 (po uderzeniu); -1, gdy nikt nie uderza.
+var strike: float = -1.0
+## Lewa ręka trzyma przed sobą pochodnię.
+var holds_light: bool = false
 
 var _step: float = 0.0
 var _time: float = 0.0
@@ -75,14 +79,27 @@ func _process(delta: float) -> void:
 		if _holds_upright and side > 0.0 and gesture != &"swing":
 			arm = Vector3(0.12 + arm.x * 0.25, 0.0, 0.16)
 			forearm = Vector3(PI / 2 - arm.x, 0.0, 0.0)
+		if holds_light and side < 0.0 and not fallen:
+			arm = Vector3(0.45 + arm.x * 0.15, 0.0, -0.3)
+			forearm = Vector3(PI / 2 - arm.x, 0.0, 0.0)
+		var quick := ease_out
+		if strike >= 0.0 and side > 0.0:
+			# Najpierw zamach nad głowę, potem szybkie cięcie w dół i na ukos.
+			var cut := smoothstep(0.3, 0.75, strike)
+			arm = Vector3(lerpf(2.75, 0.35, cut), 0.0, lerpf(0.35, -0.35, cut))
+			forearm = Vector3(lerpf(0.9, 0.15, cut), 0.0, 0.0)
+			quick = 1.0 - exp(-32.0 * delta)
 		_blend("Thigh" + letter, thigh, ease_out)
 		_blend("Shin" + letter, Vector3(shin, 0.0, 0.0), ease_out)
-		_blend("Arm" + letter, arm, ease_out, side * ARM_OUT)
-		_blend("Forearm" + letter, forearm, ease_out, side * ARM_OUT)
+		_blend("Arm" + letter, arm, quick, side * ARM_OUT)
+		_blend("Forearm" + letter, forearm, quick, side * ARM_OUT)
 	var hips := sin(_time * 5.0) * 0.16 if gesture == &"hula" else 0.0
 	var lean := -0.16 * stride if not sitting else -0.12
 	var twist := sin(_step) * 0.13 * stride if not sitting else 0.0
 	lean += sin(_time * 1.4) * 0.012
+	if strike >= 0.0:
+		lean += lerpf(0.12, -0.28, smoothstep(0.3, 0.75, strike))
+		twist += lerpf(-0.3, 0.35, smoothstep(0.3, 0.75, strike))
 	_blend(&"Torso", Vector3(lean, twist, hips), ease_out)
 	var look := sin(_time * 0.37) * sin(_time * 0.23) * 0.25 * (1.0 - stride)
 	_blend(&"Head", Vector3(-lean * 0.8, look - twist * 0.8, -hips * 0.6), ease_out)

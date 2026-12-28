@@ -75,6 +75,10 @@
 [ext_resource type="Resource" path="res://resources/people/elves.tres" id="elves"]
 [ext_resource type="Resource" path="res://resources/people/dwarves.tres" id="dwarves"]
 [ext_resource type="Resource" path="res://resources/races/human.tres" id="human_race"]
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon.gd" id="dungeon"]
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_gate.gd" id="dungeon_gate"]
+[ext_resource type="Resource" path="res://resources/dungeons/crypt.tres" id="crypt"]
+[ext_resource type="PackedScene" path="res://assets/models/cryptgate.glb" id="cryptgate"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -131,11 +135,12 @@ script = ExtResource("37")
 quests = Array[ExtResource("38")]([ExtResource("39"), ExtResource("40"), ExtResource("41")])
 profiles = [NodePath("../Profile1"), NodePath("../Profile2")]
 
-[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("world", "quests", "day")]
+[node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("world", "quests", "day", "dungeon")]
 script = ExtResource("save_game")
 world = NodePath("../World")
 quests = NodePath("../Quests")
 day = NodePath("../World/DayCycle")
+dungeon = NodePath("../World/Dungeon")
 
 [node name="Menu" type="CanvasLayer" parent="."]
 layer = 5
@@ -377,6 +382,21 @@ player_id = 2
 look = ExtResource("27")
 profile = NodePath("../../Profile2")
 dragon = NodePath("../Dragon2")
+
+[node name="Dungeon" type="Node3D" parent="World" node_paths=PackedStringArray("sun", "cameras", "save_game")]
+position = Vector3(320, 700, 0)
+script = ExtResource("dungeon")
+sun = NodePath("../Sun")
+cameras = [NodePath("../../Screen/View1/Viewport/Camera"), NodePath("../../Screen/View2/Viewport/Camera")]
+save_game = NodePath("../../SaveGame")
+
+[node name="CryptGate" type="Node3D" parent="World" node_paths=PackedStringArray("dungeon") groups=["on_ground"]]
+position = Vector3(-19, 0, 8)
+rotation_degrees = Vector3(0, -140, 0)
+script = ExtResource("dungeon_gate")
+kind = ExtResource("crypt")
+model = ExtResource("cryptgate")
+dungeon = NodePath("../Dungeon")
 
 [node name="Wizard" parent="World" groups=["on_ground"] instance=ExtResource("wizard")]
 position = Vector3(17, 0, 9)
@@ -979,7 +999,7 @@ rider = NodePath("../../../../World/Rider2")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 
-[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller", "camera") instance=ExtResource("25")]
+[node name="Player1" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller", "camera", "dungeon") instance=ExtResource("25")]
 quests = NodePath("../../Quests")
 anchor_left = 0.0
 anchor_right = 0.5
@@ -1001,6 +1021,9 @@ A D  skręt
 Spacja / C  w górę / w dół
 F  moc smoka
 T  mapa"
+dungeon = NodePath("../../World/Dungeon")
+jump_key = "Spacja"
+run_key = "F"
 interact_key = "E"
 power_key = "R"
 sheet_key = "Q"
@@ -1011,7 +1034,7 @@ left_key = "A"
 right_key = "D"
 up_down_keys = "W S"
 
-[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller", "camera") instance=ExtResource("25")]
+[node name="Player2" parent="Hud" node_paths=PackedStringArray("profile", "rider", "quests", "traveller", "camera", "dungeon") instance=ExtResource("25")]
 quests = NodePath("../../Quests")
 anchor_left = 0.5
 anchor_right = 1.0
@@ -1031,6 +1054,9 @@ help_on_dragon = "↑ ↓  szybciej / wolniej
 L / K  w górę / w dół
 P  moc smoka
 Y  mapa"
+dungeon = NodePath("../../World/Dungeon")
+jump_key = "L"
+run_key = "P"
 interact_key = "O"
 power_key = "I"
 sheet_key = "U"

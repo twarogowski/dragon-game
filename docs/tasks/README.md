@@ -42,3 +42,6 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-035 | Zwierzęta z jednej ciągłej skóry, zginane łapy, skrzydła i ogony | 1 | T-034 | Zrobione |
 | T-036 | Elfy i krasnoludy: wioski, sklepy i wybór rasy dla każdego gracza | 1 | T-017, T-031, T-034 | Zrobione |
 | T-037 | Obręcze ze światła: przezroczyste, z poświatą i bez cienia | 1 | T-010 | Zrobione |
+| T-038 | Lochy, część 1: Zapomniana krypta, walka mieczem, szkielety i Kościany Król, gra dla jednego lub dwóch | 4 | T-031, T-036 | Zrobione |
+| T-039 | Lochy, część 2: zagadki, pułapki, zadania dla dwóch, skrzynie i lepsza broń | 4 | T-038 | Do zrobienia |
+| T-040 | Lochy, część 3: pięć kolejnych lochów, po jednym na wyspę | 4 | T-039 | Do zrobienia |

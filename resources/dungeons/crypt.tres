@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DungeonKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_entrance.tscn" id="entrance"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_tombs.tscn" id="tombs"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_hall.tscn" id="hall"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_ruin.tscn" id="ruin"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_ossuary.tscn" id="ossuary"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_chapel.tscn" id="chapel"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/crypt_throne.tscn" id="throne"]
+
+[resource]
+script = ExtResource("1")
+id = &"crypt"
+title = "Zapomniana krypta"
+goal = "Znajdźcie Kościanego Króla i pokonajcie go."
+finish_text = "Kościany Król pokonany!"
+enter_text = "zejdź do krypty"
+start_room = ExtResource("entrance")
+rooms = Array[PackedScene]([ExtResource("tombs"), ExtResource("hall"), ExtResource("ruin"), ExtResource("ossuary"), ExtResource("chapel")])
+boss_room = ExtResource("throne")
+wall_color = Color(0.86, 0.88, 1, 1)
+floor_color = Color(0.8, 0.8, 0.88, 1)

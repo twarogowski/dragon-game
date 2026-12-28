@@ -9,6 +9,12 @@ signal all_finished
 @export var quests: Array[Quest] = []
 @export var profiles: Array[PlayerProfile] = []
 
+## Gdy gra jeden gracz, niektóre questy mają mniejszy cel.
+var is_solo: bool = false:
+	set(value):
+		is_solo = value
+		changed.emit()
+
 var _progress: Dictionary[StringName, int] = {}
 
 
@@ -21,11 +27,19 @@ func current() -> Quest:
 
 
 func progress(quest: Quest) -> int:
-	return _progress.get(quest.id, 0)
+	return mini(_progress.get(quest.id, 0), goal(quest))
+
+
+func goal(quest: Quest) -> int:
+	return quest.solo_goal if is_solo and quest.solo_goal > 0 else quest.goal
+
+
+func description(quest: Quest) -> String:
+	return quest.solo_description if is_solo and quest.solo_description else quest.description
 
 
 func is_finished(quest: Quest) -> bool:
-	return progress(quest) >= quest.goal
+	return progress(quest) >= goal(quest)
 
 
 ## Zalicza jeden krok questa o podanym id.
