@@ -16,3 +16,4 @@ Każdy ADR zawiera status, datę, kontekst, decyzję, odrzucone opcje i konsekwe
 | [0009](0009-ciagla-skora-na-szkielecie.md) | Postacie, smoki i zwierzęta jako ciągła skóra na szkielecie | Przyjęta |
 | [0010](0010-rasa-jako-zasob-z-mala-premia.md) | Rasa jako zasób: wygląd i mała premia | Przyjęta |
 | [0011](0011-lochy-z-gotowych-komnat.md) | Lochy układane losowo z gotowych komnat | Przyjęta |
+| [0012](0012-zamki-w-lochu-na-drzewie-komnat.md) | Zamki, klucze i zagadki na drzewie komnat | Przyjęta |

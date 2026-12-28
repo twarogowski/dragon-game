@@ -11,6 +11,7 @@ signal announced(text: String, seconds: float)
 const VIEW := 85.0  # tak daleko widać w lochu
 const DEFEAT_PAUSE := 3.0
 const DROP_HEIGHT := 0.15
+const CHEST_HEARTS := 2
 
 @export var sun: DirectionalLight3D
 @export var cameras: Array[ChaseCamera] = []
@@ -24,6 +25,8 @@ var plan: DungeonPlan
 var rooms: Array[DungeonRoom] = []
 var boss: Monster
 var is_won: bool = false
+## Klucz do wrót strażnika jest wspólny.
+var has_key: bool = false
 var party: Array[Rider] = []
 
 var _parts: Node3D
@@ -41,13 +44,14 @@ func enter(new_gate: DungeonGate) -> void:
 	gate = new_gate
 	kind = gate.kind
 	is_won = false
+	has_key = false
 	_defeat = 0.0
 	party.clear()
 	for rider: Rider in get_tree().get_nodes_in_group("rider"):
 		if rider.playing:
 			party.append(rider)
 	var layout_seed := fixed_seed if fixed_seed else randi()
-	_build(DungeonPlan.create(layout_seed, _room_count(layout_seed)))
+	_build(DungeonPlan.create(layout_seed, _room_count(layout_seed), party.size()), layout_seed)
 	for i in party.size():
 		var side := 0.0 if party.size() == 1 else -1.4 + 2.8 * i
 		var way := _first_way()
@@ -78,6 +82,10 @@ func leave() -> void:
 	left.emit()
 
 
+func room_of(cell: Vector2i) -> DungeonRoom:
+	return rooms[plan.cells.keys().find(cell)]
+
+
 func room_at(point: Vector3) -> DungeonRoom:
 	for room in rooms:
 		if room.contains(point, 1.0):
@@ -105,37 +113,106 @@ func _first_way() -> Vector3:
 	return Vector3(side.x, 0, side.y)
 
 
-func _build(new_plan: DungeonPlan) -> void:
+## Co robić teraz: tekst w rogu ekranu.
+func advice() -> String:
+	if is_won:
+		return "Wyjście czeka!"
+	return "Macie klucz!\nOtwórzcie wrota." if has_key else kind.goal
+
+
+func _build(new_plan: DungeonPlan, layout_seed: int) -> void:
 	plan = new_plan
 	_parts = Node3D.new()
 	add_child(_parts)
 	rooms.clear()
-	var deck: Array[PackedScene] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = layout_seed
+	var decks: Dictionary[DungeonPlan.Kind, Array] = {}
 	for cell in plan.cells:
 		var what := plan.cells[cell]
-		if deck.is_empty():  # komnata powtarza się dopiero, gdy pokażą się wszystkie inne
-			deck = kind.rooms.duplicate()
-			deck.shuffle()
-		var scene := kind.start_room
-		if what == DungeonPlan.Kind.BOSS:
-			scene = kind.boss_room
-		elif what == DungeonPlan.Kind.ROOM:
-			scene = deck.pop_back()
+		var scene := _draw_room(what, decks, rng)
 		var room: DungeonRoom = scene.instantiate()
 		room.cell = cell
 		for next: Vector2i in plan.links[cell]:
 			room.doors.append(next - cell)
 		room.position = Vector3(cell.x, 0, cell.y) * DungeonRoom.CELL
 		_parts.add_child(room)
+		if plan.secret - cell in room.doors:
+			room.hidden_door = plan.secret - cell
 		_turn_to_door(room, what)
 		room.build(kind)
 		rooms.append(room)
 		_wake_life(room)
 	# Przed walką ze strażnikiem można odzyskać siły.
-	var lair := rooms[plan.cells.keys().find(plan.boss)]
+	var lair := room_of(plan.boss)
 	for along: float in [-3.6, 3.6]:
 		_leave_heart(lair.to_global(lair.by_wall(lair.doors[0], along, 1.8)))
 	_add_exit(rooms[0], rooms[0].by_wall(-rooms[0].doors[0], 0.0, 2.6))
+	DungeonFitter.fit(self)
+
+
+## Losuje komnatę danego rodzaju. Powtarza się dopiero, gdy pokażą się wszystkie inne.
+func _draw_room(
+	what: DungeonPlan.Kind, decks: Dictionary[DungeonPlan.Kind, Array], rng: RandomNumberGenerator
+) -> PackedScene:
+	if decks.get(what, []).is_empty():
+		var deck: Array[PackedScene] = []
+		match what:
+			DungeonPlan.Kind.START:
+				deck = [kind.start_room]
+			DungeonPlan.Kind.BOSS:
+				deck = [kind.boss_room]
+			DungeonPlan.Kind.SECRET:
+				deck = [kind.secret_room]
+			DungeonPlan.Kind.PUZZLE:
+				deck = kind.puzzle_rooms.duplicate()
+			DungeonPlan.Kind.DUO:
+				deck = kind.duo_rooms.duplicate()
+			_:
+				deck = kind.rooms.duplicate()
+		decks[what] = deck
+	return decks[what].pop_at(rng.randi() % decks[what].size())
+
+
+## Skarb ze skrzyni dostaje każdy grający. Skrzynia także leczy.
+func open_loot(loot: Chest.Loot) -> void:
+	for rider in party:
+		rider.fighter.heal(CHEST_HEARTS)
+	if loot == Chest.Loot.SWORD:
+		_give_swords()
+		return
+	var coins := randi_range(kind.chest_coins.x, kind.chest_coins.y)
+	var potion: Item = kind.potions.pick_random() if not kind.potions.is_empty() else null
+	for rider in party:
+		rider.profile.bag.coins += coins
+		if potion:
+			rider.profile.bag.put(potion, rider.profile.bag.count(potion) + 1)
+	if loot == Chest.Loot.KEY:
+		has_key = true
+		announced.emit("Klucz do wrót strażnika!", 4.0)
+	elif potion:
+		announced.emit("%d monet i %s" % [coins, potion.title.to_lower()], 3.0)
+	else:
+		announced.emit("Monety: %d" % coins, 3.0)
+
+
+## Każdy dostaje najsłabszy miecz, którego jeszcze nie ma, i od razu bierze go do ręki.
+func _give_swords() -> void:
+	var found: Array[String] = []
+	for rider in party:
+		var bag := rider.profile.bag
+		var missing := kind.swords.filter(func(item: Item) -> bool: return bag.count(item) == 0)
+		if missing.is_empty():
+			bag.coins += kind.secret_coins
+			continue
+		var sword: Item = missing[0]
+		bag.put(sword, 1)
+		var old: Item = bag.worn.get(Item.Slot.SWORD)
+		if old == null or old.sword_power < sword.sword_power:
+			bag.wear(sword)
+		if sword.title not in found:
+			found.append(sword.title)
+	announced.emit(" i ".join(found) + "!" if not found.is_empty() else "Mnóstwo monet!", 4.0)
 
 
 ## Komnata strażnika ma tron na północy; obracamy jej wnętrze tyłem do wejścia.
@@ -188,7 +265,7 @@ func _leave_heart(spot: Vector3) -> void:
 func _win() -> void:
 	is_won = true
 	boss = null
-	var lair := rooms[plan.cells.keys().find(plan.boss)]
+	var lair := room_of(plan.boss)
 	# Bez strażnika przywołane potwory też się rozpadają.
 	for monster: Monster in get_tree().get_nodes_in_group("monster"):
 		if lair.contains(monster.global_position):

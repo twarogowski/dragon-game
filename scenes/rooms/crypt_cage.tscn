@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_room.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/dungeon/cage_puzzle.gd" id="cage"]
+[ext_resource type="Script" path="res://scripts/dungeon/lever.gd" id="lever"]
+[ext_resource type="Script" path="res://scripts/dungeon/floor_plate.gd" id="plate"]
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_prop.gd" id="prop"]
+[ext_resource type="PackedScene" path="res://assets/models/brokenpillar.glb" id="broken"]
+[ext_resource type="PackedScene" path="res://assets/models/urns.glb" id="urns"]
+[ext_resource type="PackedScene" path="res://assets/models/bonepile.glb" id="bones"]
+
+[node name="crypt_cage" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(24, 20)
+torches = 1
+
+[node name="Puzzle" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("cage")
+hint = "Jeden stoi na płycie, drugi ciągnie dźwignię w klatce."
+
+[node name="Lever1" type="Node3D" parent="Puzzle"]
+position = Vector3(0, 0, 0)
+script = ExtResource("lever")
+
+[node name="Plate1" type="Node3D" parent="Puzzle"]
+position = Vector3(-8.5, 0, -6.5)
+script = ExtResource("plate")
+
+[node name="Broken1" type="Node3D" parent="."]
+position = Vector3(7.5, 0, -6)
+script = ExtResource("prop")
+model = ExtResource("broken")
+solid = Vector3(1.4, 2, 1.4)
+
+[node name="Urns1" type="Node3D" parent="."]
+position = Vector3(10.4, 0, 8.4)
+script = ExtResource("prop")
+model = ExtResource("urns")
+
+[node name="Bones1" type="Node3D" parent="."]
+position = Vector3(-10, 0, 8)
+script = ExtResource("prop")
+model = ExtResource("bones")

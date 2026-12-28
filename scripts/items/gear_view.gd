@@ -42,6 +42,8 @@ func _refresh() -> void:
 		for old: Node in _shown.get(slot, []):
 			old.queue_free()
 		_shown.erase(slot)
+		if slot == Item.Slot.SWORD:  # miecz widać dopiero w lochu, trzyma go Fighter
+			continue
 		if slot == Item.Slot.CAPE:
 			_dye_cape(item.color if item else rider.look.cape)
 		elif item:

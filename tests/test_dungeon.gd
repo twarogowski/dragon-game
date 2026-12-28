@@ -58,7 +58,7 @@ func test_every_layout_leads_to_the_boss() -> void:
 		var count := 6 + i % 3
 		var plan := DungeonPlan.create(i, count)
 		looks[str(plan.cells.keys())] = true
-		check(plan.cells.size() == count, "układ %d ma złą liczbę komnat" % i)
+		check(plan.cells.size() == count + 1, "układ %d ma złą liczbę komnat" % i)
 		check(plan.links[plan.boss].size() == 1, "układ %d: do strażnika wiodą dwie drogi" % i)
 		check(plan.links[Vector2i.ZERO].size() == 1, "układ %d: start ma kilka przejść" % i)
 		var seen: Array[Vector2i] = [Vector2i.ZERO]
@@ -68,14 +68,49 @@ func test_every_layout_leads_to_the_boss() -> void:
 				check(cell in plan.links[next], "układ %d: przejście w jedną stronę" % i)
 				if next not in seen:
 					seen.append(next)
-		check(seen.size() == count, "układ %d: nie wszędzie da się dojść" % i)
+		check(seen.size() == count + 1, "układ %d: nie wszędzie da się dojść" % i)
 	check(looks.size() > 200, "układy się powtarzają")
 	var again := DungeonPlan.create(5, 7)
 	check(again.cells == DungeonPlan.create(5, 7).cells, "to samo ziarno dało inny układ")
 
 
+## Przechodzi loch jak gracze: zbiera klucz, ciągnie dźwignię, rozwiązuje zagadki.
+func test_nobody_gets_stuck_behind_a_lock() -> void:
+	var levers := 0
+	var duos := 0
+	for i in 600:
+		var players := 1 + i % 2
+		var plan := DungeonPlan.create(i, 6 + i % 3, players)
+		var open: Array[Vector2i] = [Vector2i.ZERO]
+		for _round in plan.cells.size():
+			for cell: Vector2i in open.duplicate():
+				for next: Vector2i in plan.links[cell]:
+					if next not in open and _can_pass(plan, next, open):
+						open.append(next)
+		check(open.size() == plan.cells.size(), "układ %d: ktoś utknął za zamkiem" % i)
+		check(plan.lock_of(plan.boss) == DungeonPlan.Lock.KEY, "układ %d: strażnik bez drzwi" % i)
+		var kinds := plan.cells.values()
+		check(kinds.count(DungeonPlan.Kind.SECRET) == 1, "układ %d: brak ukrytej komnaty" % i)
+		check(plan.key_cell != plan.secret, "układ %d: klucz w ukrytej komnacie" % i)
+		if players == 1:
+			check(DungeonPlan.Kind.DUO not in kinds, "układ %d: zadanie dla dwóch solo" % i)
+		levers += int(plan.has_lever())
+		duos += kinds.count(DungeonPlan.Kind.DUO)
+	print("    układy z dźwignią: %d/600, zadania dla dwóch: %d/300" % [levers, duos])
+	check(levers > 300 and duos > 200, "zamki i zadania pojawiają się za rzadko")
+
+
+func _can_pass(plan: DungeonPlan, cell: Vector2i, open: Array[Vector2i]) -> bool:
+	match plan.lock_of(cell):
+		DungeonPlan.Lock.KEY:
+			return plan.key_cell in open
+		DungeonPlan.Lock.LEVER:
+			return plan.lever_cell in open
+	return true
+
+
 func test_rooms_keep_passages_free() -> void:
-	for scene in CRYPT.rooms + [CRYPT.start_room, CRYPT.boss_room]:
+	for scene in _all_rooms():
 		var room: DungeonRoom = scene.instantiate()
 		check(maxf(room.size.x, room.size.y) <= DungeonRoom.CELL - 4.0, "%s za duża" % room.name)
 		for thing: Node3D in room.get_children():
@@ -92,6 +127,32 @@ func test_rooms_keep_passages_free() -> void:
 			# Tron stoi naprzeciwko jedynego przejścia, więc niczego nie zasłania.
 			if scene != CRYPT.boss_room:
 				check(not by_side and not by_front, "%s zasłania przejście" % thing.name)
+		room.free()
+
+
+func _all_rooms() -> Array[PackedScene]:
+	var all := CRYPT.rooms + CRYPT.puzzle_rooms + CRYPT.duo_rooms
+	return all + [CRYPT.start_room, CRYPT.boss_room, CRYPT.secret_room]
+
+
+func test_chests_and_levers_have_free_places() -> void:
+	for scene in CRYPT.rooms + [CRYPT.secret_room]:
+		var room: DungeonRoom = scene.instantiate()
+		var spots := room.loot_spots()
+		var needed := 1 if scene == CRYPT.secret_room else 2
+		check(spots.size() == needed, "%s: miejsc na skarby jest %d" % [room.name, spots.size()])
+		for spot: Node3D in spots:
+			for prop: DungeonProp in room.find_children("*", "DungeonProp"):
+				var gap := (
+					prop.position.distance_to(spot.position)
+					- Vector2(prop.solid.x, prop.solid.z).length() / 2
+				)
+				check(gap > 0.7 or prop.solid == Vector3.ZERO, "%s zajęte" % spot.name)
+			for trap: Trapdoor in room.find_children("*", "Trapdoor"):
+				check(
+					not trap.area().grow(1.2).has_point(Vector2(spot.position.x, spot.position.z)),
+					"skrzynia nad dołem"
+				)
 		room.free()
 
 

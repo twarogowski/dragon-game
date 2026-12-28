@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_room.gd" id="room"]
+[ext_resource type="Script" path="res://scripts/dungeon/fire_puzzle.gd" id="fire"]
+[ext_resource type="Script" path="res://scripts/dungeon/lever.gd" id="lever"]
+[ext_resource type="Script" path="res://scripts/dungeon/dungeon_prop.gd" id="prop"]
+[ext_resource type="PackedScene" path="res://assets/models/urns.glb" id="urns"]
+[ext_resource type="PackedScene" path="res://assets/models/bonepile.glb" id="bones"]
+
+[node name="crypt_fires" type="Node3D"]
+script = ExtResource("room")
+size = Vector2(20, 18)
+torches = 1
+
+[node name="Puzzle" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+script = ExtResource("fire")
+hint = "Trzy dźwignie, trzy misy. Niech zapłoną wszystkie!"
+
+[node name="Lever1" type="Node3D" parent="Puzzle"]
+position = Vector3(-6.5, 0, -5.5)
+rotation_degrees = Vector3(0, 225, 0)
+script = ExtResource("lever")
+
+[node name="Lever2" type="Node3D" parent="Puzzle"]
+position = Vector3(6.5, 0, -5.5)
+rotation_degrees = Vector3(0, 135, 0)
+script = ExtResource("lever")
+
+[node name="Lever3" type="Node3D" parent="Puzzle"]
+position = Vector3(-6.5, 0, 5.5)
+rotation_degrees = Vector3(0, 315, 0)
+script = ExtResource("lever")
+
+[node name="Urns1" type="Node3D" parent="."]
+position = Vector3(8.6, 0, 7.4)
+script = ExtResource("prop")
+model = ExtResource("urns")
+
+[node name="Bones1" type="Node3D" parent="."]
+position = Vector3(7, 0, 6)
+script = ExtResource("prop")
+model = ExtResource("bones")
