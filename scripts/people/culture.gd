@@ -12,6 +12,18 @@ extends Resource
 @export var greetings: PackedStringArray = []
 @export var shouts: PackedStringArray = []
 @export var party: PackedStringArray = []
+## Okrzyk po wygranej.
+@export var victory: PackedStringArray = ["Ha, ha, ha!"]
+## Co mówią, gdy gracz ich zagadnie; kolejne zdania lecą po kolei.
+@export var stories: PackedStringArray = []
+## Rozmowy dwóch mieszkańców: pytanie i odpowiedź rozdzielone znakiem |.
+@export var talks: PackedStringArray = []
+
+@export_group("Wojownicy")
+## Model i strój obrońców wioski; puste oznacza, że nikt jej nie broni.
+@export var warrior: PackedScene
+@export var warrior_look: RiderLook
+@export_range(0, 20) var warriors: int = 0
 
 @export_group("Budynki")
 @export var house: PackedScene

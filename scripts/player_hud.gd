@@ -9,6 +9,7 @@ const DIM := Color("9fb0c8")
 @export var rider: Rider
 @export var quests: QuestLog
 @export var traveller: Traveller
+@export var camera: Camera3D
 @export_multiline var help_on_foot: String
 @export_multiline var help_on_dragon: String
 @export var interact_key: String
@@ -44,6 +45,7 @@ var _toast_tween: Tween
 
 func _ready() -> void:
 	controls = PlayerInput.new(profile.player_id)
+	($Bubbles as SpeechBubbles).camera = camera
 	_sheet.hide()
 	_toast.modulate.a = 0.0
 	_build_sheet()
@@ -111,17 +113,20 @@ func _on_wrong_power(torch: Torch) -> void:
 
 
 func _prompt_text() -> String:
+	var text := ""
 	if rider.can_mount():
-		return "%s  wsiądź na smoka" % interact_key
-	if rider.can_dismount():
-		return "%s  zsiądź" % interact_key
-	if rider.can_feed():
-		return "%s  daj smokowi rybę" % interact_key
-	if rider.dragon.taming.is_scared():
-		return "Smok się spłoszył. Podejdź spokojnie, bez biegania."
-	if rider.is_near_dragon():
-		return "Smok ci nie ufa. Przynieś mu rybę."
-	return ""
+		text = "%s  wsiądź na smoka" % interact_key
+	elif rider.can_dismount():
+		text = "%s  zsiądź" % interact_key
+	elif rider.can_feed():
+		text = "%s  daj smokowi rybę" % interact_key
+	elif rider.talk_partner():
+		text = "%s  porozmawiaj" % interact_key
+	elif rider.dragon.taming.is_scared():
+		text = "Smok się spłoszył. Podejdź spokojnie, bez biegania."
+	elif rider.is_near_dragon():
+		text = "Smok ci nie ufa. Przynieś mu rybę."
+	return text
 
 
 func _toggle_sheet() -> void:

@@ -115,7 +115,7 @@ func power_radius() -> float:
 	return 1.5
 
 
-func receive_power(id: StringName) -> void:
+func receive_power(id: StringName, _from: Dragon = null) -> void:
 	effects.apply(id)
 
 
@@ -124,7 +124,7 @@ func _hit_targets() -> void:
 		if target == self or target == pilot:
 			continue
 		if breath.reaches(target.power_point(), target.power_radius()):
-			target.receive_power(breath.id)
+			target.receive_power(breath.id, self)
 
 
 func is_flying() -> bool:

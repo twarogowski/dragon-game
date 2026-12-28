@@ -9,6 +9,7 @@ signal was_hit(stolen: bool)
 
 const ATTRIBUTE_BONUS := 0.06  # za każdy dołożony punkt cechy
 const STAMINA_BONUS := 0.2
+const TALK_DISTANCE := 3.6
 const DIZZY_TIME := 1.5
 const SAFE_TIME := 7.0
 const REST_TIME := 3.0  # tyle sekund trwa pełny odpoczynek
@@ -57,6 +58,8 @@ func _physics_process(delta: float) -> void:
 			mount_up()
 		elif can_feed():
 			dragon.taming.feed(profile)
+		elif talk_partner():
+			talk_partner().talk_to(self)
 	if mount == null:
 		_move(delta)
 		_scare_wary_dragon()
@@ -66,6 +69,22 @@ func _physics_process(delta: float) -> void:
 	model.sitting = mount != null
 	model.speed = 0.0 if mount else Vector2(velocity.x, velocity.z).length()
 	model.airborne = mount == null and not is_on_floor()
+
+
+## Najbliższy mieszkaniec, z którym można porozmawiać, albo null.
+func talk_partner() -> Villager:
+	if mount:
+		return null
+	var best: Villager = null
+	var best_gap := TALK_DISTANCE
+	for person in get_tree().get_nodes_in_group("person"):
+		var villager := person as Villager
+		if villager and villager.can_talk():
+			var gap := villager.global_position.distance_to(global_position)
+			if gap < best_gap:
+				best_gap = gap
+				best = villager
+	return best
 
 
 func can_mount() -> bool:
@@ -123,7 +142,8 @@ func get_hit(by: Node3D) -> bool:
 	var away := global_position - by.global_position
 	away.y = 0.0
 	velocity = away.normalized() * 7.0 + Vector3.UP * 4.5
-	var stolen := profile != null and profile.fish > 0
+	var thief := by as Villager
+	var stolen := thief != null and thief.culture.hostile and profile != null and profile.fish > 0
 	if stolen:
 		profile.fish -= 1
 	was_hit.emit(stolen)
@@ -138,7 +158,7 @@ func power_radius() -> float:
 	return 1.0
 
 
-func receive_power(id: StringName) -> void:
+func receive_power(id: StringName, _from: Dragon = null) -> void:
 	effects.apply(id)
 
 

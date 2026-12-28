@@ -20,6 +20,14 @@ func _stop() -> void:
 	await tree.process_frame
 
 
+## Rabusie nie przeszkadzają w teście: stoją w miejscu i nikt ich nie widzi.
+func _send_raiders_away() -> void:
+	var raiders: Village = main.get_node("World/VikingRaiders")
+	raiders.process_mode = Node.PROCESS_MODE_DISABLED
+	for raider in raiders.villagers:
+		raider.remove_from_group("person")
+
+
 func _visit(village: Village, offset: Vector3) -> void:
 	rider.global_position = village.global_position + offset
 	rider.global_position.y = village.island.height_at(rider.global_position) + 0.2
@@ -55,7 +63,7 @@ func test_far_villages_sleep() -> void:
 func test_islander_greets_and_gives_one_fish() -> void:
 	await _start()
 	var host := friends.villagers[0]
-	main.get_node("World/VikingRaiders").free()
+	_send_raiders_away()
 	_visit(friends, Vector3(9, 0, 3))
 	host.global_position = rider.global_position + Vector3(2, 0, 0)
 	for other in friends.villagers.slice(1):

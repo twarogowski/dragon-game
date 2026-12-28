@@ -43,7 +43,7 @@ func power_radius() -> float:
 	return 2.6
 
 
-func receive_power(id: StringName) -> void:
+func receive_power(id: StringName, _from: Dragon = null) -> void:
 	if is_lit:
 		return
 	if id == &"fire":
