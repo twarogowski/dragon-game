@@ -12,3 +12,4 @@ Każdy ADR zawiera status, datę, kontekst, decyzję, odrzucone opcje i konsekwe
 | [0005](0005-rozwoj-postaci.md) | Rozwój postaci opisany danymi, wspólny dla jeźdźca i smoka | Przyjęta |
 | [0006](0006-dzwieki-z-nagran-cc0.md) | Dźwięki z gotowych nagrań na licencji CC0 | Przyjęta |
 | [0007](0007-przedmioty-i-czary-jako-zasoby.md) | Przedmioty i czary jako zasoby, jedna waluta | Przyjęta |
+| [0008](0008-zapis-gry-w-json.md) | Zapis gry w pliku JSON, osobny dla każdego świata | Przyjęta |

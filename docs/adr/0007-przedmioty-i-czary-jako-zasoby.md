@@ -19,4 +19,4 @@ Do gry dochodzą magia, przedmioty, pieniądze i handel. Przedmiotów i czarów 
 
 ## Konsekwencje
 - Nowy przedmiot o znanym działaniu to nowy plik i wpis u sprzedawcy. Nowy rodzaj działania lub czaru nadal wymaga kodu.
-- Gra nie ma jeszcze zapisu, więc monety i rzeczy znikają po jej zamknięciu.
+- Pole `id` przedmiotu i czaru musi być takie jak nazwa pliku i nie może się zmieniać, bo trafia do zapisu gry (ADR-0008).

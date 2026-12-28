@@ -108,3 +108,15 @@ func bonuses(for_dragon: bool) -> Dictionary[StringName, int]:
 			for id in item.bonuses:
 				total[id] = total.get(id, 0) + item.bonuses[id]
 	return total
+
+
+func to_save() -> Dictionary:
+	var amounts: Dictionary[String, int] = {}
+	for item in items:
+		amounts[String(item.id)] = items[item]
+	return {
+		"coins": coins,
+		"items": amounts,
+		"worn": worn.values().map(func(item: Item) -> String: return String(item.id)),
+		"spells": spells.map(func(spell: Spell) -> String: return String(spell.id)),
+	}

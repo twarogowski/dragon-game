@@ -121,8 +121,12 @@ func start_flying_at(point: Vector3, target: Vector3) -> void:
 
 
 func next_power() -> void:
+	use_power(powers.find(breath) + 1)
+
+
+func use_power(index: int) -> void:
 	breath.active = false
-	breath = powers[(powers.find(breath) + 1) % powers.size()]
+	breath = powers[posmod(index, powers.size())]
 	power_changed.emit(breath)
 
 

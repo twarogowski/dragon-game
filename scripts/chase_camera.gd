@@ -20,9 +20,7 @@ var _zoom: float = 0.0  # 0 widok jeźdźca, 1 widok smoka
 
 func _ready() -> void:
 	if rider:
-		_zoom = 1.0 if rider.mount else 0.0
-		global_position = _wanted_position()
-		look_at(_look_point())
+		snap()
 
 
 func _physics_process(delta: float) -> void:
@@ -37,6 +35,14 @@ func _physics_process(delta: float) -> void:
 	if rider.mount:
 		rush = clampf(rider.mount.velocity.length() / rider.mount.flight.max_speed, 0.0, 1.4)
 	fov = lerpf(fov, base_fov + speed_fov * rush, 1.0 - exp(-3.0 * delta))
+
+
+## Od razu staje za graczem, zamiast do niego dolatywać.
+func snap() -> void:
+	_zoom = 1.0 if rider.mount else 0.0
+	global_position = _wanted_position()
+	look_at(_look_point())
+	reset_physics_interpolation()
 
 
 func subject() -> CharacterBody3D:

@@ -68,6 +68,22 @@ func add_xp(amount: int) -> void:
 		leveled_up.emit(new_level)
 
 
+func to_save() -> Dictionary:
+	return {"level": level, "xp": xp, "points": points, "values": _values.duplicate()}
+
+
+## Wczytuje zapis bez ogłaszania poziomów. Nieznane cechy pomija.
+func restore(data: Dictionary) -> void:
+	level = clampi(int(data.get("level", 1)), 1, rules.max_level)
+	xp = maxi(int(data.get("xp", 0)), 0)
+	points = maxi(int(data.get("points", 0)), 0)
+	var saved: Dictionary = data.get("values", {})
+	for id in _values:
+		if saved.has(String(id)):
+			_values[id] = clampi(int(saved[String(id)]), sheet.find(id).start, rules.max_attribute)
+	changed.emit()
+
+
 func can_raise(id: StringName) -> bool:
 	return points > 0 and value(id) < rules.max_attribute
 

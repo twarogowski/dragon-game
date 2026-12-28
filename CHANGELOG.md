@@ -48,3 +48,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Złote monety: za obręcze i questy.
 - Handel: czarodziej, Kupcowa Leilani i Kowal Olaf kupują i sprzedają. Przy ich straganach nikt nie atakuje gracza.
 - Przedmioty: eliksiry szybkości, skoku i many, czapki, peleryny i amulety dla jeźdźca oraz siodła i zbroja dla smoka. Założone rzeczy widać i dodają punkty cech. Plecak otwiera się z karty postaci.
+- Zapis gry: postępy zapisują się same co pół minuty, po ważnych wydarzeniach i przy wyjściu. Gra pamięta poziomy, plecak, monety, czary, oswojone smoki, questy, znicze, odkryte wyspy, porę dnia i miejsce obu graczy. Każdy świat z seeda ma własny zapis.
+- Menu pod klawiszem Esc: zatrzymuje grę i pozwala grać dalej, zapisać i wyjść albo zacząć od nowa. Wcześniej Esc od razu zamykał grę.
