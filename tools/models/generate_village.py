@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from mesh_parts import Part, empty, export, start  # noqa: E402
 
 MODELS = Path(__file__).resolve().parents[2] / "assets" / "models"
-SLOTS = ["wood", "thatch", "dark", "snow", "cloth", "paint", "stone", "bone", "plank", "leaf", "water", "iron", "flame", "rune", "fish"]
+SLOTS = ["wood", "thatch", "dark", "snow", "cloth", "paint", "stone", "bone", "plank", "leaf", "water", "iron", "flame", "rune", "fish", "turf"]
 
 
 def box(part, low, high, mat):
@@ -395,7 +395,63 @@ def sledge(p):
     box(p, (-0.35, 0.0, 0.5), (0.35, 0.7, 0.95), "plank")
 
 
-BUILDERS = [hut, canoehouse, heiau, tiki, canoe, imu, drums, garden, surfboards, tikitorch,
+def turfhouse(p):
+    """Dom z darni: grube, trawiaste ściany, trawa i śnieg na dachu, drewniany front."""
+    for s in (-1, 1):
+        box(p, (s * 2.6 - 0.75, -4.2, -0.8), (s * 2.6 + 0.75, 4.0, 1.7), "turf")
+    box(p, (-2.6, -4.6, -0.8), (2.6, -3.4, 2.4), "turf")
+    roof(p, 3.2, 8.4, 1.5, 4.0, "turf", bulge=0.35, thick=0.4)
+    a = len(p.verts)
+    p.verts += [Vector(v) for v in ((-2.0, 3.8, 0), (2.0, 3.8, 0), (2.0, 3.8, 2.3), (0, 3.8, 4.0), (-2.0, 3.8, 2.3))]
+    p.face([a + 4, a + 3, a + 2, a + 1, a], [(0, 1), (0.5, 1.6), (1, 1), (1, 0), (0, 0)], "plank")
+    box(p, (-0.5, 3.8, 0), (0.5, 3.9, 1.85), "dark")
+    for s in (-1, 1):
+        box(p, (0.58 * s - 0.08, 3.8, 0), (0.58 * s + 0.08, 4.0, 2.05), "paint")
+        box(p, (1.35 * s - 0.22, 3.8, 1.1), (1.35 * s + 0.22, 3.88, 1.5), "flame")
+        p.tube([(0.15 * s, 4.1, 4.3, 0.07, 0.07), (-0.5 * s, 4.15, 5.2, 0.05, 0.05)], sides=5, steps=1, mat="wood")
+    for k in range(26):  # kępki trawy na dachu
+        t = 0.15 + 0.75 * ((k * 7) % 13) / 13
+        side = -1 if k % 2 else 1
+        x, y = side * 3.2 * (1 - t), -3.8 + 0.3 * k
+        z = 1.5 + 2.5 * t + 0.35 * sin(pi * t) + 0.42
+        for d in (-0.14, 0, 0.14):
+            a = len(p.verts)
+            p.verts += [Vector((x + d, y - 0.06, z - 0.1)), Vector((x + d, y + 0.06, z - 0.1)), Vector((x + 2.4 * d, y, z + 0.42))]
+            p.face([a, a + 1, a + 2], [(0, 0), (1, 0), (0.5, 1)], "leaf")
+            p.face([a + 2, a + 1, a], [(0.5, 1), (1, 0), (0, 0)], "leaf")
+    p.tube([(0, -1.2, 4.0, 0.28, 0.28), (0, -1.2, 5.0, 0.22, 0.22)], sides=7, steps=1, mat="stone", around=1)
+
+
+def chiefhouse(p):
+    """Dom wodza: duży, z werandą, tkaninami i maską nad wejściem."""
+    box(p, (-3.6, -4.6, -0.9), (3.6, 4.6, 0.7), "stone")
+    box(p, (-1.0, 4.5, -0.6), (1.0, 5.6, 0.32), "stone")
+    posts(p, [(s * 3.1, y) for s in (-1, 1) for y in (-4.1, -1.4, 1.4, 4.1)], 3.0, 0.17)
+    box(p, (-2.7, -4.0, 0.7), (2.7, -3.9, 3.0), "thatch")
+    for s in (-1, 1):
+        box(p, (2.7 * s - 0.06, -4.0, 0.7), (2.7 * s + 0.06, 2.2, 2.6), "thatch")
+        box(p, (1.75 * s - 0.9, 2.15, 0.7), (1.75 * s + 0.9, 2.25, 2.9), "cloth")
+        for k in range(4):
+            box(p, (3.05 * s - 0.03, -3.4 + 1.5 * k, 1.6), (3.05 * s + 0.03, -2.6 + 1.5 * k, 2.5), "cloth")
+    roof(p, 4.3, 10.6, 2.5, 7.2, "thatch", bulge=0.55, thick=0.26)
+    p.ball((0, 5.0, 5.0), 0.55, "wood")
+    for s in (-1, 1):
+        p.ball((0.22 * s, 5.45, 5.15), 0.13, "bone")
+        p.cone((0.3 * s, 5.0, 5.4), (0.75 * s, 5.0, 6.2), 0.14, "paint")
+        p.tube([(0.5 * s, 5.3, 6.9, 0.09, 0.09), (-0.9 * s, 5.5, 8.3, 0.06, 0.06)], sides=5, steps=1, mat="wood")
+
+
+def roundhouse(p):
+    """Mała chatka z dachem do samej ziemi."""
+    p.tube([(0, 0, -0.5, 2.1, 2.1), (0, 0, 0.25, 2.1, 2.1), (0, 0, 0.3, 0.1, 0.1)], sides=12, steps=1, mat="stone", around=2)
+    p.tube([(0, -0.2, 0.3, 2.35, 2.35), (0, -0.2, 1.4, 1.85, 1.85), (0, -0.2, 2.7, 1.1, 1.1), (0, -0.2, 3.9, 0.12, 0.12)],
+           sides=14, steps=3, mat="thatch", around=3)
+    box(p, (-0.55, 1.2, 0.3), (0.55, 2.2, 1.7), "wood")
+    box(p, (-0.42, 2.15, 0.3), (0.42, 2.24, 1.55), "dark")
+    p.tube([(0, -0.2, 3.75, 0.2, 0.2), (0, -0.2, 4.1, 0.26, 0.26), (0, -0.2, 4.6, 0.03, 0.03)], sides=8, steps=2, mat="paint")
+
+
+BUILDERS = [hut, chiefhouse, roundhouse, turfhouse, canoehouse, heiau, tiki, canoe, imu, drums, garden, surfboards, tikitorch,
             longhouse, longship, forge, runestone, fishrack, palisade, watchtower, feast, sledge, bonfire]
 for build in BUILDERS:
     make(build.__name__, build)

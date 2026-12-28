@@ -40,6 +40,8 @@
 [ext_resource type="Resource" path="res://resources/people/vikings.tres" id="53"]
 [ext_resource type="Script" path="res://scripts/wildlife/wildlife.gd" id="54"]
 [ext_resource type="PackedScene" path="res://scenes/geyser.tscn" id="55"]
+[ext_resource type="PackedScene" path="res://scenes/whale.tscn" id="56"]
+[ext_resource type="PackedScene" path="res://scenes/ice_cave.tscn" id="57"]
 [ext_resource type="PackedScene" path="res://assets/models/turtle.glb" id="a_turtle"]
 [ext_resource type="PackedScene" path="res://assets/models/seal.glb" id="a_seal"]
 [ext_resource type="PackedScene" path="res://assets/models/bear.glb" id="a_bear"]
@@ -354,6 +356,33 @@ size = 1.7
 main_colors = PackedColorArray(0.969, 0.973, 0.980, 1, 0.910, 0.922, 0.937, 1)
 second_color = Color(0.941, 0.627, 0.165, 1)
 shy = 0
+
+[node name="Whale1" parent="World" instance=ExtResource("56")]
+position = Vector3(330, 0, 150)
+
+[node name="Whale2" parent="World" instance=ExtResource("56")]
+position = Vector3(-175, 0, -330)
+
+[node name="Whale3" parent="World" instance=ExtResource("56")]
+position = Vector3(560, 0, 40)
+
+[node name="Whale4" parent="World" instance=ExtResource("56")]
+position = Vector3(-30, 0, -430)
+
+[node name="Puffins" type="Node3D" parent="World" node_paths=PackedStringArray("island")]
+script = ExtResource("54")
+island = NodePath("../IceIsland")
+model = ExtResource("a_bird")
+habitat = 2
+count = 14
+pace = 11.0
+size = 1.3
+main_colors = PackedColorArray(0.11, 0.12, 0.15, 1)
+second_color = Color(1, 0.45, 0.1, 1)
+
+[node name="IceCave" parent="World" instance=ExtResource("57")]
+position = Vector3(-380, 0, -500)
+rotation_degrees = Vector3(0, -40, 0)
 
 [node name="Geyser1" parent="World" instance=ExtResource("55")]
 position = Vector3(-250, 0, -585)

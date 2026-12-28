@@ -28,6 +28,8 @@ extends Resource
 @export_group("Budynki")
 @export var house: PackedScene
 @export var house_size: Vector3 = Vector3(5, 4, 6)
+## Inne domy, na zmianę z podstawowym.
+@export var other_houses: Array[VillageItem] = []
 @export var boat: PackedScene
 @export var items: Array[VillageItem] = []
 ## Fragment ogrodzenia wokół wioski; puste oznacza wioskę otwartą.

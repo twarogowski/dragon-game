@@ -16,9 +16,10 @@ const COLORS: Dictionary[String, Color] = {
 	"flame": Color("ff8a2a"),
 	"rune": Color("6fe3ff"),
 	"fish": Color("c9a98c"),
+	"turf": Color("8f9a5c"),
 }
 const TEXTURES: Dictionary[String, String] = {
-	"wood": "bark", "plank": "planks", "thatch": "thatch", "stone": "rock"
+	"wood": "bark", "plank": "planks", "thatch": "thatch", "stone": "rock", "turf": "grass"
 }
 
 static var _painted: Dictionary[String, StandardMaterial3D] = {}

@@ -11,6 +11,13 @@ uniform float bare_rock = 0.0;
 uniform float beach_height = 2.6;
 uniform float snow_height = 68.0;
 
+// Czerwony to rzeka, zielony lawa, niebieski czarny piasek.
+uniform sampler2D features : repeat_disable, filter_linear;
+uniform sampler2D foam : repeat_enable, filter_linear_mipmap;
+uniform float map_size = 640.0;
+uniform vec3 river_color : source_color = vec3(0.25, 0.62, 0.72);
+uniform float river_speed = 1.0;
+
 varying vec3 place;
 varying vec3 up_normal;
 
@@ -47,10 +54,36 @@ void fragment() {
 			* smoothstep(0.62, 0.36, steep);
 	float drifts = texture(sand, place.xz * 0.045).g * 0.6 + texture(sand, place.zx * 0.013).g * 0.4;
 	color = mix(color, vec3(0.80, 0.88, 0.98) * mix(0.80, 1.12, drifts), snow);
+	vec3 mark = texture(features, place.xz / map_size + 0.5).rgb;
+	float black = smoothstep(0.0, 0.25, mark.b + wobble * 0.15) * smoothstep(beach_height + 1.4, beach_height, place.y);
+	color = mix(color, vec3(dot(beach, vec3(0.33))) * vec3(0.17, 0.165, 0.19), black);
 	// Mokry piasek tuż przy wodzie.
 	color *= mix(0.62, 1.0, smoothstep(-0.2, 0.9, place.y));
 
+	float rough = mix(0.95, 0.6, snow);
+	vec3 glow = vec3(0.0);
+	if (mark.r + mark.g > 0.01) {
+		// Wzór spływa po wysokości terenu, więc na stromiznach sam zmienia się w wodospad.
+		float across = place.x * 0.6 + place.z * 0.8;
+		float fall = steep * 9.0;
+		vec2 stream_uv = vec2(across * 0.12, place.y * 0.13 + dot(place.xz, vec2(0.05, -0.04)));
+		float streaks = texture(foam, stream_uv + vec2(0.0, TIME * 0.22 * river_speed * (0.35 + min(fall, 1.0)))).r;
+		float ripples = texture(foam, place.xz * 0.16 + TIME * 0.05 * river_speed).r;
+		float river = smoothstep(0.22, 0.42, mark.r + (ripples - 0.4) * 0.16);
+		float white = clamp(smoothstep(0.35, 0.8, streaks * (0.55 + fall)) + smoothstep(0.42, 0.24, mark.r) * 0.35, 0.0, 1.0);
+		color = mix(color, color * 0.55, smoothstep(0.02, 0.25, mark.r) * (1.0 - river));
+		color = mix(color, mix(river_color, vec3(0.93, 0.98, 1.0), white), river);
+		rough = mix(rough, 0.15, river);
+
+		float crust = texture(foam, stream_uv * 1.4 + vec2(0.0, TIME * 0.018)).r;
+		float lava = smoothstep(0.10, 0.34, mark.g + (crust - 0.4) * 0.2);
+		float heat = smoothstep(0.12, 0.75, crust + mark.g * 0.55 - 0.18);
+		color = mix(color, vec3(0.07, 0.05, 0.05), smoothstep(0.0, 0.14, mark.g));
+		glow = mix(vec3(0.35, 0.02, 0.0), vec3(1.0, 0.45, 0.06), heat) * lava * heat * 1.7;
+	}
+
 	ALBEDO = color;
-	ROUGHNESS = mix(0.95, 0.6, snow);
+	EMISSION = glow;
+	ROUGHNESS = rough;
 	SPECULAR = 0.25;
 }

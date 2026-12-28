@@ -10,3 +10,6 @@ peaks = Array[Vector4]([Vector4(-30, -70, 105, 125), Vector4(90, -110, 34, 70), 
 meadow = Vector4(35, 85, 4.5, 62)
 crater_radius = 17.0
 crater_depth = 13.0
+river_start = Vector2(20, -52)
+lava_start = Vector2(-52, -76)
+black_beach = Vector3(-105, -140, 80)

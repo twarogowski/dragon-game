@@ -122,8 +122,7 @@ func _walk(animal: Dictionary, rider: Node3D, gap: float, delta: float) -> void:
 				animal.wait = 2.0
 	elif animal.wait <= 0.0:
 		animal.wait = _rng.randf_range(3.0, 9.0)
-		var turn := _rng.randf() * TAU
-		animal.goal = animal.home + Vector3(cos(turn), 0, sin(turn)) * _rng.randf_range(3.0, 11.0)
+		animal.goal = _find_goal(view.global_position, animal.home)
 	var stride := 0.5 if moving else 0.0
 	for n in animal.limbs.size():
 		var side := 1.0 if n in [0, 3] else -1.0
@@ -131,6 +130,17 @@ func _walk(animal: Dictionary, rider: Node3D, gap: float, delta: float) -> void:
 		animal.limbs[n].rotation.x = lerpf(animal.limbs[n].rotation.x, swing, 0.2)
 	animal.head.rotation.y = sin(_time * 0.6 + animal.phase) * 0.4
 	animal.head.rotation.x = sin(_time * 0.9 + animal.phase * 2.0) * 0.12
+
+
+## Szuka celu blisko domu, w stronę którego da się zrobić pierwszy krok.
+func _find_goal(from: Vector3, home: Vector3) -> Vector3:
+	for attempt in 12:
+		var turn := _rng.randf() * TAU
+		var goal := home + Vector3(cos(turn), 0, sin(turn)) * _rng.randf_range(3.0, 11.0)
+		var way := (goal - from) * Vector3(1, 0, 1)
+		if _fits(from + way.normalized()) and _fits(from + way * 0.5):
+			return goal
+	return home
 
 
 func _fits(point: Vector3) -> bool:

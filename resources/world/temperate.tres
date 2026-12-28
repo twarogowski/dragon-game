@@ -1,6 +1,45 @@
 [gd_resource type="Resource" script_class="ClimateZone" format=3]
 
 [ext_resource type="Script" path="res://scripts/world/climate_zone.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/scatter_item.gd" id="2"]
+
+[sub_resource type="Resource" id="i0"]
+script = ExtResource("2")
+model = "tuft"
+count = 3600
+tint = Color(0.85, 1.15, 0.6, 1)
+scale_from = 0.8
+scale_to = 1.7
+low = 3.4
+high = 50.0
+flatness = 0.82
+view = 55.0
+in_village = true
+
+[sub_resource type="Resource" id="i1"]
+script = ExtResource("2")
+model = "blossom"
+count = 60
+tint = Color(0.9, 1.05, 0.75, 1)
+accent = Color(1.000, 0.769, 0.867, 1)
+scale_from = 1.1
+scale_to = 1.7
+low = 4.0
+high = 24.0
+flatness = 0.86
+
+[sub_resource type="Resource" id="i2"]
+script = ExtResource("2")
+model = "fern"
+count = 120
+tint = Color(0.7, 0.95, 0.55, 1)
+scale_from = 0.5
+scale_to = 0.9
+low = 4.0
+high = 36.0
+flatness = 0.75
+view = 150.0
 
 [resource]
 script = ExtResource("1")
+extras = Array[ExtResource("2")]([SubResource("i0"), SubResource("i1"), SubResource("i2")])

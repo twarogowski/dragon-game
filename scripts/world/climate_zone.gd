@@ -33,6 +33,14 @@ extends Resource
 @export_range(0, 3000) var bush_count: int = 420
 @export_range(0, 2000) var boulder_count: int = 170
 
+## Wszystko inne, co rozsypujemy po wyspie.
+@export var extras: Array[ScatterItem] = []
+
+@export_group("Rzeka")
+@export var river_color: Color = Color("3f9fb8")
+## 0 to zamarznięta rzeka.
+@export_range(0, 3) var river_speed: float = 1.0
+
 @export_group("Zima")
 ## Ile gór lodowych pływa wokół wyspy.
 @export_range(0, 300) var iceberg_count: int = 0

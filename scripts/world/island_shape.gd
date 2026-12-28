@@ -23,6 +23,12 @@ extends Resource
 ## Promień krateru na pierwszej górze; 0 oznacza zwykły szczyt.
 @export_range(0, 60) var crater_radius: float = 0.0
 @export_range(0, 60) var crater_depth: float = 12.0
+## Skąd wypływa rzeka; dalej sama znajduje drogę w dół. Zero oznacza brak rzeki.
+@export var river_start: Vector2 = Vector2.ZERO
+## Skąd wypływa lawa; zero oznacza brak lawy.
+@export var lava_start: Vector2 = Vector2.ZERO
+## Plaża z czarnego piasku: x, y i promień.
+@export var black_beach: Vector3 = Vector3.ZERO
 
 var _summits := PackedFloat32Array()
 var _coast := FastNoiseLite.new()

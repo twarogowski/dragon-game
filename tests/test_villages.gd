@@ -207,7 +207,7 @@ func test_animals_live_where_they_should() -> void:
 		var first: Node3D = wild.animals[0].view
 		rider.global_position = first.global_position + Vector3(20, 2, 0)
 		var before := first.global_position
-		await steps(700)
+		await steps(1100)  # zwierzę może najpierw odpoczywać do 15 sekund
 		check(first.global_position != before, "%s się nie rusza" % herd)
 		if wild.habitat != Wildlife.Habitat.AIR:
 			check(wild.island.height_at(first.global_position) > 0.1, "%s w wodzie" % herd)
