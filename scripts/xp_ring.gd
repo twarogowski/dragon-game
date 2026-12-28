@@ -25,6 +25,7 @@ func _on_body_entered(body: Node3D) -> void:
 	ready_to_collect = false
 	hide()
 	dragon.profile.gain_xp(xp)
+	Sounds.play_on(self, &"ring", 120.0)
 	get_tree().create_timer(respawn_time, false).timeout.connect(_respawn)
 
 

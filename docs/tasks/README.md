@@ -34,3 +34,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-027 | Naturalniejsze tekstury terenu, roślin, zwierząt i ubrań | 1 | T-025, T-026 | Zrobione |
 | T-028 | Jesienna wyspa, dżungla i bagna oraz strzałka do nieodkrytych wysp | 1 | T-026, T-027 | Zrobione |
 | T-029 | Zmienna pogoda: chmury, deszcz, śnieg, mgła, burza i tęcza | 1 | T-015, T-028 | Zrobione |
+| T-030 | Dźwięki: smoki, walka, zwierzęta, mieszkańcy i tło każdej wyspy | 1 | T-028, T-029 | Zrobione |

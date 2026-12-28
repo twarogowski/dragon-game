@@ -16,6 +16,9 @@ const REACH := 2.0
 @export var growl: String = "Grrr!"
 ## Co słychać nocą; puste, gdy gatunek nie wyje.
 @export var howl: String = ""
+## Nagrania warczenia i wycia z assets/sounds/.
+@export var growl_sound: StringName
+@export var howl_sound: StringName
 @export var day: DayCycle
 
 ## Tekst dymka, który pokazuje SpeechBubbles.
@@ -49,6 +52,7 @@ func _physics_process(delta: float) -> void:
 			var singer: Dictionary = singers[_rng.randi() % singers.size()]
 			singer.wait = 3.0
 			_say(singer, howl, 3.0)
+			_make_noise(singer, howl_sound, 260.0)
 
 
 func speech_point() -> Vector3:
@@ -72,6 +76,7 @@ func _choose(animal: Dictionary, rider: Node3D, gap: float, delta: float) -> flo
 	animal.anger = before + delta
 	if before == 0.0:
 		_say(animal, growl, warning_time)
+		_make_noise(animal, growl_sound, 60.0)
 	if not is_chasing(animal):
 		animal.wait = 0.1  # stoi i patrzy na jeźdźca
 		_turn_to(animal, rider.global_position)
@@ -103,6 +108,11 @@ func _head_tilt(animal: Dictionary) -> float:
 
 func _can_howl(animal: Dictionary) -> bool:
 	return animal.view.visible and animal.anger == 0.0
+
+
+func _make_noise(animal: Dictionary, title: StringName, reach: float) -> void:
+	if title != &"":
+		Sounds.play_on(animal.view, title, reach)
 
 
 func _say(animal: Dictionary, text: String, seconds: float) -> void:

@@ -26,5 +26,6 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	hide()
 	rider.profile.fish += 1
+	Sounds.play_on(self, &"fish", 40.0, -4.0)
 	rider.profile.gain_xp(xp)
 	get_tree().create_timer(respawn_time, false).timeout.connect(show)

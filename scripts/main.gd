@@ -24,6 +24,7 @@ func _ready() -> void:
 	($World/Island as Island).discovered = true
 	PowerEffects.allowed = powers_hit_players
 	_connect_quests()
+	_connect_sounds()
 	# Świat rysują widoki graczy, więc główne okno nie musi robić tego trzeci raz.
 	get_tree().root.disable_3d = true
 
@@ -40,6 +41,17 @@ func _connect_quests() -> void:
 		traveller.arrived.connect(_on_island_reached)
 
 
+func _connect_sounds() -> void:
+	_quests.quest_finished.connect(
+		func(_quest: Quest) -> void: Sounds.announce(self, &"quest_done", -4.0)
+	)
+	for profile: PlayerProfile in _quests.profiles:
+		for growth: Growth in [profile.rider, profile.dragon]:
+			growth.leveled_up.connect(
+				func(_level: int) -> void: Sounds.announce(self, &"level_up", -6.0)
+			)
+
+
 ## Wyspa liczy się raz, nieważne który gracz dotarł pierwszy. Startowa się nie liczy.
 func _on_island_reached(island: Island) -> void:
 	if island.discovered:
@@ -49,9 +61,13 @@ func _on_island_reached(island: Island) -> void:
 
 
 func _exit_tree() -> void:
+	AudioServer.set_bus_mute(0, false)
+	Sounds.forget()
 	get_tree().root.disable_3d = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_tree().quit()
+	elif event.is_action_pressed(&"mute"):
+		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))

@@ -124,6 +124,8 @@ func get_hit(by: Node3D) -> bool:
 		return false
 	_change(State.DOWN, DOWN_TIME)
 	say("★ ★ ★", DOWN_TIME)
+	_cry(&"punch")
+	_cry(&"ow")
 	knocked_down.emit()
 	# Wiking przegoniony przez obrońców na długo traci ochotę na napady.
 	var foe := by as Villager
@@ -144,6 +146,12 @@ func say(text: String, seconds: float = 0.0) -> void:
 		return
 	speech = text
 	_speech_time = seconds if seconds > 0.0 else 1.6 + text.length() * 0.065
+
+
+## Okrzyk albo odgłos bójki; pusta nazwa oznacza ciszę.
+func _cry(title: StringName) -> void:
+	if title != &"":
+		Sounds.play_on(self, title, 65.0, -3.0)
 
 
 ## Miejsce nad głową, przy którym wisi dymek.
@@ -227,6 +235,7 @@ func _decide_hostile() -> void:
 		if state != State.CHASE:
 			say(_pick(culture.shouts))
 			_change(State.CHASE, 0.0)
+			_cry(culture.shout_sound)
 	elif state in [State.CHASE, State.FLEE] and _time_left <= 0.0:
 		_change(State.WANDER, 0.0)
 
@@ -240,6 +249,7 @@ func _defend() -> bool:
 		if state != State.CHASE:
 			say(_pick(culture.shouts))
 			_change(State.CHASE, 0.0)
+			_cry(culture.shout_sound)
 		return true
 	if state == State.CHASE:
 		_change(State.WANDER, 0.0)
@@ -339,6 +349,7 @@ func _fight(foe: Node3D, delta: float) -> void:
 	if _walk_to(foe.global_position, RUN, REACH * 0.8):
 		_swing = HIT_TIME * randf_range(0.9, 1.5)
 		model.gesture = &"swing"
+		_cry(&"whoosh")
 
 
 func _strike(foe: Node3D) -> void:
@@ -350,6 +361,7 @@ func _strike(foe: Node3D) -> void:
 	else:
 		_calm = CALM_TIME if culture.hostile else 1.5
 		say(_pick(culture.victory))
+		_cry(culture.victory_sound)
 		if foe is Rider and not culture.hostile:
 			village.forgive(foe)  # wyrównane rachunki
 		_goal = village.random_place()
