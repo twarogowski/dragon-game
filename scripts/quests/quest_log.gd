@@ -49,3 +49,14 @@ func advance(id: StringName) -> void:
 		quest_finished.emit(quest)
 		if current() == null:
 			all_finished.emit()
+
+
+func to_save() -> Dictionary:
+	return _progress.duplicate()
+
+
+## Wczytuje zapis bez nagród i fanfar.
+func restore(data: Dictionary) -> void:
+	for quest in quests:
+		_progress[quest.id] = clampi(int(data.get(String(quest.id), 0)), 0, quest.goal)
+	changed.emit()

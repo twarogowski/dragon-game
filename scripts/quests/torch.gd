@@ -53,16 +53,18 @@ func receive_power(id: StringName, _from: Dragon = null) -> void:
 		wrong_power.emit()
 
 
-func ignite() -> void:
+## Po wczytaniu gry znicz zapala się po cichu, bez zaliczania questa.
+func ignite(quietly: bool = false) -> void:
 	if is_lit:
 		return
 	is_lit = true
 	_flames.emitting = true
 	_light.show()
 	_beam.set_instance_shader_parameter("tint", Color(1.0, 0.5, 0.12, 0.8))
-	Sounds.play_on(self, &"ignite", 160.0)
 	Sounds.loop_on(self, &"campfire", 70.0)
-	lit.emit()
+	if not quietly:
+		Sounds.play_on(self, &"ignite", 160.0)
+		lit.emit()
 
 
 func celebrate() -> void:

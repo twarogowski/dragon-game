@@ -8,7 +8,12 @@ extends Node
 ## ta sama liczba zawsze daje ten sam świat.
 @export_range(0, 999999) var world_seed: int = 0
 
+## Plik zapisu. Puste pole: osobny plik dla każdego świata, a w testach żaden.
+@export var save_path: String = ""
+
 @onready var _quests: QuestLog = $Quests
+@onready var _save: SaveGame = $SaveGame
+@onready var _menu: PauseMenu = $Menu/PauseMenu
 
 
 ## Działa, zanim wyspy się zbudują, bo dzieci są gotowe później niż wejście rodzica do drzewa.
@@ -23,8 +28,14 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	($World/Island as Island).discovered = true
 	PowerEffects.allowed = powers_hit_players
+	# Najpierw wczytanie, żeby odtwarzane postępy nie zaliczały questów drugi raz.
+	_save.start(save_path if save_path else SaveGame.path_for(get_tree(), world_seed))
+	for id in [1, 2]:
+		(get_node("Screen/View%d/Viewport/Camera" % id) as ChaseCamera).snap()
 	_connect_quests()
 	_connect_sounds()
+	_menu.quit_chosen.connect(_save_and_quit)
+	_menu.restart_chosen.connect(_start_again)
 	# Świat rysują widoki graczy, więc główne okno nie musi robić tego trzeci raz.
 	get_tree().root.disable_3d = true
 
@@ -60,6 +71,21 @@ func _on_island_reached(island: Island) -> void:
 	_quests.advance(&"explorers")
 
 
+func _save_and_quit() -> void:
+	if _save.save():
+		get_tree().quit()
+	else:
+		_menu.show_failure("Nie udało się zapisać gry!")
+
+
+func _start_again() -> void:
+	if not _save.forget():
+		_menu.show_failure("Nie udało się zacząć od nowa!")
+		return
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
 func _exit_tree() -> void:
 	AudioServer.set_bus_mute(0, false)
 	Sounds.forget()
@@ -67,7 +93,5 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
-		get_tree().quit()
-	elif event.is_action_pressed(&"mute"):
+	if event.is_action_pressed(&"mute"):
 		AudioServer.set_bus_mute(0, not AudioServer.is_bus_mute(0))
