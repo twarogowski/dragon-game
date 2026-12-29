@@ -8,6 +8,7 @@ const AWARE := 60.0  # z takiej odległości ustępuje innym
 const COURTESY := 1.6  # tak wolno płynie przyjazny statek, gdy obok jest łódka
 const WELCOME := 32.0
 const REACH := 4.5  # tyle od burty może być ten, kto wspina się na pokład
+const HIGH := 7.0  # wyżej niż tyle nad wodą na pokład już się nie wejdzie
 const ROCK := 0.4  # duży statek kołysze się słabiej niż łódka
 const LIVELY := 320.0  # bliżej gracza niż tyle kołysze się na falach
 
@@ -135,8 +136,8 @@ func power_radius() -> float:
 
 
 func receive_power(_id: StringName, from: Dragon = null) -> void:
-	if raid:
-		raid.burn(from)
+	if raid and from:
+		raid.burn(from.pilot)
 
 
 func to_save() -> Array[float]:
@@ -203,7 +204,7 @@ static func beside(rider: Rider) -> Ship:
 	for ship: Ship in rider.get_tree().get_nodes_in_group("ship"):
 		var local := ship.to_local(rider.global_position)
 		var side := absf(local.x) - ship.kind.half_width
-		if side < REACH and absf(local.z) < ship.kind.length * 0.5 + 1.0:
+		if side < REACH and absf(local.y) < HIGH and absf(local.z) < ship.kind.length * 0.5 + 1.0:
 			return ship
 	return null
 

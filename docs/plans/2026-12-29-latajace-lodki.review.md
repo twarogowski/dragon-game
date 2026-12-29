@@ -1,4 +1,4 @@
-# Latające łódki: plan do zatwierdzenia
+# Latające łódki: plan zatwierdzony 2026-12-29
 
 ## Podsumowanie
 Przy pirsach powietrznego miasta cumują cztery małe łódki wiszące pod podłużnym balonem. Są za darmo. Leci się nimi samemu albo we dwóch po całym świecie, a na dziobie jest działko.

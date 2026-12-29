@@ -183,7 +183,9 @@ func _process(_delta: float) -> void:
 	var underground := rider.fighter.active
 	_map.visible = profile.show_map and not underground and not _dragon.visible
 	($Bars as Control).visible = not _dragon.visible
-	if rider.sailor.boat:
+	if rider.sailor.is_flying():
+		_help.text = _airship_help()
+	elif rider.sailor.boat:
 		_help.text = (
 			"%s  płyń / wstecz\n%s %s  ster\n%s  przywołaj smoka"
 			% [up_down_keys, left_key, right_key, power_key]
@@ -426,6 +428,15 @@ func _show_wind(boat: Boat) -> void:
 	_power.modulate = Color("bfe6ff")
 
 
+func _airship_help() -> String:
+	if rider.sailor.boat.crew[0] != rider:
+		return "Jesteś pasażerem latającej łódki"
+	return (
+		"%s  leć / wstecz\n%s %s  ster\n%s  w górę\n%s  w dół"
+		% [up_down_keys, left_key, right_key, jump_key, cast_key]
+	)
+
+
 func _climb_text() -> String:
 	return "%s  wejdź na pokład: %s" % [interact_key, rider.sailor.ship_nearby().kind.title]
 
@@ -515,8 +526,7 @@ func _prompt_text() -> String:
 		text = "%s  wsiądź na smoka" % interact_key
 	elif rider.sailor.boat_nearby():
 		var boat := rider.sailor.boat_nearby()
-		var title := "żaglówki" if boat.has_sail else "wiosłówki"
-		text = "%s  wsiądź do %s" % [interact_key, title]
+		text = "%s  wsiądź do %s" % [interact_key, boat.title()]
 		if boat.crew.size() == 1:
 			text += " jako pasażer"
 	elif PortalNetwork.beside(rider):

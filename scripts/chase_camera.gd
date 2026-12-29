@@ -13,6 +13,10 @@ const SIGHT_STEPS := 10
 @export_group("W locie")
 @export_range(3, 40) var dragon_distance: float = 11.5
 @export_range(0, 20) var dragon_height: float = 4.2
+@export_group("W latającej łódce")
+## Nisko i daleko, żeby balon nie zasłaniał drogi.
+@export_range(3, 40) var airship_distance: float = 13.0
+@export_range(-5, 20) var airship_height: float = 2.4
 @export_group("Pieszo")
 @export_range(1, 20) var rider_distance: float = 5.0
 @export_range(0, 10) var rider_height: float = 2.5
@@ -95,6 +99,8 @@ func _stay_inside() -> void:
 
 ## Smok widoczny jest z daleka, łódka z połowy drogi, a pieszy z bliska.
 func _wanted_zoom() -> float:
+	if rider.sailor.is_flying():  # na lądzie bliżej, bo za plecami rosną drzewa
+		return 0.55 if (rider.sailor.boat as SkyBoat).is_landed else 1.0
 	if rider.sailor.boat:
 		return 0.75 if rider.sailor.boat.has_sail else 0.35
 	return 1.0 if rider.mount else 0.0
@@ -109,6 +115,9 @@ func subject() -> CharacterBody3D:
 func _wanted_position() -> Vector3:
 	var distance := lerpf(rider_distance, dragon_distance, _zoom)
 	var height := lerpf(rider_height, dragon_height, _zoom)
+	if rider.sailor.is_flying():
+		distance = lerpf(rider_distance, airship_distance, _zoom)
+		height = lerpf(rider_height, airship_height, _zoom)
 	var body := subject()
 	var spot := body.global_position + body.global_basis.z * distance + Vector3.UP * height
 	if rider.fighter.active or (rider.mount and rider.mount.is_flying()):

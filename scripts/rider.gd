@@ -120,7 +120,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			call_dragon()
 	if mount == null and is_free and not effects.is_frozen():
-		if controls.just_pressed(&"down"):
+		if controls.just_pressed(&"down") and not sailor.is_flying():
 			magic.cast()
 		elif controls.just_pressed(&"spell"):
 			magic.next_spell()

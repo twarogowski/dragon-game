@@ -199,7 +199,13 @@ func _sailors() -> Array[Rider]:
 	var chart := Fleet.of(get_tree()).chart
 	var result: Array[Rider] = []
 	for rider: Rider in get_tree().get_nodes_in_group("rider"):
-		if rider.playing and rider.sailor.boat and chart.is_open(rider.global_position):
+		var boat := rider.sailor.boat
+		if (
+			rider.playing
+			and boat
+			and not boat.is_airborne()
+			and chart.is_open(rider.global_position)
+		):
 			result.append(rider)
 	return result
 

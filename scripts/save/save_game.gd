@@ -231,7 +231,10 @@ func _place_of(body: Node3D) -> Array[float]:
 ## Łódka, w której siedzi gracz, albo pusty słownik.
 func _boat_of(rider: Rider) -> Dictionary:
 	var boat := rider.sailor.boat
-	return {"name": String(boat.name), "place": _place_of(boat)} if boat else {}
+	if boat == null:
+		return {}
+	var spot := boat.global_position
+	return {"name": String(boat.name), "place": [spot.x, spot.y, spot.z, boat.global_rotation.y]}
 
 
 ## Gdy łódki już nie ma, gracz zostaje na pomoście, a nie na środku morza.
@@ -252,8 +255,7 @@ func _restore_boat(rider: Rider, data: Dictionary) -> void:
 ## Kto wyjdzie z gry w lochu, wróci przed jego bramę, a kto w łódce, ten zapisze się przy pomoście.
 func _rider_place(rider: Rider) -> Array[float]:
 	if rider.sailor.boat:
-		var deck := rider.sailor.boat.dock.deck_place()
-		return [deck.x, deck.y, deck.z, rider.sailor.boat.dock.global_rotation.y]
+		return rider.sailor.boat.refuge()
 	if not rider.fighter.active:
 		return _place_of(rider)
 	var door := dungeon.gate.doorstep(rider.player_id - 1)

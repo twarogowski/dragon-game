@@ -53,7 +53,12 @@ func is_fishing() -> bool:
 
 ## Czy można teraz zarzucić wędkę.
 func can_cast() -> bool:
-	return not is_fishing() and _rider.sailor.boat != null and _is_calm()
+	return not is_fishing() and _is_afloat() and _is_calm()
+
+
+## Z latającej łódki się nie łowi, bo tym samym klawiszem strzela działko.
+func _is_afloat() -> bool:
+	return _rider.sailor.boat != null and _rider.sailor.boat is not SkyBoat
 
 
 func _physics_process(delta: float) -> void:
