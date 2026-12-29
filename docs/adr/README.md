@@ -20,3 +20,4 @@ Każdy ADR zawiera status, datę, kontekst, decyzję, odrzucone opcje i konsekwe
 | [0013](0013-jeden-zestaw-komnat-w-wielu-lochach.md) | Jeden zestaw komnat w wielu lochach | Przyjęta |
 | [0014](0014-wyglad-smoka-z-czesci.md) | Wygląd smoka z wymiennych części i dwie moce z czterech | Przyjęta |
 | [0015](0015-powietrzne-miasto.md) | Powietrzne miasto jako jedno ruchome ciało | Przyjęta |
+| [0016](0016-portale.md) | Portale ze zdjęciem celu i miejscem wyliczanym ze świata | Przyjęta |

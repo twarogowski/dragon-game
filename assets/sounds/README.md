@@ -82,6 +82,10 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `panther_growl` | lion_growls.wav | stratcat322 | https://freesound.org/s/270383/ | CC0 |
 | `parrot_1` | Birds Kea.mp3 | Bidone | https://freesound.org/s/66524/ | CC0 |
 | `parrot_2` | Birds Kea.mp3 | Bidone | https://freesound.org/s/66524/ | CC0 |
+| `portal_hum` | scifi_ether_c.aiff | realtheremin | https://freesound.org/s/119009/ | CC0 |
+| `portal_pass` | Wind_Chimes_single.wav | jcdecha | https://freesound.org/s/235463/ | CC0 |
+| `portal_turn` | Singing bowl, high and loud | eliasheuninck | https://freesound.org/s/170671/ | CC0 |
+| `portal_wake` | GLEAM-GLOW-SFX-CHIME.wav | newagesoup | https://freesound.org/s/351408/ | CC0 |
 | `potion` | bubbles fast.wav | 13henand | https://freesound.org/s/217206/ | CC0 |
 | `punch_1` | Kung Fu punch 4 | peridactyloptrix | https://freesound.org/s/209627/ | CC0 |
 | `punch_2` | Kung Fu punch 1 | peridactyloptrix | https://freesound.org/s/209392/ | CC0 |

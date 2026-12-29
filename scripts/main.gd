@@ -11,6 +11,8 @@ extends Node
 ## Plik zapisu. Puste pole: osobny plik dla każdego świata, a w testach żaden.
 @export var save_path: String = ""
 
+var _portals := PortalNetwork.new()
+
 @onready var _quests: QuestLog = $Quests
 @onready var _save: SaveGame = $SaveGame
 @onready var _menu: PauseMenu = $Menu/PauseMenu
@@ -21,6 +23,9 @@ extends Node
 func _enter_tree() -> void:
 	world_seed = WorldSeed.from_command_line(world_seed)
 	WorldSeed.apply($World, world_seed)
+	_portals.name = "Portals"
+	_portals.portals = PortalSites.place($World)
+	add_child(_portals)
 	if world_seed != 0:
 		print("Ziarno świata: %d" % world_seed)
 		get_window().title = "Smocza Wyspa – świat %d" % world_seed
@@ -111,6 +116,8 @@ func _connect_quests() -> void:
 	for id in [1, 2]:
 		var traveller: Traveller = get_node("World/Traveller%d" % id)
 		traveller.arrived.connect(_on_island_reached)
+	_portals.woken.connect(func(_portal: Portal) -> void: _quests.advance(&"portals"))
+	_quests.quest_finished.connect(_on_quest_finished)
 
 
 func _connect_sounds() -> void:
@@ -122,6 +129,12 @@ func _connect_sounds() -> void:
 			growth.leveled_up.connect(
 				func(_level: int) -> void: Sounds.announce(self, &"level_up", -6.0)
 			)
+
+
+func _on_quest_finished(quest: Quest) -> void:
+	if quest.id == &"portals":
+		for portal in _portals.portals:
+			portal.celebrate()
 
 
 ## Wyspa liczy się raz, nieważne który gracz dotarł pierwszy. Startowa się nie liczy.

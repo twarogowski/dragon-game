@@ -69,6 +69,8 @@ func _build_deck(deck: SkyLayout.Deck) -> void:
 
 ## Każda platforma ma własne deski: tekstura nazywa się jak slot materiału.
 func _boards(deck: SkyLayout.Deck) -> StringName:
+	if deck.id == &"gate":
+		return &"deck_harbour"  # placyk portalu przy przystani
 	return &"deck_pier" if deck.outline.size() == 4 else StringName("deck_" + deck.id)
 
 

@@ -37,6 +37,11 @@ func is_guest(rider: Rider) -> bool:
 	return _guests.has(rider)
 
 
+## Gracz odszedł z miasta przez portal, więc nikt go nie musi łapać.
+func forget(rider: Rider) -> void:
+	_guests.erase(rider)
+
+
 func _watch(rider: Rider) -> void:
 	var body: CharacterBody3D = rider.mount if rider.mount else rider
 	var here := rider.global_position

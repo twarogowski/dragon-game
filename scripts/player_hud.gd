@@ -41,6 +41,7 @@ var _map := Minimap.new()
 var _races := RacePanel.new()
 var _dragon := DragonPanel.new()
 var _fight := DungeonPanel.new()
+var _flash := ColorRect.new()  # błysk przy przejściu przez portal
 
 @onready var _help: Label = $Help
 @onready var _bars: Dictionary[Growth, Array] = {
@@ -88,6 +89,7 @@ func _ready() -> void:
 	rider.dragon.taming.changed.connect(_refresh)
 	traveller.arrived.connect(func(isle: Island) -> void: _show_toast(isle.title, 3.0))
 	_connect_city()
+	_connect_portals()
 	rider.whistled.connect(_on_whistled)
 	rider.dragon.autopilot.arrived.connect(
 		func() -> void:
@@ -119,6 +121,26 @@ func _connect_city() -> void:
 			if who == rider:
 				_show_toast("Smok cię złapał!" if by_dragon else "Wiatr zaniósł cię z powrotem!")
 	)
+
+
+func _connect_portals() -> void:
+	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.color = Color.TRANSPARENT
+	add_child(_flash)
+	move_child(_flash, 0)
+	var network := PortalNetwork.of(get_tree())
+	if network:
+		network.travelled.connect(_on_travelled)
+
+
+func _on_travelled(who: Rider, _from: Portal, to: Portal) -> void:
+	if who != rider:
+		return
+	(camera as ChaseCamera).snap()
+	_flash.color = to.style.tint.lightened(0.5)
+	create_tween().tween_property(_flash, "color:a", 0.0, 0.7)
+	_show_toast(to.style.title, 3.0)
 
 
 func show_world(map: Texture2D) -> void:
@@ -397,6 +419,8 @@ func _prompt_text() -> String:
 		text = "%s  sklep: %s" % [interact_key, rider.shop_nearby().title]
 	elif rider.can_mount():
 		text = "%s  wsiądź na smoka" % interact_key
+	elif PortalNetwork.beside(rider):
+		text = _portal_text(PortalNetwork.beside(rider))
 	elif rider.can_dismount():
 		text = "%s  zsiądź" % interact_key
 	elif rider.can_feed():
@@ -412,6 +436,14 @@ func _prompt_text() -> String:
 	elif rider.is_near_dragon():
 		text = "Smok ci nie ufa. Przynieś mu rybę."
 	return text
+
+
+func _portal_text(portal: Portal) -> String:
+	if portal.target == null:
+		return "Obudź drugi portal, żeby ten dokądś prowadził."
+	if PortalNetwork.of(get_tree()).targets_of(portal).size() < 2:
+		return "Portal prowadzi do: %s" % portal.target.style.title
+	return "%s  zmień cel (teraz: %s)" % [interact_key, portal.target.style.title]
 
 
 ## Podpowiedź w lochu i przy jego bramie.

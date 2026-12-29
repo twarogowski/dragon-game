@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PortalStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/portals/portal_style.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/portal_ice.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"ice"
+title = "Lodowa Wyspa"
+model = ExtResource("2")
+tint = Color(0.435, 0.816, 1.000, 1)
+guards = 8.7
+cloth = Color(0.239, 0.494, 0.651, 1)

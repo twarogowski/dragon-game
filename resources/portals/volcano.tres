@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PortalStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/portals/portal_style.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/portal_volcano.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"volcano"
+title = "Wyspa wulkaniczna"
+model = ExtResource("2")
+tint = Color(1.000, 0.478, 0.180, 1)
+guards = 8.6
+cloth = Color(0.847, 0.271, 0.180, 1)

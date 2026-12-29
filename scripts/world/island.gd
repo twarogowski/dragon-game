@@ -481,13 +481,18 @@ func _scatter_plants() -> void:
 	_plant("boulder", icebergs, Color(0.82, 0.95, 1.15), "snow")
 
 
-## Przed bramą lochu nic nie rośnie. Reszta lasu zostaje taka sama, bo losowanie się nie zmienia.
+## Przed bramą lochu i na dolocie do portalu nic nie rośnie.
+## Reszta lasu zostaje taka sama, bo losowanie się nie zmienia.
 func _find_clearings() -> void:
 	_clearings.clear()
 	for gate: Node3D in get_tree().get_nodes_in_group("dungeon_gate"):
 		if gate.has_meta("room") and contains(gate.global_position):
 			var local := gate.global_position - global_position
 			_clearings.append(Vector3(local.x, local.z, gate.get_meta("room") * CLEARING))
+	for portal: Portal in get_tree().get_nodes_in_group("portal"):
+		if portal.get_parent() == get_parent() and contains(portal.global_position):
+			for gap in PortalSites.clearings(portal):
+				_clearings.append(gap - Vector3(position.x, position.z, 0))
 
 
 func _may_grow(spot: Vector3) -> bool:

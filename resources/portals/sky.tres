@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PortalStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/portals/portal_style.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/portal_sky.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"sky"
+title = "Podniebna Przystań"
+model = ExtResource("2")
+tint = Color(0.875, 0.945, 1.000, 1)
+has_sill = false
+cloth = Color(0.784, 0.267, 0.227, 1)

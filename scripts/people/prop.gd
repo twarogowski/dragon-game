@@ -22,6 +22,10 @@ const COLORS: Dictionary[String, Color] = {
 	"ice": Color("a9dcf2"),
 	"timber": Color("f0e2d2"),
 	"rope": Color("f2e6d0"),
+	"basalt": Color("d8d0cc"),
+	"mossy": Color("f4f2e6"),
+	"foliage": Color("8fc46a"),
+	"glow": Color.WHITE,  # świeci w kolorze portalu, patrz Portal
 }
 const GLOW: Dictionary[String, float] = {"flame": 1.6, "rune": 0.9, "lava": 0.75, "ice": 0.12}
 const TEXTURES: Dictionary[String, String] = {
@@ -36,6 +40,9 @@ const TEXTURES: Dictionary[String, String] = {
 	"ice": "icewall",
 	"timber": "timber",
 	"rope": "rope",
+	"basalt": "basalt",
+	"mossy": "rootwall",
+	"foliage": "leaves",
 }
 
 static var _painted: Dictionary[String, StandardMaterial3D] = {}
