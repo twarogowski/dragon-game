@@ -70,7 +70,4 @@ Część założeń z etapów 3 i 4 powstała wcześniej, już w etapie 1: dwie 
 - Czy dodać do menu wyłącznik mocy działających na drugiego gracza? Dziś jest tylko w ustawieniach sceny głównej (`powers_hit_players`).
 
 ## Pomysły
-Niezobowiązująca lista. Do gry dokładamy po jednym.
-
-- Bossowie
-- Hodowla smoków z jaj
+Pomysły na później zbiera [rejestr pomysłów](docs/ideas/README.md). Do gry dokładamy po jednym.
