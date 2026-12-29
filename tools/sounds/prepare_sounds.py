@@ -2,10 +2,11 @@
 
 Przycina nagrania, wyrównuje głośność, skleja pętle bez trzasku i zapisuje je w assets/sounds/
 razem ze spisem źródeł w README.md. Potrzebuje ffmpeg, a także katalogu z nagraniami <id>.wav
-oraz pliku z opisami (<id>: tytuł, autor, licencja), pobranych ze zbioru FSD50K:
-https://zenodo.org/records/4060432
+oraz pliku z opisami (<id>: tytuł, autor, licencja). Oba tworzy find_sounds.py.
 
-    uv run --with numpy --with scipy tools/sounds/prepare_sounds.py nagrania/ opisy.json
+    uv run --with numpy --with scipy tools/sounds/prepare_sounds.py nagrania/ opisy.json [nazwa ...]
+
+Z nazwami robi tylko te dźwięki i zostawia resztę, więc wystarczą nagrania do nich potrzebne.
 """
 
 import json
@@ -294,7 +295,14 @@ def save(name: str, sound: np.ndarray) -> None:
 def main() -> None:
     folder, notes = pathlib.Path(sys.argv[1]), json.loads(pathlib.Path(sys.argv[2]).read_text())
     OUT.mkdir(parents=True, exist_ok=True)
+    wanted = set(sys.argv[3:])
+    recipes_all = LOOPS | SHOTS | TUNES
+    assert wanted <= set(recipes_all), f"Nieznane dźwięki: {wanted - set(recipes_all)}"
     rows = {}
+    if wanted:  # spis pozostałych dźwięków zostaje
+        for line in (OUT / "README.md").read_text().splitlines(keepends=True):
+            if line.startswith("| `"):
+                rows[line.split("`")[1]] = line
 
     def finish(name: str, clip: str, sound: np.ndarray) -> None:
         save(name, sound)
@@ -302,10 +310,13 @@ def main() -> None:
         link = f"https://freesound.org/s/{clip}/"
         rows[name] = f"| `{name}` | {title} | {notes[clip]['by']} | {link} | CC0 |\n"
 
-    for name, clip in [(n, r[0]) for n, r in (LOOPS | SHOTS | TUNES).items()]:
+    chosen = {n: r for n, r in recipes_all.items() if not wanted or n in wanted}
+    for name, clip in [(n, r[0]) for n, r in chosen.items()]:
         assert notes[clip]["lic"] == CC0, f"{name}: nagranie {clip} nie ma licencji CC0"
     for recipes, is_loop in ((LOOPS, True), (SHOTS, False)):
         for name, (clip, start, length, pitch) in recipes.items():
+            if name not in chosen:
+                continue
             sound = cut(read(folder, clip), start, length, pitch, HIGHPASS.get(name, 45))
             if is_loop:
                 sound = level(make_loop(sound, FADES.get(name, min(2.0, len(sound) / RATE / 4))), -20)
@@ -313,11 +324,13 @@ def main() -> None:
                 sound = fade_edges(level(sound, -15), 0.004, 0.25)
             finish(name, clip, sound)
     for name, (clip, start, length, is_loop, tune, total) in TUNES.items():
+        if name not in chosen:
+            continue
         song = play_tune(cut(read(folder, clip), start, length, 1), tune, total, is_loop)
         song = level(song, -18)
         finish(name, clip, song if is_loop else fade_edges(song, 0.003, 0.25))
     (OUT / "README.md").write_text(HEAD + "".join(rows[name] for name in sorted(rows)))
-    print(f"Gotowe: {len(rows)} dźwięków")
+    print(f"Gotowe: {len(chosen)} dźwięków")
 
 
 if __name__ == "__main__":

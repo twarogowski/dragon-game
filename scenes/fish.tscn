@@ -36,3 +36,5 @@ surface_material_override/2 = SubResource("eye")
 [node name="Shape" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.8, 0)
 shape = SubResource("shape")
+
+[editable path="Model"]

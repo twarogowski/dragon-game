@@ -167,3 +167,5 @@ mesh = SubResource("beam_mesh")
 script = ExtResource("hold")
 reach = 8.0
 torch = NodePath("..")
+
+[editable path="Model"]
