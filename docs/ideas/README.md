@@ -22,7 +22,7 @@ Tu trafia wszystko, co mogłoby się kiedyś znaleźć w grze. Wpis do niczego n
 
 | ID | Pomysł | Status |
 |---|---|---|
-| P-007 | Łowienie ryb, skrzynie na wodzie, butelki z mapą i skarby | Wybrany: T-047 |
+| P-007 | Łowienie ryb, skrzynie na wodzie, butelki z mapą i skarby | Zrobiony: T-047 |
 | P-008 | Wikingowie, którzy gonią łódki gracza | Pomysł |
 | P-009 | Walka na miecze na pokładzie statku | Pomysł |
 

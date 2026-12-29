@@ -2,13 +2,8 @@ class_name Fleet
 extends Node3D
 ## Duże statki, które same pływają między wyspami.
 
-const KINDS: Array[ShipKind] = [
-	preload("res://resources/ships/pirate.tres"),
-	preload("res://resources/ships/merchant.tres"),
-	preload("res://resources/ships/fishing.tres"),
-	preload("res://resources/ships/longship.tres"),
-	preload("res://resources/ships/catamaran.tres")
-]
+## Kolejności nie zmieniaj, bo korzysta z niej zapis gry. Nowy statek dopisz na końcu.
+const KINDS: Array[String] = ["pirate", "merchant", "fishing", "longship", "catamaran"]
 const OFFSHORE := 75.0  # tyle metrów od brzegu wiodą trasy dookoła wysp
 const OFF_DOCK := 62.0  # tu staje statek kupiecki
 
@@ -24,7 +19,7 @@ func _ready() -> void:
 	_sea = Sea.of(get_tree())
 	var docks := get_tree().get_nodes_in_group("dock")
 	chart = SeaChart.new(_sea, docks, get_tree().get_nodes_in_group("island"))
-	for kind in KINDS:
+	for kind in kinds():
 		var stops := _stops(kind, docks)
 		if stops.size() < 2:
 			push_warning("Brak trasy dla statku: %s" % kind.title)
@@ -42,6 +37,14 @@ func _ready() -> void:
 ## Flota w tym świecie albo null, na przykład w testach samych komnat.
 static func of(tree: SceneTree) -> Fleet:
 	return tree.get_first_node_in_group("fleet") as Fleet
+
+
+## Wczytuje je w trakcie gry, a nie razem ze skryptem, bo statki, gracze i łódki znają się nawzajem.
+static func kinds() -> Array[ShipKind]:
+	var result: Array[ShipKind] = []
+	for id in KINDS:
+		result.append(load("res://resources/ships/%s.tres" % id))
+	return result
 
 
 func to_save() -> Dictionary:

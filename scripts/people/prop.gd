@@ -18,6 +18,7 @@ const COLORS: Dictionary[String, Color] = {
 	"fish": Color("c9a98c"),
 	"turf": Color("8f9a5c"),
 	"gold": Color("e8b23c"),
+	"glass": Color("7fd6b0"),
 	"lava": Color("ff5a12"),
 	"ice": Color("a9dcf2"),
 	"timber": Color("f0e2d2"),

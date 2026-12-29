@@ -46,7 +46,7 @@ Zapis gry leży poza repozytorium: na Windowsie w `%APPDATA%\Godot\app_userdata\
 | Skok, lot w górę | Spacja | L |
 | Lot w dół | C | K |
 | Akcja: wsiadanie, rozmowa, zbieranie | E | O |
-| Bieg, moc smoka | F | P |
+| Bieg, moc smoka, wędka w łódce | F | P |
 | Czar | X | J |
 | Gwizd na smoka, zmiana mocy | R | I |
 | Karta postaci i plecak | Q | U |

@@ -48,7 +48,7 @@ Budowanie na Windowsie opisuje [README.md](README.md). Ustawienia są w `export_
 | `assets/` | tekstury i modele |
 | `tools/` | generatory modeli, tekstur, dźwięków i ikony oraz skrypt budowania; poza grą |
 
-Modele powstają ze skryptów w `tools/models/`, np. `blender --background --factory-startup --python tools/models/generate_dragon.py`. Ludzi, elfy i krasnoludy tworzy `generate_rider.py`, domy elfów i krasnoludów `generate_folk_village.py`, a zwierzęta `generate_animals.py`; po `--` można podać, które modele zbudować, np. `-- viking wizard`. Ciągłą skórę ze szkieletem robi `skin.py`.
+Modele powstają ze skryptów w `tools/models/`, np. `blender --background --factory-startup --python tools/models/generate_dragon.py`. Ludzi, elfy i krasnoludy tworzy `generate_rider.py`, domy elfów i krasnoludów `generate_folk_village.py`, a zwierzęta `generate_animals.py`, wędkę i butelkę `generate_sea_finds.py`; po `--` można podać, które modele zbudować, np. `-- viking wizard`. Ciągłą skórę ze szkieletem robi `skin.py`.
 
 Dźwięki to nagrania na licencji CC0. Nowe znajdziesz i pobierzesz skryptem `tools/sounds/find_sounds.py`, potem dopisz je w `prepare_sounds.py` i przetwórz. Ich źródła są w [assets/sounds/README.md](assets/sounds/README.md). Kod odtwarza je po nazwie pliku: `Sounds.play_on(self, &"roar")`.
 

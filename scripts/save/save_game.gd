@@ -89,7 +89,9 @@ func _collect() -> Dictionary:
 	var city := SkyCity.of(get_tree())
 	var network := PortalNetwork.of(get_tree())
 	var fleet := Fleet.of(get_tree())
+	var finds := SeaFinds.of(get_tree())
 	return {
+		"treasure": finds.to_save() if finds else [],
 		"ships": fleet.to_save() if fleet else {},
 		"city": city.to_save() if city else {},
 		"portals": network.to_save() if network else {},
@@ -136,6 +138,9 @@ func _restore(data: Dictionary) -> void:
 	var fleet := Fleet.of(get_tree())
 	if fleet:  # też przed graczami
 		fleet.restore(data.get("ships", {}))
+	var finds := SeaFinds.of(get_tree())
+	if finds:
+		finds.restore(data.get("treasure", []))
 	quests.restore(data.get("quests", {}))
 	for torch: Torch in get_tree().get_nodes_in_group("torch"):
 		if String(torch.name) in data.get("torches", []):
@@ -219,7 +224,7 @@ func _place_of(body: Node3D) -> Array[float]:
 	if ship:
 		var local := ship.to_local(spot)
 		var turn := angle_difference(ship.global_rotation.y, body.global_rotation.y)
-		return [local.x, local.y, local.z, turn, 2.0 + Fleet.KINDS.find(ship.kind)]
+		return [local.x, local.y, local.z, turn, 2.0 + Fleet.KINDS.find(String(ship.kind.id))]
 	return [spot.x, spot.y, spot.z, body.global_rotation.y]
 
 
@@ -281,4 +286,4 @@ func _saved_ship(index: int) -> Ship:
 	var fleet := Fleet.of(get_tree())
 	if fleet == null or index >= Fleet.KINDS.size():
 		return null
-	return fleet.find(Fleet.KINDS[index].id)
+	return fleet.find(StringName(Fleet.KINDS[index]))

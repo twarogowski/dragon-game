@@ -19,11 +19,18 @@ var boat: Boat
 var is_swimming: bool = false
 ## Prąd właśnie niesie pływaka do brzegu.
 var is_carried: bool = false
+var angler: Angler
 
 var _can_land: bool = false
 var _next_look: float = 0.0
 var _adrift: float = 0.0  # sekundy na pełnym morzu
 var _anchor := Vector3.INF  # ostatnie miejsce, w którym jeździec miał grunt
+
+
+func _ready() -> void:
+	angler = Angler.new(rider)
+	angler.name = "Angler"
+	rider.add_child.call_deferred(angler)
 
 
 func _physics_process(delta: float) -> void:
@@ -104,6 +111,13 @@ func is_rowing() -> bool:
 	if boat == null or boat.has_sail or rider.resting:
 		return false
 	return boat.crew[0] == rider or rider.controls.move().y < -0.3
+
+
+## Faza ruchu rąk: wiosłuje, trzyma wędkę albo nic nie robi.
+func arm_stroke() -> float:
+	if boat and angler.is_fishing():
+		return PI
+	return boat.model.stroke() if is_rowing() else INF
 
 
 ## Sprawdza, czy jeździec stracił grunt pod nogami. Wywołuje to ruch jeźdźca w każdym kroku.
