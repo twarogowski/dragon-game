@@ -66,11 +66,13 @@ func _init() -> void:
 	_round(&"harbour", Vector3(6, -10, 49), 14.5, 0.1)
 	_pier(&"pier_west", Vector3(-19, -10, 55), Vector2(28, 13))
 	_pier(&"pier_east", Vector3(31, -10, 55), Vector2(28, 13))
+	_pier(&"gate", Vector3(6, -10, 70.5), Vector2(20, 15))
 	_link(&"market", &"homes", 2.6, false)
 	_link(&"market", &"mayor", 3.4, true)
 	_link(&"mayor", &"tower", 2.6, true)
 	_link(&"market", &"harbour", 3.4, true)
 	_seam(&"harbour", &"pier_west", Vector3(-6, -10, 53), Vector3(-10, -10, 55))
+	_seam(&"harbour", &"gate", Vector3(6, -10, 61), Vector3(6, -10, 65))
 	_seam(&"harbour", &"pier_east", Vector3(18, -10, 53), Vector3(22, -10, 55))
 
 

@@ -67,7 +67,7 @@ const THINGS: Array[Array] = [
 	[&"tower", &"skycrates", 110.0, 5.6],
 	[&"harbour", &"skycrane", 62.0, 11.5],
 	[&"harbour", &"skycrane", 118.0, 11.5],
-	[&"harbour", &"skycrates", 90.0, 11.0],
+	[&"harbour", &"skycrates", 145.0, 11.0],
 	[&"harbour", &"skycrates", 300.0, 11.0],
 	[&"harbour", &"skycrates", 225.0, 11.0],
 	[&"harbour", &"skyflagpole", 45.0, 13.0],

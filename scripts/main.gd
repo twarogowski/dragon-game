@@ -21,6 +21,7 @@ extends Node
 func _enter_tree() -> void:
 	world_seed = WorldSeed.from_command_line(world_seed)
 	WorldSeed.apply($World, world_seed)
+	PortalSites.place($World)
 	if world_seed != 0:
 		print("Ziarno świata: %d" % world_seed)
 		get_window().title = "Smocza Wyspa – świat %d" % world_seed
