@@ -1,0 +1,6 @@
+# Te same końce linii na Linuksie i Windowsie, żeby Git nie pokazywał zmian, których nie ma.
+* text=auto eol=lf
+*.glb binary
+*.ogg binary
+*.png binary
+*.webp binary

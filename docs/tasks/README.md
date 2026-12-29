@@ -9,7 +9,7 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-002 | Wybór silnika, języka i rodzaju sandboxa (ADR-0002–0004) | 0 | – | Zrobione |
 | T-003 | Zatwierdzony plan etapu 1 | 0 | T-002 | Zrobione |
 | T-004 | Szkielet projektu Godota, sterowanie, testy bez okna | 0 | T-001, T-003 | Zrobione |
-| T-005 | Eksport i sprawdzenie na Linuksie i Windowsie | 0 | T-004 | Do zrobienia |
+| T-005 | Eksport i sprawdzenie na Linuksie i Windowsie | 0 | T-004 | Zrobione |
 | T-006 | Wyspa: teren, woda, drzewa, niebo | 1 | T-004 | Zrobione |
 | T-007 | Jeździec: ruch, podnoszenie ryb i działanie jego cech | 1 | T-004 | Zrobione |
 | T-008 | Smok: latanie, lądowanie, ogień | 1 | T-004 | Zrobione |
