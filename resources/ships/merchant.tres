@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ShipKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/sea/ship_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/merchantship.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/sea/crew_post.gd" id="post"]
+[ext_resource type="PackedScene" path="res://assets/models/sailor.glb" id="sailor"]
+[ext_resource type="Resource" path="res://resources/people/sailor_1.tres" id="sailor_1"]
+[ext_resource type="PackedScene" path="res://assets/models/sailor_woman.glb" id="sailor_woman"]
+[ext_resource type="Resource" path="res://resources/people/sailor_2.tres" id="sailor_2"]
+[ext_resource type="Resource" path="res://resources/people/sailor_3.tres" id="sailor_3"]
+[ext_resource type="PackedScene" path="res://scenes/merchants/ship_trader.tscn" id="trader"]
+
+[sub_resource type="Resource" id="crew_0"]
+script = ExtResource("post")
+model = ExtResource("sailor")
+look = ExtResource("sailor_1")
+spot = Vector3(0, 3.4, 9.95)
+turn = 0.0
+job = &"steer"
+
+[sub_resource type="Resource" id="crew_1"]
+script = ExtResource("post")
+model = ExtResource("sailor_woman")
+look = ExtResource("sailor_2")
+spot = Vector3(-2.4, 1.9, -4.6)
+turn = 70.0
+job = &"stand"
+
+[sub_resource type="Resource" id="crew_2"]
+script = ExtResource("post")
+model = ExtResource("sailor")
+look = ExtResource("sailor_3")
+spot = Vector3(1.6, 1.9, -5.6)
+turn = -120.0
+job = &"stand"
+
+[resource]
+script = ExtResource("1")
+id = &"merchant"
+title = "Złoty Żuraw"
+model = ExtResource("2")
+paint = Color(0.72, 0.27, 0.23, 1)
+length = 26.0
+half_width = 4.0
+speed = 6.0
+turn = 10.0
+course = 1
+island = &""
+pause = 60.0
+crew = Array[ExtResource("post")]([SubResource("crew_0"), SubResource("crew_1"), SubResource("crew_2")])
+greetings = PackedStringArray("Witaj na pokładzie Złotego Żurawia!", "Przejażdżka jest darmowa, towary nie!", "Trzymaj się relingu, czasem buja!")
+hails = PackedStringArray("Ahoj! Podpłyń, mamy świeży towar!", "Ahoj, żeglarzu! Zwalniamy dla ciebie!", "Uważaj na czarne żagle!")
+chatter = PackedStringArray("Kto liczył te beczki? Wyszło jedenaście i pół.", "Następny postój: ciepła zupa.", "Wiatr dziś kapryśny jak mój wujek.")
+trader = ExtResource("trader")
+trader_spot = Vector3(0, 1.9, 3.9)

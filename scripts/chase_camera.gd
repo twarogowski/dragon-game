@@ -25,6 +25,7 @@ const SIGHT_STEPS := 10
 ## Smok, wokół którego kamera krąży w kreatorze, albo null.
 var showcase: Dragon
 
+var _is_aboard: bool = false
 var _orbit: float = 0.0
 var _zoom: float = 0.0  # 0 widok jeźdźca, 1 widok smoka
 
@@ -41,6 +42,7 @@ func _physics_process(delta: float) -> void:
 		_circle(delta)
 		return
 	v_offset = 0.0
+	_is_aboard = Ship.under(get_tree(), subject().global_position) != null
 	_zoom = move_toward(_zoom, _wanted_zoom(), delta * 1.8)
 	var follow := 1.0 - exp(-lerpf(follow_speed * 1.6, follow_speed, _zoom) * delta)
 	global_position = global_position.lerp(_wanted_position(), follow)
@@ -131,6 +133,13 @@ func _ground(point: Vector3) -> float:
 	var city := SkyCity.of(get_tree())
 	if city and city.carries(subject().global_position):
 		return city.ground_at(point)
+	if _is_aboard:
+		var ray := PhysicsRayQueryParameters3D.create(
+			Vector3(point.x, subject().global_position.y + 3.2, point.z), point + Vector3.DOWN * 4.0
+		)
+		ray.exclude = [subject().get_rid(), rider.get_rid()]
+		var deck := get_world_3d().direct_space_state.intersect_ray(ray)
+		return deck.position.y if deck else -INF
 	for isle: Island in get_tree().get_nodes_in_group("island"):
 		if isle.contains(point):
 			return isle.height_at(point)

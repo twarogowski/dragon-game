@@ -11,7 +11,7 @@ var airborne: bool = false
 var sitting: bool = false
 ## Leży po trafieniu.
 var fallen: bool = false
-## Gest rąk: wave, talk, hula, cheer, swing albo pusty.
+## Gest rąk: wave, talk, hula, cheer, steer, swing albo pusty.
 var gesture: StringName = &""
 ## Cios bronią: od 0 (broń w górze) do 1 (po uderzeniu); -1, gdy nikt nie uderza.
 var strike: float = -1.0
@@ -88,6 +88,9 @@ func _process(delta: float) -> void:
 		if gesture != &"" and not sitting:
 			arm = _gesture_arm(side, arm)
 			forearm = _gesture_forearm(side, forearm)
+		if gesture == &"steer":  # obie ręce na kole sterowym
+			arm = Vector3(0.95 + sin(_time * 0.7) * side * 0.12, 0.0, -side * 0.05)
+			forearm = Vector3(0.45, 0.0, 0.0)
 		if _holds_upright and side > 0.0 and gesture != &"swing":
 			arm = Vector3(0.12 + arm.x * 0.25, 0.0, 0.16)
 			forearm = Vector3(PI / 2 - arm.x, 0.0, 0.0)

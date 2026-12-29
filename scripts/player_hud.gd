@@ -90,6 +90,7 @@ func _ready() -> void:
 	traveller.arrived.connect(func(isle: Island) -> void: _show_toast(isle.title, 3.0))
 	_connect_city()
 	_connect_portals()
+	_connect_pirates()
 	rider.whistled.connect(_on_whistled)
 	rider.dragon.autopilot.arrived.connect(
 		func() -> void:
@@ -132,6 +133,32 @@ func _connect_portals() -> void:
 	var network := PortalNetwork.of(get_tree())
 	if network:
 		network.travelled.connect(_on_travelled)
+
+
+func _connect_pirates() -> void:
+	var fleet := Fleet.of(get_tree())
+	var pirates := fleet.find(&"pirate") if fleet else null
+	if pirates == null:
+		return
+	pirates.raid.robbed.connect(
+		func(who: Rider, coins: int) -> void:
+			if who == rider:
+				_show_toast(
+					"Trafili cię! Tracisz monety: %d" % coins if coins else "Trafili cię!", 2.5
+				)
+	)
+	pirates.raid.wounded.connect(
+		func(who: Rider, hits: int) -> void:
+			if hits >= Raid.HITS:
+				_show_toast("Piraci uciekają! Zgubili skrzynię.", 4.0)
+			elif who == rider:
+				_show_toast("Trafiasz piratów: %d z %d" % [hits, Raid.HITS], 2.5)
+	)
+	pirates.raid.thrown.connect(
+		func(who: Rider) -> void:
+			if who == rider:
+				_show_toast("Piraci wyrzucili cię za burtę!", 3.0)
+	)
 
 
 func _on_travelled(who: Rider, _from: Portal, to: Portal) -> void:
@@ -394,7 +421,13 @@ func _show_wind(boat: Boat) -> void:
 	_power.modulate = Color("bfe6ff")
 
 
+func _climb_text() -> String:
+	return "%s  wejdź na pokład: %s" % [interact_key, rider.sailor.ship_nearby().kind.title]
+
+
 func _boat_text() -> String:
+	if rider.sailor.ship_nearby():
+		return _climb_text()
 	if rider.sailor.can_land():
 		return "%s  wysiądź" % interact_key
 	if rider.can_mount():
@@ -450,6 +483,8 @@ func _prompt_text() -> String:
 		return _place_text()
 	if rider.sailor.boat:
 		return _boat_text()
+	if rider.sailor.ship_nearby():
+		return _climb_text()
 	if rider.sailor.is_carried:
 		return "Tu jest za głęboko! Prąd zanosi cię do brzegu."
 	if rider.shop_nearby():

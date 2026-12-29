@@ -30,6 +30,7 @@ var _spot: Vector3
 var _time: float = 0.0
 var _city: SkyCity  # miasto, na którym smok ma wylądować, albo null
 var _catch_turn: float = 0.0
+var _catch_lift: float = 0.0
 
 @onready var _dragon: Dragon = get_parent()
 
@@ -53,14 +54,21 @@ func cancel() -> void:
 	is_catching = false
 
 
-## Pikuje po gracza, który spadł z miasta, i zabiera go na grzbiet.
+## Pikuje po gracza i zabiera go na grzbiet: spadającego z miasta albo stojącego na statku.
 func catch(rider: Rider, city: SkyCity) -> void:
 	_rider = rider
 	_time = 0.0
 	_city = null
 	is_active = true
 	is_catching = true
-	_catch_turn = _free_way(rider.global_position, city)
+	_catch_lift = -1.2
+	if city:
+		_catch_turn = _free_way(rider.global_position, city)
+	else:  # nad burtą, w bok od masztów
+		var ship := Ship.under(get_tree(), rider.global_position)
+		var side := 1.0 if ship.to_local(rider.global_position).x > 0.0 else -1.0
+		_catch_turn = ship.global_rotation.y - side * PI / 2
+		_catch_lift = 2.4
 	_dragon.start_flying_at(_catch_place(0.0), rider.global_position)
 	_dragon.rotation.y = _catch_turn
 	_dragon.reset_physics_interpolation()
@@ -143,7 +151,9 @@ func _swoop() -> void:
 
 func _catch_place(part: float) -> Vector3:
 	var away := CATCH_FROM.rotated(Vector3.UP, _catch_turn) * (1.0 - smoothstep(0.0, 1.0, part))
-	return _rider.global_position + away + Vector3.DOWN * 1.2
+	if _catch_lift > 0.0:
+		away.y = absf(away.y)  # znad statku, a nie spod wody
+	return _rider.global_position + away + Vector3.UP * _catch_lift
 
 
 ## Kierunek lotu, w którym najmniej platform stoi na drodze, najlepiej od środka miasta.

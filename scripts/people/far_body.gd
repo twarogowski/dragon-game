@@ -12,7 +12,7 @@ static var _paint: StandardMaterial3D
 
 
 ## Wywołaj po nałożeniu stroju, bo kolory pochodzą z materiałów postaci.
-static func add_to(model: Node3D) -> void:
+static func add_to(model: Node3D, near: float = NEAR) -> void:
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var far := MeshInstance3D.new()
 		far.name = "Far"
@@ -20,8 +20,8 @@ static func add_to(model: Node3D) -> void:
 		far.skin = part.skin
 		far.transform = part.transform
 		far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		part.visibility_range_end = NEAR
-		far.visibility_range_begin = NEAR
+		part.visibility_range_end = near
+		far.visibility_range_begin = near
 		far.visibility_range_end = FAR
 		part.get_parent().add_child(far)
 		far.skeleton = part.skeleton

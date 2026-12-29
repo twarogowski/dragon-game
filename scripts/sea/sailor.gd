@@ -8,6 +8,8 @@ const FAR := 15.0  # tyle od brzegu prąd zaczyna zawracać
 const NEAR := 7.0  # a tu puszcza
 const CURRENT := 5.0
 const UNDERGROUND := 2.0  # głębiej pod terenem niż tyle gracz spadałby bez końca
+const PATIENCE := 8.0  # po tylu sekundach na pełnym morzu prąd niesie do brzegu
+const RESCUE := 13.0  # tak szybko, gdy brzeg jest daleko
 const ELSEWHERE := 60.0  # tak daleko nie da się odpłynąć, więc ktoś gracza przeniósł
 
 @export var rider: Rider
@@ -20,6 +22,7 @@ var is_carried: bool = false
 
 var _can_land: bool = false
 var _next_look: float = 0.0
+var _adrift: float = 0.0  # sekundy na pełnym morzu
 var _anchor := Vector3.INF  # ostatnie miejsce, w którym jeździec miał grunt
 
 
@@ -39,7 +42,26 @@ func can_land() -> bool:
 
 ## Łódka z wolnym miejscem, do której można teraz wsiąść, albo null.
 func boat_nearby() -> Boat:
-	return null if boat or rider.mount or is_swimming and is_carried else Boat.nearest(rider)
+	return null if boat or rider.mount or _is_pulled() else Boat.nearest(rider)
+
+
+## Duży statek tuż obok łódki albo pływaka, na który można się wspiąć.
+func ship_nearby() -> Ship:
+	return Ship.beside(rider) if boat or is_swimming and rider.mount == null else null
+
+
+## Wspina się na pokład. Pusta łódka wróci potem na swój pomost.
+func climb(ship: Ship) -> bool:
+	var place := ship.ladder_place(rider.global_position)
+	if place == Vector3.INF:
+		return false
+	abandon()
+	is_swimming = false
+	is_carried = false
+	rider.global_position = place
+	rider.velocity = Vector3.ZERO
+	rider.reset_physics_interpolation()
+	return true
 
 
 func board(new_boat: Boat) -> void:
@@ -102,12 +124,21 @@ func check_water() -> void:
 	)
 	if not is_swimming:
 		is_carried = false
-		if rider.is_on_floor():
+		_adrift = 0.0
+		if rider.is_on_floor() and Ship.under(get_tree(), here) == null:
 			_anchor = here
 		return
 	var is_new := not was_swimming and _gap(here) > NEAR
+	if _adrift >= PATIENCE:
+		is_carried = _gap(here) > NEAR
+		if not is_carried:
+			_adrift = 0.0
+		return
 	if is_new or _gap(here) > ELSEWHERE:
 		_anchor = here  # wskoczył z daleka, na przykład z grzbietu smoka
+	_adrift = _adrift + get_physics_process_delta_time() if sea.depth(here) >= Sea.DEEP else 0.0
+	if _adrift >= PATIENCE:
+		_anchor = _nearest_shore(here)
 	is_carried = _gap(here) > (NEAR if is_carried else FAR)
 
 
@@ -118,8 +149,24 @@ func swim(velocity: Vector3) -> Vector3:
 	velocity.y = clampf((wanted - here.y) * 6.0, -3.0, 4.0)
 	if is_carried:
 		var way := (_anchor - here) * Vector3(1, 0, 1)
-		velocity = way.normalized() * CURRENT + Vector3.UP * velocity.y
+		var pull := RESCUE if way.length() > ELSEWHERE else CURRENT
+		velocity = way.normalized() * pull + Vector3.UP * velocity.y
 	return velocity
+
+
+## Prąd przy brzegu nie puszcza do łódki, ale na pełnym morzu każdy ratunek jest dobry.
+func _is_pulled() -> bool:
+	return is_swimming and is_carried and _adrift < PATIENCE
+
+
+func _nearest_shore(here: Vector3) -> Vector3:
+	var best := here
+	var best_gap := INF
+	for dock: Dock in get_tree().get_nodes_in_group("dock"):
+		if dock.global_position.distance_to(here) < best_gap:
+			best_gap = dock.global_position.distance_to(here)
+			best = dock.global_position
+	return best
 
 
 func _gap(point: Vector3) -> float:

@@ -92,6 +92,8 @@ var river: PackedVector2Array = []
 var lava: PackedVector2Array = []
 ## Gdzie co rośnie: nazwa modelu i miejsca względem środka wyspy.
 var plants: Dictionary[String, PackedVector3Array] = {}
+## Kry na morzu: x i z to miejsce na mapie wyspy, y to promień.
+var icebergs: PackedVector3Array = []
 
 var _clearings: Array[Vector3] = []  # x i y to miejsce, z to promień
 var _measured: IslandShape
@@ -470,16 +472,18 @@ func _scatter_plants() -> void:
 		crystals.append(_plant_transform(rng, spot, rng.randf_range(0.5, 1.8)))
 	_plant("icecrystals", crystals, Color(0.55, 0.85, 1.0))
 
-	var icebergs: Array[Transform3D] = []
+	icebergs.clear()
+	var floes: Array[Transform3D] = []
 	for attempt in climate.iceberg_count * 20:
-		if icebergs.size() >= climate.iceberg_count:
+		if floes.size() >= climate.iceberg_count:
 			break
 		var x := rng.randf_range(-0.47, 0.47) * SIZE
 		var z := rng.randf_range(-0.47, 0.47) * SIZE
 		if local_height(x, z) < -3.0:
 			var big := rng.randf_range(1.5, 7.0) * rng.randf_range(0.6, 1.2)
-			icebergs.append(_plant_transform(rng, Vector3(x, -0.35 * big, z), big))
-	_plant("boulder", icebergs, Color(0.82, 0.95, 1.15), "snow")
+			floes.append(_plant_transform(rng, Vector3(x, -0.35 * big, z), big))
+			icebergs.append(Vector3(x, big * 1.2, z))
+	_plant("boulder", floes, Color(0.82, 0.95, 1.15), "snow")
 
 
 ## Przed bramą lochu i na dolocie do portalu nic nie rośnie.

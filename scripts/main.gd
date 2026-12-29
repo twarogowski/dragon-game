@@ -13,6 +13,7 @@ extends Node
 
 var _portals := PortalNetwork.new()
 var _sea := Sea.new()
+var _fleet := Fleet.new()
 
 @onready var _quests: QuestLog = $Quests
 @onready var _save: SaveGame = $SaveGame
@@ -30,6 +31,8 @@ func _enter_tree() -> void:
 	DockSites.place($World)
 	_sea.name = "Sea"
 	add_child(_sea)
+	_fleet.name = "Fleet"
+	$World.add_child(_fleet)
 	if world_seed != 0:
 		print("Ziarno świata: %d" % world_seed)
 		get_window().title = "Smocza Wyspa – świat %d" % world_seed

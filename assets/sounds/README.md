@@ -18,6 +18,9 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `bones_2` | Rattling Bones.wav | spookymodem | https://freesound.org/s/202102/ | CC0 |
 | `bones_fall` | Rattling Bones.wav | spookymodem | https://freesound.org/s/202102/ | CC0 |
 | `campfire` | fire-crackling.wav | jmehlferber | https://freesound.org/s/370938/ | CC0 |
+| `cannon_1` | cannon_boom9.wav | ReadeOnly | https://freesound.org/s/186949/ | CC0 |
+| `cannon_2` | cannon_boom10.wav | ReadeOnly | https://freesound.org/s/186930/ | CC0 |
+| `cannon_3` | cannon_boom2.wav | ReadeOnly | https://freesound.org/s/186929/ | CC0 |
 | `cave` | cave 02 | rucisko | https://freesound.org/s/343741/ | CC0 |
 | `cave_wet` | Ambience INT water drip dropping cave grotto spooky (quinta da regaleira portugal).flac | corkob | https://freesound.org/s/392668/ | CC0 |
 | `cheer_1` | Small crowd cheering | misjoc | https://freesound.org/s/400590/ | CC0 |

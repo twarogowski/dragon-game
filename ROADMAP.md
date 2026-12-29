@@ -14,6 +14,7 @@ Założenia przyjęte 2026-12-27:
 - **Powietrzne miasto:** Podniebna Przystań pod balonami krąży między wyspami. Mieszkają w niej podniebni żeglarze. Dojdą windy, zjazdy na linach, mały balon i quest burmistrza. [Plan](docs/plans/2026-12-28-powietrzne-miasto.review.md).
 - **Portale:** kręgi z runami na każdej wyspie i w mieście, także dla lecących smoków. [Plan](docs/plans/2026-12-29-portale.review.md), gotowe.
 - **Łódki:** wiosłówki i żaglówki przy pomostach, wiatr, fale i głęboka woda. [Plan](docs/plans/2026-12-29-lodki.review.md), pływanie gotowe, przygody na morzu (T-047) w następnej kolejności.
+- **Duże statki i piraci:** pięć statków z załogami krąży między wyspami, a piracki goni graczy i strzela. [Plan](docs/plans/2026-12-29-statki.review.md), gotowe.
 - **Dzikie zwierzęta.** Na razie nie da się ich oswajać, oswajamy tylko smoki.
 - **Waluta:** na razie jedna, złote monety, ważna na wszystkich wyspach. Inne waluty mogą dojść później.
 

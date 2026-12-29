@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="ShipKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/sea/ship_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/drakkar.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/sea/crew_post.gd" id="post"]
+[ext_resource type="PackedScene" path="res://assets/models/viking.glb" id="viking"]
+[ext_resource type="Resource" path="res://resources/people/viking_1.tres" id="viking_1"]
+[ext_resource type="Resource" path="res://resources/people/viking_2.tres" id="viking_2"]
+[ext_resource type="Resource" path="res://resources/people/viking_3.tres" id="viking_3"]
+
+[sub_resource type="Resource" id="crew_0"]
+script = ExtResource("post")
+model = ExtResource("viking")
+look = ExtResource("viking_1")
+spot = Vector3(0, 0.5, 6.3)
+turn = 0.0
+job = &"steer"
+
+[sub_resource type="Resource" id="crew_1"]
+script = ExtResource("post")
+model = ExtResource("viking")
+look = ExtResource("viking_2")
+spot = Vector3(-1.0, 0.35, 2.75)
+turn = 0.0
+job = &"row"
+
+[sub_resource type="Resource" id="crew_2"]
+script = ExtResource("post")
+model = ExtResource("viking")
+look = ExtResource("viking_3")
+spot = Vector3(1.0, 0.35, 2.75)
+turn = 0.0
+job = &"row"
+
+[sub_resource type="Resource" id="crew_3"]
+script = ExtResource("post")
+model = ExtResource("viking")
+look = ExtResource("viking_3")
+spot = Vector3(-1.0, 0.35, -2.35)
+turn = 0.0
+job = &"row"
+
+[sub_resource type="Resource" id="crew_4"]
+script = ExtResource("post")
+model = ExtResource("viking")
+look = ExtResource("viking_1")
+spot = Vector3(1.0, 0.35, -2.35)
+turn = 0.0
+job = &"row"
+
+[resource]
+script = ExtResource("1")
+id = &"longship"
+title = "Lodowy Wąż"
+model = ExtResource("2")
+paint = Color(0.66, 0.2, 0.16, 1)
+length = 19.0
+half_width = 2.1
+speed = 6.5
+turn = 16.0
+course = 0
+island = &"IceIsland"
+pause = 12.0
+crew = Array[ExtResource("post")]([SubResource("crew_0"), SubResource("crew_1"), SubResource("crew_2"), SubResource("crew_3"), SubResource("crew_4")])
+greetings = PackedStringArray("Hej! Kto cię zaprosił?", "Skoro już jesteś, to wiosłuj!", "Tylko nie dotykaj tarcz, świeżo malowane!")
+hails = PackedStringArray("Raaargh! Z drogi!", "To nasze morze!", "Wiosłować! Raz, dwa! Raz, dwa!")
+chatter = PackedStringArray("Raz, dwa! Raz, dwa!", "Olaf, wiosłujesz w złą stronę!", "Daleko jeszcze?", "Bolą mnie ręce. I broda.")

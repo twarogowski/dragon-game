@@ -26,11 +26,6 @@ func _init() -> void:
 	process_priority = -10
 
 
-func _ready() -> void:
-	for isle: Island in get_tree().get_nodes_in_group("island"):
-		_islands.append(isle)
-
-
 ## Morze w tym świecie albo null, na przykład w testach samych komnat.
 static func of(tree: SceneTree) -> Sea:
 	return tree.get_first_node_in_group("sea") as Sea
@@ -100,6 +95,9 @@ func _power(point: Vector3) -> float:
 
 
 func _island_at(point: Vector3) -> Island:
+	if _islands.is_empty():  # flota pyta o głębokość, zanim morze jest gotowe
+		for isle: Island in get_tree().get_nodes_in_group("island"):
+			_islands.append(isle)
 	for isle in _islands:
 		if isle.contains(point):
 			return isle
