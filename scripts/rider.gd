@@ -25,6 +25,7 @@ const REST_TIME := 3.0  # tyle sekund trwa pełny odpoczynek
 const SPEED_BOOST := 1.5
 const JUMP_BOOST := 2.6
 const TIRED_UNTIL := 0.3  # zmęczony jeździec pobiegnie dopiero od tego poziomu sił
+const FASTEST_FLOOR := 16.0  # szybciej porusza się tylko lecący smok, a on nikogo nie porywa
 
 @export_range(1, 2) var player_id: int = 1
 @export var settings: RiderSettings
@@ -348,6 +349,8 @@ func _move(delta: float) -> void:
 	# W powietrzu leci dalej z miastem, z którego skoczył, zamiast zostawać w tyle.
 	if is_on_floor():
 		_ride = get_platform_velocity()
+		if _ride.length() > FASTEST_FLOOR:
+			_ride = Vector3.ZERO
 		move_and_slide()
 	else:
 		velocity += _ride

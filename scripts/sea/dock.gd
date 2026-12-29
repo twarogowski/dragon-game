@@ -41,12 +41,18 @@ func launch(world: Node3D) -> void:
 	for has_sail: bool in [false, true]:
 		var boat := Boat.new()
 		boat.has_sail = has_sail
+		boat.dock = self
 		boat.cloth = cloth
 		boat.name = String(name) + ("Sail" if has_sail else "Row")
 		var side := 3.5 if has_sail else -3.0
 		boat.transform = transform.translated_local(Vector3(side, -position.y, -12.2))
 		world.add_child(boat)
 		boats.append(boat)
+
+
+## Środek desek, na których można bezpiecznie stanąć.
+func deck_place() -> Vector3:
+	return to_global(Vector3(0, DECK + 0.1, -8.0))
 
 
 func _add_box(size: Vector3, place: Transform3D) -> void:

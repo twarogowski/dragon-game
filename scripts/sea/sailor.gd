@@ -7,6 +7,8 @@ const SWIM_SPEED := 0.6  # część szybkości chodu
 const FAR := 15.0  # tyle od brzegu prąd zaczyna zawracać
 const NEAR := 7.0  # a tu puszcza
 const CURRENT := 5.0
+const UNDERGROUND := 2.0  # głębiej pod terenem niż tyle gracz spadałby bez końca
+const ELSEWHERE := 60.0  # tak daleko nie da się odpłynąć, więc ktoś gracza przeniósł
 
 @export var rider: Rider
 
@@ -89,6 +91,9 @@ func check_water() -> void:
 		is_swimming = false
 		return
 	var here := rider.global_position
+	if here.y < -sea.depth(here) - UNDERGROUND:
+		_dig_out(-sea.depth(here))
+		return
 	var top := sea.height(here)
 	var margin := 0.0 if is_swimming else 0.1
 	var was_swimming := is_swimming
@@ -100,7 +105,8 @@ func check_water() -> void:
 		if rider.is_on_floor():
 			_anchor = here
 		return
-	if not was_swimming and _gap(here) > NEAR:
+	var is_new := not was_swimming and _gap(here) > NEAR
+	if is_new or _gap(here) > ELSEWHERE:
 		_anchor = here  # wskoczył z daleka, na przykład z grzbietu smoka
 	is_carried = _gap(here) > (NEAR if is_carried else FAR)
 
@@ -118,6 +124,12 @@ func swim(velocity: Vector3) -> Vector3:
 
 func _gap(point: Vector3) -> float:
 	return Vector2(point.x - _anchor.x, point.z - _anchor.z).length()
+
+
+func _dig_out(ground: float) -> void:
+	rider.global_position.y = ground + 0.3
+	rider.velocity = Vector3.ZERO
+	rider.reset_physics_interpolation()
 
 
 func _let_go() -> void:

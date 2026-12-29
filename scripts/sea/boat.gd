@@ -7,6 +7,7 @@ signal left(rider: Rider)
 
 const REACH := 4.2  # z tak bliska można wsiąść
 const SHALLOW := 0.95  # do takiej głębokości można wysiąść prosto do wody
+const AWAKE_DISTANCE := 260.0  # dalej pusta łódka stoi w miejscu i nic nie kosztuje
 const LONELY_TIME := 180.0  # po tylu sekundach pusta łódka wraca na pomost
 const LONELY_DISTANCE := 70.0
 const MODELS: Dictionary[bool, PackedScene] = {
@@ -22,6 +23,10 @@ var steer: float = 0.0
 ## Jak mocno załoga chce płynąć: od -1 (do tyłu) do 1.
 var effort: float = 0.0
 var crew: Array[Rider] = []
+## Ktoś jest na tyle blisko, że łódka się kołysze.
+var is_awake: bool = true
+## Pomost, do którego należy łódka.
+var dock: Dock
 ## Miejsce przy pomoście, na które wraca porzucona łódka.
 var berth: Transform3D
 
@@ -41,6 +46,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_sea = Sea.of(get_tree())
+	add_child(BoatVoice.new(self))
 	berth = global_transform
 	add_child(model)
 	var shape := CollisionShape3D.new()
@@ -60,6 +66,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	is_awake = not crew.is_empty() or _rider_gap() < AWAKE_DISTANCE
+	if not is_awake:
+		speed = 0.0
+		_go_home_when_lonely(delta)
+		return
 	_listen()
 	var top := top_speed()
 	var target := effort * (top if effort > 0.0 else 2.5)
@@ -163,13 +174,16 @@ func _go_home_when_lonely(delta: float) -> void:
 		_lonely = 0.0
 		return
 	_lonely += delta
-	var is_watched := get_tree().get_nodes_in_group("rider").any(
-		func(rider: Rider) -> bool:
-			var gap := rider.global_position.distance_to(global_position)
-			return rider.playing and gap < LONELY_DISTANCE
-	)
-	if _lonely > LONELY_TIME and not is_watched:
+	if _lonely > LONELY_TIME and _rider_gap() > LONELY_DISTANCE:
 		go_home()
+
+
+func _rider_gap() -> float:
+	var best := INF
+	for rider: Rider in get_tree().get_nodes_in_group("rider"):
+		if rider.playing:
+			best = minf(best, rider.global_position.distance_to(global_position))
+	return best
 
 
 func go_home() -> void:

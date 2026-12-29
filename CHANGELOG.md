@@ -81,4 +81,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Smok ratownik: kto spadnie z miasta, tego oswojony smok łapie w locie. Bez oswojonego smoka wiatr odnosi gracza na platformę.
 - Przywołany do miasta smok ląduje na pomoście. Miasto ma znaczek na mapce, strzałkę w locie i zapisuje się razem z grą.
 - Kroki po drewnie.
+- Łódki: przy każdej wyspie stoi pomost z wiosłówką i żaglówką. Można nimi pływać między wyspami, także we dwóch, a dwóch wiosłujących płynie szybciej.
+- Wiatr, który powoli zmienia kierunek i niesie żaglówkę, oraz fale na otwartym morzu. Łódki kołyszą się na tych samych falach, które widać.
+- Głęboka woda: jeździec pływa, a prąd odnosi go do brzegu. Po morzu nie da się już chodzić.
+- Poprawka: jeździec, który w powietrzu otarł się o lecącego smoka, nie odlatuje już razem z nim, a kto trafi pod ziemię, wraca na jej powierzchnię.
+- Pomosty na mapce, łódki w zapisie gry oraz dźwięki wioseł, kadłuba, żagla i wpadania do wody.
 - Płynniejsze wioski: dalekie postacie rysują się jednym materiałem zamiast jedenastu, a wyglądają tak samo.

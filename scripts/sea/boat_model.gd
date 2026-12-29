@@ -53,7 +53,8 @@ func stroke() -> float:
 
 func _process(delta: float) -> void:
 	var sea := Sea.of(get_tree())
-	if sea == null:
+	if sea == null or not boat.is_awake:
+		_wake.emitting = false
 		return
 	_ride_waves(sea, delta)
 	var pull := clampf(absf(boat.speed) / 5.0, 0.0, 1.0)

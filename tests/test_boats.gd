@@ -3,15 +3,18 @@ extends TestCase
 
 const MAIN: PackedScene = preload("res://scenes/main.tscn")
 
+const PATH := "user://test-lodki.json"
+
 var main: Node
 var rider: Rider
 var friend: Rider
 var sea: Sea
 
 
-func _start(number: int = 0) -> void:
+func _start(number: int = 0, path: String = "") -> void:
 	main = MAIN.instantiate()
 	main.world_seed = number
+	main.save_path = path
 	tree.root.add_child(main)
 	rider = main.get_node("World/Rider1")
 	friend = main.get_node("World/Rider2")
@@ -88,6 +91,7 @@ func test_dock_is_reachable_from_the_beach() -> void:
 func test_boat_stays_on_the_waves() -> void:
 	await _start()
 	var boat := _docks()[0].boats[0]
+	rider.sailor.board(boat)  # pusta, daleka łódka się nie kołysze
 	_put_at_sea(boat)
 	var low := INF
 	var high := -INF
@@ -212,6 +216,16 @@ func test_deep_water_carries_swimmer_back() -> void:
 	await _stop()
 
 
+func test_nobody_falls_through_the_ground() -> void:
+	await _start()
+	var spot := rider.global_position
+	rider.global_position = spot + Vector3.DOWN * 6.0
+	await steps(60)
+	check(absf(rider.global_position.y - spot.y) < 1.5, "gracz został pod ziemią")
+	check(rider.is_on_floor(), "gracz nie stoi na ziemi")
+	await _stop()
+
+
 func test_lonely_boat_returns_to_dock() -> void:
 	await _start()
 	var boat := _docks()[0].boats[0]
@@ -220,3 +234,28 @@ func test_lonely_boat_returns_to_dock() -> void:
 	await steps(60)
 	check(boat.global_position.distance_to(boat.berth.origin) < 3.0, "łódka nie wróciła")
 	await _stop()
+
+
+func test_sailors_survive_restart() -> void:
+	_clean()
+	await _start(0, PATH)
+	var boat := _docks()[0].boats[1]
+	rider.sailor.board(boat)
+	friend.sailor.board(boat)
+	_put_at_sea(boat, 1.2)
+	await steps(5)
+	check((main.get_node("SaveGame") as SaveGame).save(), "nie zapisał")
+	await _stop()
+	await _start(0, PATH)
+	boat = _docks()[0].boats[1]
+	check(boat.crew == [rider, friend], "załoga po wczytaniu: %s" % [boat.crew])
+	var gap := Vector2(boat.global_position.x - 480, boat.global_position.z - 480).length()
+	check(gap < 2.0 and absf(boat.global_rotation.y - 1.2) < 0.1, "łódka jest gdzie indziej")
+	await _stop()
+	_clean()
+
+
+func _clean() -> void:
+	for ending: String in ["", ".kopia", ".nowy", ".stary"]:
+		if FileAccess.file_exists(PATH + ending):
+			DirAccess.remove_absolute(PATH + ending)

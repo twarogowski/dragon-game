@@ -402,14 +402,14 @@ func _boat_text() -> String:
 	return ""
 
 
-## Prowadzi lecącego gracza do najbliższej nieodkrytej wyspy.
+## Prowadzi lecącego albo płynącego gracza do najbliższej nieodkrytej wyspy.
 func _island_hint() -> String:
-	if rider.mount == null:
+	if rider.mount == null and rider.sailor.boat == null:
 		return ""
 	var goal: Node3D = null
 	var best := INF
 	var city := SkyCity.of(get_tree())
-	if city and not city.is_known:
+	if city and not city.is_known and rider.mount:
 		goal = city
 		best = city.global_position.distance_to(rider.global_position)
 	for isle: Island in get_tree().get_nodes_in_group("island"):
