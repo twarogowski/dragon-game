@@ -3,7 +3,6 @@ extends Node3D
 ## Wygląd łódki: kołysanie na falach, wiosła, żagiel, chorągiewka i piana za rufą.
 
 const STROKE := 2.6  # szybkość machania wiosłami
-const WAKE: Shader = preload("res://shaders/wake.gdshader")
 const LID: Shader = preload("res://shaders/boat_lid.gdshader")
 
 var boat: Boat
@@ -13,7 +12,7 @@ var _oars: Array[Node3D] = []
 var _sail: Node3D
 var _jib: Node3D
 var _flag: Node3D
-var _wake: GPUParticles3D
+var _wake: Wake
 var _hoist: float = 0.0  # 0 zwinięty żagiel, 1 rozwinięty
 var _swing: float = 0.0
 
@@ -36,12 +35,10 @@ static func create(owner_boat: Boat) -> BoatModel:
 			"Flag":
 				model._flag = part
 			"Lid":
-				var lid := ShaderMaterial.new()
-				lid.shader = LID
-				lid.render_priority = -20
-				part.material_override = lid
-				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	model._wake = model._create_wake()
+				hide_water(part)
+	model._wake = Wake.create(
+		1.1 if owner_boat.has_sail else 0.7, 3.3 if owner_boat.has_sail else 2.0
+	)
 	model.add_child(model._wake)
 	return model
 
@@ -104,50 +101,18 @@ func _trim(sea: Sea, delta: float) -> void:
 	_jib.rotation.y = _swing * 0.25
 	_jib.scale = Vector3(signf(_swing), 1.0, 1.0)
 	_jib.visible = _hoist > 0.6
-	_flag.global_rotation = Vector3(0, sea.wind_angle + PI + sin(sea.clock * 7.0) * 0.16, 0)
-	_flag.rotate_y(PI)
+	fly_flag(_flag, sea)
 
 
-func _create_wake() -> GPUParticles3D:
-	var foam := GPUParticles3D.new()
-	foam.amount = 260
-	foam.lifetime = 4.0
-	foam.local_coords = false
-	foam.emitting = false
-	foam.position = Vector3(0, 0.12, 3.3 if boat.has_sail else 2.0)
-	foam.visibility_aabb = AABB(Vector3(-30, -3, -30), Vector3(60, 6, 60))
-	foam.visibility_range_end = 220.0
-	foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var move := ParticleProcessMaterial.new()
-	move.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	move.emission_box_extents = Vector3(1.1 if boat.has_sail else 0.7, 0.02, 0.8)
-	move.gravity = Vector3.ZERO
-	move.spread = 180.0
-	move.flatness = 1.0
-	move.initial_velocity_min = 0.2
-	move.initial_velocity_max = 0.9
-	move.angle_min = 0.0
-	move.angle_max = 360.0
-	var grow := Curve.new()
-	grow.max_value = 3.0
-	grow.add_point(Vector2(0, 0.6))
-	grow.add_point(Vector2(1, 3.0))
-	var size := CurveTexture.new()
-	size.curve = grow
-	move.scale_curve = size
-	var fade := Gradient.new()
-	fade.set_color(0, Color(1, 1, 1, 1.0))
-	fade.set_color(1, Color(1, 1, 1, 0.0))
-	var ramp := GradientTexture1D.new()
-	ramp.gradient = fade
-	move.color_ramp = ramp
-	foam.process_material = move
-	var patch := PlaneMesh.new()
-	patch.size = Vector2.ONE * 1.5
-	var paint := ShaderMaterial.new()
-	paint.shader = WAKE
-	paint.set_shader_parameter(&"foam", Island.FOAM)
-	paint.render_priority = 3
-	patch.material = paint
-	foam.draw_pass_1 = patch
-	return foam
+## Chorągiewka powiewa z wiatrem: jej koniec, czyli +Z, wskazuje, dokąd wieje.
+static func fly_flag(flag: Node3D, sea: Sea) -> void:
+	flag.global_rotation = Vector3(0, sea.wind_angle + PI + sin(sea.clock * 7.0) * 0.16, 0)
+
+
+## Niewidzialna pokrywa kadłuba: fale nie rysują się w jego wnętrzu.
+static func hide_water(part: MeshInstance3D) -> void:
+	var lid := ShaderMaterial.new()
+	lid.shader = LID
+	lid.render_priority = -20
+	part.material_override = lid
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

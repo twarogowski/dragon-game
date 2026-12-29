@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShipKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/sea/ship_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/longship.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"longship"
+title = "Lodowy Wąż"
+model = ExtResource("2")
+paint = Color(0.66, 0.2, 0.16, 1)
+length = 19.0
+half_width = 2.1
+speed = 6.5
+turn = 16.0
+course = 0
+island = &"IceIsland"
+pause = 12.0

@@ -203,9 +203,10 @@ def dock():
     lamp.build()
 
 
-wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for build in (rowboat, sailboat, dock):
-    if not wanted or build.__name__ in wanted:
-        start(SLOTS)
-        build()
-        export(MODELS / f"{build.__name__}.glb")
+if __name__ == "__main__":
+    wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    for build in (rowboat, sailboat, dock):
+        if not wanted or build.__name__ in wanted:
+            start(SLOTS)
+            build()
+            export(MODELS / f"{build.__name__}.glb")

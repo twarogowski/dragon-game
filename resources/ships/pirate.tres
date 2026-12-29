@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShipKind" format=3]
+
+[ext_resource type="Script" path="res://scripts/sea/ship_kind.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/pirateship.glb" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"pirate"
+title = "Czarna Mewa"
+model = ExtResource("2")
+paint = Color(0.17, 0.16, 0.2, 1)
+length = 24.0
+half_width = 3.4
+speed = 7.5
+turn = 13.0
+course = 2
+island = &""
+pause = 0.0
