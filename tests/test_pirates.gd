@@ -109,8 +109,11 @@ func test_three_breaths_make_pirates_flee_and_drop_a_chest() -> void:
 	check(pirates.raid.mood == Raid.Mood.FLEE, "piraci nie uciekają")
 	var chests := tree.get_nodes_in_group("floating_chest")
 	check(chests.size() == 1, "skrzyń: %d" % chests.size())
-	await steps(300)
-	check(pirates.speed > pirates.kind.speed * 0.9, "uciekają za wolno: %.1f" % pirates.speed)
+	var fastest := 0.0
+	for i in 30:  # najpierw musi zawrócić
+		await steps(60)
+		fastest = maxf(fastest, pirates.speed)
+	check(fastest > pirates.kind.speed * 1.1, "uciekają za wolno: %.1f" % fastest)
 	if chests.size() == 1:
 		rider.global_position = (chests[0] as Node3D).global_position + Vector3.UP
 		await steps(3)
