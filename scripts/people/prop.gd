@@ -40,14 +40,7 @@ static var _painted: Dictionary[String, StandardMaterial3D] = {}
 ## tapa: czy tkaniny mają polinezyjski wzór.
 static func create(model: PackedScene, size: Vector3, paint: Color, tapa := false) -> Prop:
 	var prop := Prop.new()
-	var view: Node3D = model.instantiate()
-	prop.add_child(view)
-	paint_model(view, paint, tapa)
-	for part: MeshInstance3D in view.find_children("*", "MeshInstance3D", true, false):
-		var bulk := part.get_aabb().size.length()
-		part.visibility_range_end = clampf(bulk * 32.0, 90.0, 420.0)
-		if bulk < 3.5:
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	prop.add_child(view_of(model, paint, tapa))
 	if size != Vector3.ZERO:
 		var box := BoxShape3D.new()
 		box.size = size
@@ -56,6 +49,18 @@ static func create(model: PackedScene, size: Vector3, paint: Color, tapa := fals
 		shape.position.y = size.y / 2
 		prop.add_child(shape)
 	return prop
+
+
+## Sam wygląd, bez kolizji.
+static func view_of(model: PackedScene, paint: Color, tapa := false) -> Node3D:
+	var view: Node3D = model.instantiate()
+	paint_model(view, paint, tapa)
+	for part: MeshInstance3D in view.find_children("*", "MeshInstance3D", true, false):
+		var bulk := part.get_aabb().size.length()
+		part.visibility_range_end = clampf(bulk * 32.0, 90.0, 420.0)
+		if bulk < 3.5:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return view
 
 
 static func paint_model(view: Node3D, paint: Color, tapa := false) -> void:

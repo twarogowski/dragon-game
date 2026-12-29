@@ -1,4 +1,4 @@
-"""Buduje ludzi, elfy i krasnoludy; pełna lista jest w KINDS.
+"""Buduje ludzi, elfy, krasnoludy i podniebnych żeglarzy; pełna lista jest w KINDS.
 
 Użycie: blender --background --factory-startup --python tools/models/generate_rider.py [-- nazwa ...]
 
@@ -21,7 +21,7 @@ from skin import Below, Mirror, Placed, Shape, Skin, Tube, smooth  # noqa: E402
 
 MODELS = Path(__file__).resolve().parents[2] / "assets" / "models"
 KINDS = ("rider", "islander_man", "islander_woman", "islander_warrior", "viking", "wizard",
-         "elf", "elf_woman", "dwarf", "dwarf_smith", "dwarf_woman")
+         "elf", "elf_woman", "dwarf", "dwarf_smith", "dwarf_woman", "sailor", "sailor_woman")
 ONLY = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else KINDS
 SLOTS = ["skin", "hair", "tunic", "trousers", "leather", "cape", "eye", "accent", "metal", "wood", "white"]
 HIP, NECK, KNEE, ELBOW = 0.84, 1.44, 0.45, 0.27
@@ -374,6 +374,11 @@ def hair_shape(kind, rng):
             low = -0.42 + 0.9 * abs(x) + rng.uniform(-0.05, 0.05)
             hair.tube(on_head([(x, -0.1, 0.24, 0.04, 0.045), (x * 1.15 + wave, -0.135, 0.05, 0.036, 0.034),
                                (x * 1.25 - wave, -0.155, -0.15, 0.034, 0.028), (x * 1.1 + wave, -0.165, low, 0.008, 0.008)]), 0.016)
+    if kind == "sailor_woman":  # gruby warkocz na ramieniu
+        for k in range(6):
+            t = k / 5
+            hair.ball((0.105 + 0.015 * sin(pi * t), 0.0 + 0.1 * t, 0.07 - 0.32 * t + NECK), (0.036 - 0.008 * t, 0.036 - 0.008 * t, 0.042), 0.012)
+        hair.tube(on_head([(-0.02, -0.12, 0.12, 0.05, 0.03), (0.06, -0.1, 0.07, 0.035, 0.03), (0.105, -0.02, 0.07, 0.03, 0.03)]), 0.02)
     if kind == "wizard":  # siwe włosy do ramion
         for k in range(9):
             a = pi / 2 + 0.05 + (pi - 0.1) * k / 8
@@ -450,6 +455,15 @@ def headgear(kind, part, rng):
                   sides=16, steps=1, mat="wood", around=1)
         part.tube(on_head([(0, 0.158, 0.25, 0.014, 0.012), (0, 0.142, 0.33, 0.014, 0.014), (0, 0.06, 0.415, 0.014, 0.014), (0, -0.08, 0.41, 0.014, 0.014),
                            (0, -0.17, 0.29, 0.014, 0.014)]), sides=6, steps=2, mat="wood", around=1)
+    if kind.startswith("sailor"):  # pilotka z klapkami na uszy i gogle na czole
+        part.tube(on_head([(0, -0.014, 0.212, 0.142, 0.158), (0, -0.014, 0.28, 0.143, 0.16), (0, -0.012, 0.36, 0.1, 0.113), (0, -0.01, 0.395, 0.01, 0.01)]),
+                  sides=16, steps=3, mat="leather", around=1)
+        for s in (-1, 1):
+            part.tube(on_head([(0.124 * s, -0.015, 0.25, 0.024, 0.075), (0.128 * s, -0.005, 0.15, 0.018, 0.062), (0.112 * s, 0.015, 0.06, 0.012, 0.025)]),
+                      sides=8, steps=2, mat="leather", around=1)
+            part.tube(on_head([(0.05 * s, 0.135, 0.29, 0.044, 0.038), (0.052 * s, 0.17, 0.3, 0.04, 0.034)]), sides=10, steps=1, mat="metal", around=1)
+            part.tube(on_head([(0.051 * s, 0.165, 0.299, 0.03, 0.026), (0.052 * s, 0.175, 0.302, 0.028, 0.024)]), sides=10, steps=1, mat="eye", around=1)
+        part.tube(on_head([(0.146 * sin(2 * pi * k / 16), -0.014 + 0.162 * cos(2 * pi * k / 16), 0.285, 0.008, 0.014) for k in range(17)]), sides=5, steps=1, mat="wood")
     if kind == "wizard":
         pointed_hat(part, "cape", "metal")
     if kind == "viking":  # hełm z rogami i nosalem
@@ -663,6 +677,17 @@ def person(kind):
                     apron.face(ids, uv, "leather")
                     apron.face(ids[::-1], uv[::-1], "leather")
             skin.part(apron, soft)
+        if kind.startswith("sailor"):  # futrzany kołnierz kurtki i długi szalik
+            collar, loop = fur(1.365, 0.125, 0.09, 0.034, 22, rng, y=-0.01, drop=0.03)
+            skin.shape(collar, "accent", weigh, [(everything, 420)], 0.01, [loop], around=1)
+            scarf = Part("Scarf")
+            scarf.tube([(0.082 * sin(2 * pi * k / 14), 0.012 + 0.084 * cos(2 * pi * k / 14), 1.425 + 0.008 * sin(4 * pi * k / 14), 0.03, 0.034) for k in range(15)],
+                       sides=7, steps=1, mat="cape", around=1)
+            scarf.tube([(-0.05, 0.085, 1.42, 0.036, 0.02), (-0.075, 0.15, 1.3, 0.04, 0.014), (-0.08, 0.165, 1.12, 0.042, 0.012), (-0.07, 0.17, 0.98, 0.045, 0.01)],
+                       sides=8, steps=3, mat="cape", around=1)
+            scarf.tube([(0.05, -0.07, 1.42, 0.036, 0.02), (0.075, -0.17, 1.33, 0.042, 0.014), (0.1, -0.25, 1.17, 0.046, 0.012), (0.09, -0.27, 1.0, 0.048, 0.01)],
+                       sides=8, steps=3, mat="cape", around=1)
+            skin.part(scarf, "Torso")
         if folk == "dwarf":
             for s in (1, -1):
                 cuff, loop = fur(0.345, 0.066, 0.074, 0.02, 12, rng, x=0.098 * s, y=-0.012)

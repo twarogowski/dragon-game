@@ -4,6 +4,7 @@ extends RefCounted
 ## Platformy nie wiszą jedna nad drugą, więc każde miejsce na mapie ma jedną wysokość.
 
 const EDGE := 0.7  # tyle od brzegu trzymają się mieszkańcy
+const DOORSTEP := 1.4  # stąd wchodzi się na schody
 const VOID := -1000.0
 
 
@@ -43,9 +44,11 @@ class Link:
 		var t := (point - from).dot(way) / way.length_squared()
 		return Vector2(t, absf(way.normalized().cross(point - from)))
 
-	func has(point: Vector2, inset: float = 0.0) -> bool:
+	## slack: tyle metrów za każdym końcem też się liczy.
+	func has(point: Vector2, inset: float = 0.0, slack: float = 0.0) -> bool:
 		var place := measure(point)
-		return place.x >= 0.0 and place.x <= 1.0 and place.y <= width / 2 - inset
+		var more := slack / Vector2(end.x - start.x, end.z - start.z).length()
+		return place.x >= -more and place.x <= 1.0 + more and place.y <= width / 2 - inset
 
 	func height(point: Vector2) -> float:
 		return lerpf(start.y, end.y, clampf(measure(point).x, 0.0, 1.0))
@@ -79,7 +82,7 @@ func height_at(point: Vector3, inset: float = 0.0) -> float:
 		if deck.contains(flat, inset):
 			best = maxf(best, deck.at.y)
 	for link in links:
-		if link.has(flat, inset):
+		if link.has(flat, inset, inset * 2.0):
 			best = maxf(best, link.height(flat))
 	return best
 
@@ -113,8 +116,10 @@ func way_to(from: Vector3, goal: Vector3) -> Vector3:
 		if _steps(there, target) < _steps(here, target):
 			var near := link.start if here == link.one else link.end
 			var far := link.end if here == link.one else link.start
+			# Najpierw staje na wprost wejścia, bo z ukosa zahaczyłby o krawędź.
+			near += ((near - far) * Vector3(1, 0, 1)).normalized() * DOORSTEP
 			var gap := Vector2(near.x, near.z).distance_to(flat)
-			return far if gap < 1.0 or link.has(flat, 0.3) else near
+			return far if gap < 0.5 or link.has(flat, EDGE, DOORSTEP) else near
 	return goal
 
 

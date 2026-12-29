@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/sky/sky_city.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/sky/sky_village.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/people/sailors.tres" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/merchants/sky_trader.tscn" id="4"]
+
+[node name="SkyCity" type="AnimatableBody3D"]
+script = ExtResource("1")
+
+[node name="Village" type="Node3D" parent="."]
+script = ExtResource("2")
+culture = ExtResource("3")
+people = 13
+houses = 0
+radius = 18.0
+trader = ExtResource("4")

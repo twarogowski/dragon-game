@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cape_wind"
+title = "Płaszcz z żagla"
+hint = "Uszyty z kawałka starego balonu. Łopocze jak flaga."
+price = 50
+slot = 2
+bonuses = Dictionary[StringName, int]({
+&"dexterity": 1,
+&"wisdom": 1
+})
+color = Color(0.886, 0.647, 0.180, 1)

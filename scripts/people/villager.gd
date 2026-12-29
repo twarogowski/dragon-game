@@ -80,6 +80,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_goal += village.drift()
 	if not awake:
 		return
 	_time_left -= delta
@@ -412,7 +413,9 @@ func _walk_to(goal: Vector3, pace: float, near: float) -> bool:
 	way.y = 0.0
 	if way.length() <= near:
 		return true
-	_look_at(goal)
+	var step := village.way_to(global_position, goal)
+	way = (step - global_position) * Vector3(1, 0, 1)
+	_look_at(step)
 	velocity = way.normalized() * pace * effects.speed_factor()
 	return false
 
@@ -426,11 +429,14 @@ func _look_at(point: Vector3) -> void:
 ## Przesuwa po terenie, omijając domy i nie wchodząc do morza.
 func _step(delta: float) -> void:
 	var next := village.push_out(global_position + velocity * delta)
-	var ground := village.island.height_at(next)
+	var ground := village.ground_at(next)
 	if ground < 0.35:
 		_goal = village.random_place()
 		next = global_position
-		ground = village.island.height_at(next)
+		ground = village.ground_at(next)
+		if ground == -INF:  # zepchnięty za krawędź wraca na środek
+			next = village.place_by_fire()
+			ground = next.y
 	next.y = ground
 	global_position = next
 

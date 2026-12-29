@@ -89,6 +89,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/templegate.glb" id="templegate"]
 [ext_resource type="Resource" path="res://resources/dungeons/sunken.tres" id="sunken"]
 [ext_resource type="PackedScene" path="res://assets/models/slimegate.glb" id="slimegate"]
+[ext_resource type="PackedScene" path="res://scenes/sky_city.tscn" id="sky_city"]
 
 [sub_resource type="FastNoiseLite" id="sky_noise"]
 frequency = 0.006
@@ -231,6 +232,9 @@ light = NodePath("../Sun")
 
 [node name="Weather" type="Node" parent="World" node_paths=PackedStringArray("day")]
 script = ExtResource("weather")
+day = NodePath("../DayCycle")
+
+[node name="SkyCity" parent="World" node_paths=PackedStringArray("day") instance=ExtResource("sky_city")]
 day = NodePath("../DayCycle")
 
 [node name="Torch1" parent="World" instance=ExtResource("36")]

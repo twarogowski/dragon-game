@@ -23,7 +23,10 @@ const WAY: PackedVector2Array = [
 ]
 const STOPS: PackedInt32Array = [0, 1, 3, 5, 7, 9]
 
+@export var day: DayCycle
+
 var layout := SkyLayout.new()
+var furniture := SkyFurniture.new(self)
 var route := SkyRoute.new(WAY, STOPS)
 ## O ile miasto przesunęło się w ostatnim kroku.
 var drift: Vector3 = Vector3.ZERO
@@ -39,9 +42,12 @@ func _init() -> void:
 	add_to_group("sky_city")
 
 
-func _ready() -> void:
-	global_position = route.place() + Vector3.UP * HEIGHT
-	SkyBuilder.new(layout, self).build()
+## Mieszkańcy są gotowi przed miastem, więc platformy i domy muszą stanąć jeszcze wcześniej.
+func _enter_tree() -> void:
+	if furniture.blocks.is_empty():
+		global_position = route.place() + Vector3.UP * HEIGHT
+		SkyBuilder.new(layout, self).build()
+		furniture.build(day)
 
 
 func _physics_process(delta: float) -> void:

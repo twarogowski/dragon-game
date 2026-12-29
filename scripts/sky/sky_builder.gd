@@ -1,13 +1,13 @@
 class_name SkyBuilder
 extends RefCounted
 ## Buduje platformy, schody, mosty i poręcze miasta: wygląd i kolizję.
-## Wszystkie kolizje należą do jednego ciała, bo tylko wtedy miasto wiezie tych, którzy na nim stoją.
+## Kolizje należą do jednego ciała, bo tylko wtedy miasto wiezie tych, którzy na nim stoją.
 
 const BOARD := 0.85
 const THICK := 0.22
 const RAIL := 0.95
 const POST_GAP := 2.3
-const ROPE := Color("7a5b3a")
+const RAIL_SIGHT := 280.0  # dalej cienkie liny tylko by migotały
 
 var _layout: SkyLayout
 var _body: AnimatableBody3D
@@ -46,8 +46,10 @@ func _build_deck(deck: SkyLayout.Deck) -> void:
 		var lift := _rng.randf_range(-0.025, 0.0)
 		wood.beam(&"plank", _flat(from, top + lift), _flat(to, top + lift), BOARD * 0.97, THICK)
 	_build_frame(deck, wood, across)
-	_build_rail(deck, wood)
 	_add_view(wood)
+	var rail := PlankMesh.new("rail " + deck.id)
+	_build_rail(deck, rail)
+	_add_view(rail, RAIL_SIGHT)
 	var points := PackedVector3Array()
 	for spot in deck.outline:
 		points.append(_flat(spot, deck.at.y))
@@ -85,7 +87,11 @@ func _build_frame(deck: SkyLayout.Deck, wood: PlankMesh, across: Vector2) -> voi
 		var span := _span(deck, line, across)
 		if span.x < span.y:
 			wood.beam(
-				&"wood", _flat(line + across * span.x, low), _flat(line + across * span.y, low), 0.45, 0.5
+				&"wood",
+				_flat(line + across * span.x, low),
+				_flat(line + across * span.y, low),
+				0.45,
+				0.5
 			)
 	var root := deck.at + Vector3.DOWN * (deck.radius * 0.34 + 1.0)
 	var count := deck.outline.size()
@@ -191,17 +197,13 @@ func _add_ramp(from: Vector3, to: Vector3, width: float, thick: float, top: floa
 	_add_shape(box, Transform3D(turn, (from + to) / 2 + turn.y * (top - thick / 2)))
 
 
-func _add_view(wood: PlankMesh) -> void:
+func _add_view(wood: PlankMesh, sight: float = 0.0) -> void:
 	var view := wood.build()
-	Prop.paint_model(_wrap(view), Color.WHITE)
-
-
-func _wrap(view: MeshInstance3D) -> Node3D:
+	view.visibility_range_end = sight
 	var root := Node3D.new()
 	root.add_child(view)
 	_body.add_child(root)
-	view.owner = null
-	return root
+	Prop.paint_model(root, Color.WHITE)
 
 
 func _add_shape(shape: Shape3D, place: Transform3D) -> void:

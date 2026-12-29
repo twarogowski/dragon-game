@@ -2,6 +2,9 @@ class_name PlankMesh
 extends RefCounted
 ## Zbija jedną siatkę z desek, belek i lin. Każda deska ma trochę inny odcień.
 
+## Odcień drewna: zwietrzałe deski są jaśniejsze i mniej rude.
+var tint := Color(0.86, 0.9, 0.98)
+
 var _tools: Dictionary[StringName, SurfaceTool] = {}
 var _rng := RandomNumberGenerator.new()
 
@@ -26,10 +29,10 @@ func box(slot: StringName, middle: Vector3, edges: Basis) -> void:
 	var tool := _tool(slot)
 	var shade := _rng.randf_range(0.72, 1.0)
 	var warm := _rng.randf_range(-0.05, 0.05)
-	var shift := Vector2(_rng.randf(), _rng.randf())
+	var shift := Vector2(_rng.randi_range(0, 6) / 7.0, _rng.randf())  # tekstura ma siedem desek
 	for axis in 3:
-		for sign: float in [-1.0, 1.0]:
-			var out := edges[axis] * sign * 0.5
+		for way: float in [-1.0, 1.0]:
+			var out := edges[axis] * way * 0.5
 			# Dłuższy bok ściany idzie wzdłuż słojów tekstury.
 			var one := edges[(axis + 1) % 3]
 			var two := edges[(axis + 2) % 3]
@@ -40,14 +43,19 @@ func box(slot: StringName, middle: Vector3, edges: Basis) -> void:
 			if one.cross(two).dot(out) > 0.0:
 				two = -two
 			var light := shade * (1.0 if out.y > 0.0 else 0.72)
-			tool.set_color(Color(light * (1.0 + warm), light, light * (1.0 - warm)))
+			tool.set_color(Color(light * (1.0 + warm), light, light * (1.0 - warm)) * tint)
 			tool.set_normal(out.normalized())
 			var corners: Array[Vector2] = [
-				Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)
+				Vector2(-1, -1),
+				Vector2(1, -1),
+				Vector2(1, 1),
+				Vector2(-1, -1),
+				Vector2(1, 1),
+				Vector2(-1, 1)
 			]
 			for corner in corners:
-				var size := Vector2(one.length(), two.length())
-				tool.set_uv((corner * size / 4.0) + shift)
+				var spot := Vector2(corner.y * two.length(), corner.x * one.length())
+				tool.set_uv(spot / 6.0 + shift)
 				tool.add_vertex(middle + out + one * corner.x * 0.5 + two * corner.y * 0.5)
 
 
