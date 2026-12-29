@@ -16,6 +16,7 @@ Tu trafia wszystko, co mogłoby się kiedyś znaleźć w grze. Wpis do niczego n
 | P-004 | Windy, zjazdy na linach, mały balon i quest burmistrza w powietrznym mieście | Wybrany: T-044 |
 | P-005 | Bardziej różnorodne domy w powietrznym mieście | Pomysł |
 | P-006 | Magiczne questy od czarodziejów | Pomysł |
+| P-023 | Małe latające łódki: kadłub pod poziomym, podłużnym balonem. Cumują do powietrznego miasta. Można je połączyć z małym balonem z P-004 | Pomysł |
 
 ## Morze
 
@@ -37,9 +38,10 @@ Tu trafia wszystko, co mogłoby się kiedyś znaleźć w grze. Wpis do niczego n
 | ID | Pomysł | Status |
 |---|---|---|
 | P-012 | Drzewko umiejętności jeźdźca i smoka | Pomysł |
-| P-013 | Surowce, wytwarzanie przedmiotów i budowanie | Pomysł |
+| P-013 | Wytwarzanie: zbieranie surowców, miejsce na nie w plecaku gracza, umiejętności rzemieślnicze, tworzenie nowych substancji i narzędzi | Pomysł |
 | P-014 | Inne waluty oprócz złotych monet | Pomysł |
-| P-015 | Oswajanie dzikich zwierząt | Odrzucony na razie: oswajamy tylko smoki |
+| P-015 | Udomowianie zwierząt. Wcześniej odłożone (wilk i lis miały zostać dzikie), do ustalenia, które gatunki | Pomysł |
+| P-024 | Budowa domów: gracz wybiera miejsce i rodzaj domu. Surowce może dawać P-013 | Pomysł |
 
 ## Wygoda, obraz i dźwięk
 
