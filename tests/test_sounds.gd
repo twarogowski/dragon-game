@@ -204,6 +204,8 @@ func test_steps_follow_the_ground() -> void:
 	check(voice.ground_sound() == &"step_snow", "śnieg brzmi jak %s" % voice.ground_sound())
 	rider.global_position.y = -0.5
 	check(voice.ground_sound() == &"step_water", "woda brzmi jak %s" % voice.ground_sound())
+	rider.global_position = SkyCity.of(tree).global_position + Vector3(4, 0.1, 6)
+	check(voice.ground_sound() == &"step_wood", "deski brzmią jak %s" % voice.ground_sound())
 	await _stop()
 
 

@@ -74,3 +74,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Budowa trochę zmienia lot: duży smok jest silniejszy i wolniejszy, a mały szybki i zwinny.
 - Dwie nowe moce: trujący gaz spowalnia i wywołuje kaszel, a hipnoza każe mieszkańcom tańczyć i na chwilę zamienia drugiemu graczowi lewo z prawem.
 - Jeździec, którego smok nie zieje ogniem, zapala znicze ręcznie po wylądowaniu.
+- Podniebna Przystań: drewniane miasto pod pięcioma balonami, które krąży między wyspami i zatrzymuje się przy każdej. Ma rynek, osiedle, taras burmistrza, wieżę i przystań z lądowiskami, a każda platforma ma własne deski.
+- Podniebni żeglarze: 13 mieszkańców w pilotkach i goglach, którzy chodzą po schodach i mostach, oraz sklep Kapitanki Zefiry z czapką pilota i peleryną wiatru.
+- Smok ratownik: kto spadnie z miasta, tego oswojony smok łapie w locie. Bez oswojonego smoka wiatr odnosi gracza na platformę.
+- Przywołany do miasta smok ląduje na pomoście. Miasto ma znaczek na mapce, strzałkę w locie i zapisuje się razem z grą.
+- Kroki po drewnie.
+- Płynniejsze wioski: dalekie postacie rysują się jednym materiałem zamiast jedenastu, a wyglądają tak samo.

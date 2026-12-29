@@ -60,8 +60,7 @@ func setup(home: Village, index: int) -> void:
 	model = view as RiderModel
 	add_child(model)
 	look.apply_to(model)
-	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		part.visibility_range_end = 150.0
+	FarBody.add_to(model)
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.35
 	capsule.height = 1.7 * model.scale.y

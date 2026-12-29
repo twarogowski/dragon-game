@@ -63,7 +63,6 @@ func _go_down(from: Vector3, way: Vector3, length: float, ground: Callable, fast
 	set_key(KEY_W, false)
 	set_key(KEY_F, false)
 	await steps(5)
-	print("      ukryty %d/%d klatek, skok kamery %.2f m" % [hidden, all, jerk])
 	return "" if hidden == 0 and all < 600 and jerk < 0.35 else "%d/%d, %.2f" % [hidden, all, jerk]
 
 

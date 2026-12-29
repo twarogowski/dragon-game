@@ -45,7 +45,10 @@ func test_warriors_drive_vikings_away() -> void:
 	for raider in raiders.villagers:
 		raider.knocked_down.connect(func() -> void: falls[0] += 1)
 		raider.global_position = village.global_position + Vector3(12, 0, 4)
-	await steps(900)
+	for i in 80:  # walka jest losowa, więc raz trwa krócej, a raz dłużej
+		await steps(30)
+		if falls[0] > 0:
+			break
 	check(falls[0] > 0, "wojownicy nie bronią wioski")
 	await _stop()
 

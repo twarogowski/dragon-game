@@ -28,6 +28,9 @@ func ground_sound() -> StringName:
 	var spot := rider.global_position
 	if rider.fighter.active:
 		return rider.fighter.step_sound
+	var city := SkyCity.of(get_tree())
+	if city and city.carries(spot):
+		return &"step_wood"
 	if spot.y < 0.1:
 		return &"step_water"
 	for isle: Island in get_tree().get_nodes_in_group("island"):

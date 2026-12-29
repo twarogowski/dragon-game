@@ -2,8 +2,6 @@ class_name SkyCity
 extends AnimatableBody3D
 ## Powietrzne miasto pod balonami. Płynie po pętli obok wysp i wiezie wszystko, co na nim stoi.
 
-signal visited
-
 const HEIGHT := 95.0  # rynek nad morzem
 const REACH := 95.0  # tyle metrów od rynku kończy się miasto
 const TITLE := "Podniebna Przystań"
@@ -30,16 +28,15 @@ var furniture := SkyFurniture.new(self)
 var route := SkyRoute.new(WAY, STOPS)
 ## O ile miasto przesunęło się w ostatnim kroku.
 var drift: Vector3 = Vector3.ZERO
-var is_known: bool = false:
-	set(value):
-		if value and not is_known:
-			is_known = true
-			visited.emit()
+## Ktoś już tu był, więc miasto widać na mapie z każdej odległości.
+var is_known: bool = false
+var rescue := SkyRescue.new()
 
 
 func _init() -> void:
 	sync_to_physics = false
 	add_to_group("sky_city")
+	add_child(rescue)
 
 
 ## Mieszkańcy są gotowi przed miastem, więc platformy i domy muszą stanąć jeszcze wcześniej.
@@ -55,6 +52,21 @@ func _physics_process(delta: float) -> void:
 	route.advance(delta)
 	global_position = route.place() + Vector3.UP * HEIGHT
 	drift = global_position - before
+
+
+func discover() -> void:
+	is_known = true
+
+
+func to_save() -> Dictionary:
+	return {"route": route.to_save(), "known": is_known}
+
+
+func restore(data: Dictionary) -> void:
+	route.restore(data.get("route", []))
+	is_known = bool(data.get("known", false))
+	global_position = route.place() + Vector3.UP * HEIGHT
+	reset_physics_interpolation()
 
 
 ## Miasto w tym świecie albo null, na przykład w testach samych komnat.

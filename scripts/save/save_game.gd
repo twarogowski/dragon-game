@@ -86,7 +86,9 @@ func _collect() -> Dictionary:
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if island.discovered:
 			islands.append(island.name)
+	var city := SkyCity.of(get_tree())
 	return {
+		"city": city.to_save() if city else {},
 		"hour": day.hour,
 		"quests": quests.to_save(),
 		"torches": torches,
@@ -120,6 +122,9 @@ func _collect_player(id: int) -> Dictionary:
 func _restore(data: Dictionary) -> void:
 	player_count = clampi(int(data.get("player_count", 2)), 1, 2)
 	day.hour = float(data.get("hour", day.hour))
+	var city := SkyCity.of(get_tree())
+	if city:  # przed graczami, bo ktoś mógł na nim stać
+		city.restore(data.get("city", {}))
 	quests.restore(data.get("quests", {}))
 	for torch: Torch in get_tree().get_nodes_in_group("torch"):
 		if String(torch.name) in data.get("torches", []):
@@ -190,9 +195,14 @@ func _rider(id: int) -> Rider:
 	return world.get_node("Rider%d" % id)
 
 
-## Miejsce i kierunek: x, y, z oraz obrót.
+## Miejsce i kierunek: x, y, z oraz obrót. Kto stoi na płynącym mieście, ma też piątą liczbę,
+## a jego miejsce liczy się od środka rynku.
 func _place_of(body: Node3D) -> Array[float]:
 	var spot := body.global_position
+	var city := SkyCity.of(get_tree())
+	if city and city.carries(spot):
+		spot -= city.global_position
+		return [spot.x, spot.y, spot.z, body.global_rotation.y, 1.0]
 	return [spot.x, spot.y, spot.z, body.global_rotation.y]
 
 
@@ -205,9 +215,12 @@ func _rider_place(rider: Rider) -> Array[float]:
 
 
 func _put_at(body: Node3D, place: Array) -> void:
-	if place.size() != 4:
+	if place.size() not in [4, 5]:
 		return
 	var spot := Vector3(place[0], place[1], place[2])
+	var city := SkyCity.of(get_tree())
+	if place.size() == 5 and city:
+		spot += city.global_position + Vector3.UP * 0.1
 	# Teren mógł się zmienić w nowej wersji gry, a nikt nie może utknąć pod ziemią.
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if island.contains(spot):
