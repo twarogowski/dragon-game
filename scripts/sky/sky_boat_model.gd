@@ -43,6 +43,14 @@ func muzzle() -> Vector3:
 	return _cannon.to_global(Vector3(0, 0, -0.85))
 
 
+## Obraca lufę tam, dokąd poleci kula.
+func point_cannon(way: Vector3) -> void:
+	var local := boat.global_basis.inverse() * way
+	_cannon.rotation.y = clampf(atan2(-local.x, -local.z), -0.6, 0.6)
+	var flat := Vector2(local.x, local.z).length()
+	_cannon.rotation.x = clampf(atan2(local.y, flat), -0.5, 0.5)
+
+
 func recoil() -> void:
 	_kick = 1.0
 

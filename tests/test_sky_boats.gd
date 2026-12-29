@@ -206,3 +206,102 @@ func test_ship_far_below_is_not_in_reach() -> void:
 	await _launch_at(ship.global_position + Vector3(0, 40, 0))
 	check(rider.sailor.ship_nearby() == null, "z wysoka można wejść na statek")
 	await _stop()
+
+
+## Stawia łódkę 45 m od piratów, dziobem w ich stronę.
+func _face_pirates() -> Ship:
+	var pirates := Fleet.of(tree).find(&"pirate")
+	await _launch_at(pirates.global_position + Vector3(0, 32, 45))
+	return pirates
+
+
+func test_three_shots_chase_the_pirates_away() -> void:
+	await _start()
+	var pirates := await _face_pirates()
+	await steps(10)
+	check(boat.cannon.target == pirates, "działko nie widzi piratów")
+	set_key(KEY_F, true)
+	for i in 60:
+		await steps(10)
+		if pirates.raid.mood == Raid.Mood.FLEE:
+			break
+	set_key(KEY_F, false)
+	check(pirates.raid.mood == Raid.Mood.FLEE, "piraci mają trafień: %d" % pirates.raid.hits)
+	check(not tree.get_nodes_in_group("floating_chest").is_empty(), "piraci nie zostawili skrzyni")
+	await _stop()
+
+
+func test_only_the_passenger_shoots_when_two_fly() -> void:
+	await _start()
+	await _launch_at(Vector3(480, 40, 480))
+	friend.sailor.board(boat)
+	var shots: Array[SkyShot] = []
+	boat.cannon.fired.connect(func(shot: SkyShot) -> void: shots.append(shot))
+	await _tap(KEY_F)
+	check(shots.is_empty(), "strzelił sternik, choć ma pasażera")
+	set_key(KEY_P, true)
+	await steps(150)
+	set_key(KEY_P, false)
+	check(shots.size() == 2, "strzałów w 2,5 sekundy: %d" % shots.size())
+	await _stop()
+
+
+func test_ball_falls_where_the_sight_shows() -> void:
+	await _start()
+	await _launch_at(Vector3(480, 30, 480))
+	await steps(15)
+	var shown := boat.cannon.aim
+	var fell: Array[Vector3] = []
+	boat.cannon.shoot(rider)
+	for shot: Node in main.get_node("World").get_children():
+		if shot is SkyShot:
+			(shot as SkyShot).landed.connect(func(spot: Vector3) -> void: fell.append(spot))
+	await steps(300)
+	check(fell.size() == 1, "kula nie spadła")
+	if fell.size() == 1:
+		check(
+			fell[0].distance_to(shown) < 4.0, "o %.1f m od celownika" % fell[0].distance_to(shown)
+		)
+	await _stop()
+
+
+func test_hit_friend_only_slows_down() -> void:
+	await _start()
+	friend.profile.bag.coins = 50
+	await _launch_at(Vector3(480, 40, 480))
+	var other: SkyBoat = main.get_node("World/SkyBoat2")
+	friend.sailor.board(other)
+	other.global_position = Vector3(480, 44, 450)
+	other.speed = 6.0
+	await steps(10)
+	check(boat.cannon.target == other, "działko nie widzi drugiej łódki")
+	boat.cannon.shoot(rider)
+	var slowest := other.speed
+	var rocked := false
+	for i in 60:
+		await steps(1)
+		slowest = minf(slowest, other.speed)
+		rocked = rocked or other.model._jolt > 0.0
+	check(rocked, "trafiona łódka się nie kołysze")
+	check(friend.profile.bag.coins == 50, "drugi gracz stracił monety")
+	check(friend.sailor.boat == other, "drugi gracz wypadł")
+	await _stop()
+
+
+func test_friendly_ship_ignores_the_ball() -> void:
+	await _start()
+	var trader := Fleet.of(tree).find(&"fishing")
+	await _launch_at(trader.global_position + Vector3(0, 25, 45))
+	await steps(10)
+	check(boat.cannon.target != trader, "działko celuje w przyjazny statek")
+	await _stop()
+
+
+func test_pirates_shoot_only_at_low_airships() -> void:
+	await _start()
+	var pirates := await _face_pirates()
+	check(not pirates.raid._is_fair(rider, Raid.SIGHT), "piraci gonią łódkę lecącą wysoko")
+	boat.global_position.y = 15.0
+	await steps(3)
+	check(pirates.raid._is_fair(rider, Raid.SIGHT), "piraci nie widzą łódki lecącej nisko")
+	await _stop()

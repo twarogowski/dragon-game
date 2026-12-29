@@ -29,6 +29,7 @@ var lift: float = 0.0
 var is_landed: bool = false
 ## Stoi na swoim miejscu przy pirsie.
 var is_moored: bool = true
+var cannon: SkyCannon
 
 var _city: SkyCity
 var _vertical: float = 0.0
@@ -61,6 +62,8 @@ func _make_model() -> BoatModel:
 
 func _equip() -> void:
 	add_child(SkyBoatVoice.new(self))
+	cannon = SkyCannon.new(self)
+	add_child(cannon)
 	_add_box(Vector3(1.8, 0.9, 5.0), Vector3(0, 0.15, 0))
 	var pill := CapsuleShape3D.new()
 	pill.radius = 1.3
@@ -74,6 +77,10 @@ func _equip() -> void:
 
 func _seat_spots() -> Array[Vector3]:
 	return [Vector3(0, -0.4, 1.3), Vector3(0, -0.4, -0.55)]
+
+
+func flyer() -> SkyBoatModel:
+	return model as SkyBoatModel
 
 
 func title() -> String:

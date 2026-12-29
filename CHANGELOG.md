@@ -88,6 +88,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Piraci gonią łódki i nisko lecące smoki i strzelają z armat. Cel widać wcześniej na wodzie, więc można uciec. Trafienie zabiera do 10 monet, ale nie zatapia łódki.
 - Trzy trafienia mocą smoka i piraci uciekają, a na wodzie zostaje skrzynia z monetami dla każdego gracza. Obcych na pokładzie wyrzucają za burtę.
 - Statki na mapce i w zapisie gry, mewy nad kutrem oraz dźwięki armat i żagli.
+- Cztery latające łódki pod kolorowymi balonami cumują przy pirsach powietrznego miasta. Są za darmo, mieszczą jedną albo dwie osoby, latają po całym świecie i lądują na ziemi, plaży i wodzie. Pusta łódka sama wraca na przystań.
+- Działko na dziobie latającej łódki z celownikiem. Strzela pasażer, a gdy leci jedna osoba, sternik. Trzy trafienia przeganiają piratów, a drugiego gracza kula tylko spowalnia.
 - Łowienie ryb ze stojącej łódki: klawisz biegu zarzuca wędkę, a gdy spławik zanurkuje, wyciąga rybę. Czasem trafia się olbrzym albo stary but.
 - Na morzu pływają skrzynie z monetami i eliksirami. Zawartość dostaje każdy gracz.
 - Butelki z mapą: po wyłowieniu na mapce pojawia się krzyżyk, a na plaży czeka skarb do wykopania z monetami i rzeczą do noszenia. Mapa zostaje w zapisie gry.

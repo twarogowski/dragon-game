@@ -430,11 +430,12 @@ func _show_wind(boat: Boat) -> void:
 
 func _airship_help() -> String:
 	if rider.sailor.boat.crew[0] != rider:
-		return "Jesteś pasażerem latającej łódki"
-	return (
+		return "Jesteś pasażerem\n%s  strzał z działka" % run_key
+	var text := (
 		"%s  leć / wstecz\n%s %s  ster\n%s  w górę\n%s  w dół"
 		% [up_down_keys, left_key, right_key, jump_key, cast_key]
 	)
+	return text if rider.sailor.boat.crew.size() > 1 else text + "\n%s  strzał z działka" % run_key
 
 
 func _climb_text() -> String:
