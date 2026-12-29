@@ -137,6 +137,35 @@ def hat_dwarf(p):
         p.ball((0.186 * s, 0.03, 0.245), 0.028, "paint")
 
 
+def hat_pirate(p):
+    """Kapelusz kapitana: rondo wywinięte w trzy rogi, złoty brzeg i czaszka."""
+    p.tube([(0, 0, 0.25, 0.185, 0.19), (0, 0, 0.36, 0.165, 0.17), (0, 0, 0.42, 0.02, 0.02)], sides=12, steps=1, mat="cloth", around=1)
+    rim = []
+    for k in range(19):
+        a = 2 * pi * k / 18
+        fold = 0.5 - 0.5 * cos(3 * a)  # 0 przy rogach, 1 przy wywiniętych bokach
+        r = 0.4 - 0.15 * fold
+        rim.append((r * sin(a), r * cos(a), 0.27 + 0.16 * fold))
+    base = len(p.verts)
+    for x, y, z in rim[:-1]:
+        inner = Vector((x, y, 0)).normalized() * 0.18
+        p.verts += [Vector((inner.x, inner.y, 0.26)), Vector((x, y, z))]
+    for k in range(18):
+        a, b = base + k * 2, base + (k + 1) % 18 * 2
+        for ids in ([a, a + 1, b + 1, b], [b, b + 1, a + 1, a]):
+            p.face(ids, [(0, 0), (0, 0.2), (0.2, 0.2), (0.2, 0)], "cloth")
+    p.tube([(*v, 0.013, 0.013) for v in rim], sides=4, steps=1, mat="thatch", around=1)
+    p.ball((0, 0.2, 0.34), 0.045, "bone")
+
+
+def hat_bandana(p):
+    """Chusta zawiązana z tyłu głowy."""
+    p.tube([(0, 0, 0.215, 0.18, 0.186), (0, 0, 0.29, 0.178, 0.184), (0, 0, 0.375, 0.12, 0.125), (0, 0, 0.405, 0.015, 0.015)], sides=12, steps=1, mat="cloth", around=1)
+    p.ball((0, -0.19, 0.24), 0.035, "cloth")
+    for s in (-1, 1):
+        p.tube([(0.01 * s, -0.2, 0.24, 0.03, 0.01), (0.05 * s, -0.25, 0.14, 0.035, 0.008), (0.07 * s, -0.24, 0.05, 0.01, 0.005)], sides=4, steps=1, mat="cloth", around=1)
+
+
 def amulet(p):
     cord = []
     for k in range(17):
@@ -180,5 +209,5 @@ def dragon_helmet(p):
 
 for name in ("stall", "wizardtower"):
     make(name, globals()[name], wobble=True)
-for name in ("hat_wizard", "hat_straw", "hat_helmet", "hat_elf", "hat_dwarf", "amulet", "dragon_saddle", "dragon_armor", "dragon_helmet"):
+for name in ("hat_wizard", "hat_straw", "hat_helmet", "hat_elf", "hat_dwarf", "hat_pirate", "hat_bandana", "amulet", "dragon_saddle", "dragon_armor", "dragon_helmet"):
     make(name, globals()[name])

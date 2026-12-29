@@ -2,6 +2,36 @@
 
 [ext_resource type="Script" path="res://scripts/sea/ship_kind.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/catamaran.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/sea/crew_post.gd" id="post"]
+[ext_resource type="PackedScene" path="res://assets/models/islander_man.glb" id="islander_man"]
+[ext_resource type="Resource" path="res://resources/people/islander_1.tres" id="islander_1"]
+[ext_resource type="PackedScene" path="res://assets/models/islander_woman.glb" id="islander_woman"]
+[ext_resource type="Resource" path="res://resources/people/islander_2.tres" id="islander_2"]
+[ext_resource type="Resource" path="res://resources/people/islander_5.tres" id="islander_5"]
+
+[sub_resource type="Resource" id="crew_0"]
+script = ExtResource("post")
+model = ExtResource("islander_man")
+look = ExtResource("islander_1")
+spot = Vector3(0, 1.2, 2.5)
+turn = 0.0
+job = &"steer"
+
+[sub_resource type="Resource" id="crew_1"]
+script = ExtResource("post")
+model = ExtResource("islander_woman")
+look = ExtResource("islander_2")
+spot = Vector3(-1.6, 1.2, -0.3)
+turn = 150.0
+job = &"dance"
+
+[sub_resource type="Resource" id="crew_2"]
+script = ExtResource("post")
+model = ExtResource("islander_man")
+look = ExtResource("islander_5")
+spot = Vector3(1.7, 1.2, -1.35)
+turn = 0.0
+job = &"talk"
 
 [resource]
 script = ExtResource("1")
@@ -16,3 +46,7 @@ turn = 18.0
 course = 0
 island = &"VolcanoIsland"
 pause = 12.0
+crew = Array[ExtResource("post")]([SubResource("crew_0"), SubResource("crew_1"), SubResource("crew_2")])
+greetings = PackedStringArray("Aloha! Zatańcz z nami!", "Witaj, morski wędrowcze!", "Częstuj się owocami!")
+hails = PackedStringArray("Aloha! Piękne fale dzisiaj!", "Podpłyń, zagramy ci na bębnie!")
+chatter = PackedStringArray("♪ Morze niesie, bęben gra! ♪", "Gwiazdy pokażą nam drogę do domu.", "Czujesz ten wiatr? Będzie dobry dzień.")

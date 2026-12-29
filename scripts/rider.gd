@@ -95,6 +95,8 @@ func _physics_process(delta: float) -> void:
 		var portal := PortalNetwork.beside(self)
 		if can_dismount():
 			dismount()
+		elif sailor.ship_nearby():
+			sailor.climb(sailor.ship_nearby())
 		elif sailor.boat:
 			sailor.step_out()
 		elif thing:
@@ -167,7 +169,10 @@ func call_dragon() -> void:
 		return
 	var heard := dragon.taming.is_tame()
 	if heard:
-		dragon.autopilot.call_to(self)
+		if Ship.under(get_tree(), global_position):
+			dragon.autopilot.catch(self, null)  # porywa z pokładu, bo statek płynie dalej
+		else:
+			dragon.autopilot.call_to(self)
 	whistled.emit(heard)
 
 

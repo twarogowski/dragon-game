@@ -394,7 +394,13 @@ func _show_wind(boat: Boat) -> void:
 	_power.modulate = Color("bfe6ff")
 
 
+func _climb_text() -> String:
+	return "%s  wejdź na pokład: %s" % [interact_key, rider.sailor.ship_nearby().kind.title]
+
+
 func _boat_text() -> String:
+	if rider.sailor.ship_nearby():
+		return _climb_text()
 	if rider.sailor.can_land():
 		return "%s  wysiądź" % interact_key
 	if rider.can_mount():
@@ -450,6 +456,8 @@ func _prompt_text() -> String:
 		return _place_text()
 	if rider.sailor.boat:
 		return _boat_text()
+	if rider.sailor.ship_nearby():
+		return _climb_text()
 	if rider.sailor.is_carried:
 		return "Tu jest za głęboko! Prąd zanosi cię do brzegu."
 	if rider.shop_nearby():

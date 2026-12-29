@@ -18,3 +18,15 @@ enum Course { AROUND, DOCKS, SEA }
 @export var island: StringName
 ## Ile sekund stoi w każdym punkcie trasy.
 @export var pause: float = 0.0
+@export_group("Załoga")
+@export var crew: Array[CrewPost] = []
+## Słowa do gościa na pokładzie.
+@export var greetings: PackedStringArray = []
+## Okrzyki do tych, którzy są w pobliżu.
+@export var hails: PackedStringArray = []
+## Rozmowy, gdy nikogo nie ma blisko.
+@export var chatter: PackedStringArray = []
+## Piraci: nie zwalniają przed łódkami i nie zapraszają na pokład.
+@export var is_hostile: bool = false
+@export var trader: PackedScene
+@export var trader_spot: Vector3

@@ -2,6 +2,32 @@
 
 [ext_resource type="Script" path="res://scripts/sea/ship_kind.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/fishingship.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/sea/crew_post.gd" id="post"]
+[ext_resource type="PackedScene" path="res://assets/models/sailor.glb" id="sailor"]
+[ext_resource type="Resource" path="res://resources/people/sailor_4.tres" id="sailor_4"]
+[ext_resource type="PackedScene" path="res://assets/models/hat_straw.glb" id="hat_straw"]
+[ext_resource type="PackedScene" path="res://assets/models/islander_man.glb" id="islander_man"]
+[ext_resource type="Resource" path="res://resources/people/islander_3.tres" id="islander_3"]
+
+[sub_resource type="Resource" id="crew_0"]
+script = ExtResource("post")
+model = ExtResource("sailor")
+look = ExtResource("sailor_4")
+hat = ExtResource("hat_straw")
+hat_color = Color(0.184, 0.329, 0.478, 1)
+spot = Vector3(1.0, 1.1, 0.15)
+turn = 0.0
+job = &"stand"
+
+[sub_resource type="Resource" id="crew_1"]
+script = ExtResource("post")
+model = ExtResource("islander_man")
+look = ExtResource("islander_3")
+hat = ExtResource("hat_straw")
+hat_color = Color(0.698, 0.165, 0.149, 1)
+spot = Vector3(-0.9, 1.1, 3.0)
+turn = 90.0
+job = &"talk"
 
 [resource]
 script = ExtResource("1")
@@ -16,3 +42,7 @@ turn = 16.0
 course = 0
 island = &"Island"
 pause = 25.0
+crew = Array[ExtResource("post")]([SubResource("crew_0"), SubResource("crew_1")])
+greetings = PackedStringArray("Cicho, bo spłoszysz śledzie!", "Siadaj, tylko nie na rybach!")
+hails = PackedStringArray("Ahoj! Biorą dziś jak szalone!", "Nie płyń po sieciach!")
+chatter = PackedStringArray("Taaaka ryba była! Naprawdę!", "Mewa ukradła mi kanapkę. Znowu.", "Jeszcze jedna sieć i do domu.")

@@ -2,6 +2,64 @@
 
 [ext_resource type="Script" path="res://scripts/sea/ship_kind.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/pirateship.glb" id="2"]
+[ext_resource type="Script" path="res://scripts/sea/crew_post.gd" id="post"]
+[ext_resource type="PackedScene" path="res://assets/models/rider.glb" id="rider"]
+[ext_resource type="Resource" path="res://resources/people/pirate_captain.tres" id="pirate_captain"]
+[ext_resource type="PackedScene" path="res://assets/models/hat_pirate.glb" id="hat_pirate"]
+[ext_resource type="Resource" path="res://resources/people/pirate_1.tres" id="pirate_1"]
+[ext_resource type="PackedScene" path="res://assets/models/hat_bandana.glb" id="hat_bandana"]
+[ext_resource type="Resource" path="res://resources/people/pirate_2.tres" id="pirate_2"]
+[ext_resource type="Resource" path="res://resources/people/pirate_3.tres" id="pirate_3"]
+
+[sub_resource type="Resource" id="crew_0"]
+script = ExtResource("post")
+model = ExtResource("rider")
+look = ExtResource("pirate_captain")
+hat = ExtResource("hat_pirate")
+hat_color = Color(0.13, 0.12, 0.15, 1)
+spot = Vector3(0, 3.6, 9.15)
+turn = 0.0
+job = &"steer"
+
+[sub_resource type="Resource" id="crew_1"]
+script = ExtResource("post")
+model = ExtResource("rider")
+look = ExtResource("pirate_1")
+hat = ExtResource("hat_bandana")
+hat_color = Color(0.698, 0.165, 0.149, 1)
+spot = Vector3(-1.9, 2.0, 1.0)
+turn = 90.0
+job = &"stand"
+
+[sub_resource type="Resource" id="crew_2"]
+script = ExtResource("post")
+model = ExtResource("rider")
+look = ExtResource("pirate_2")
+hat = ExtResource("hat_bandana")
+hat_color = Color(0.184, 0.329, 0.478, 1)
+spot = Vector3(1.9, 2.0, -2.2)
+turn = -90.0
+job = &"stand"
+
+[sub_resource type="Resource" id="crew_3"]
+script = ExtResource("post")
+model = ExtResource("rider")
+look = ExtResource("pirate_3")
+hat = ExtResource("hat_bandana")
+hat_color = Color(0.698, 0.165, 0.149, 1)
+spot = Vector3(0.4, 2.8, -8.6)
+turn = 0.0
+job = &"stand"
+
+[sub_resource type="Resource" id="crew_4"]
+script = ExtResource("post")
+model = ExtResource("rider")
+look = ExtResource("pirate_1")
+hat = ExtResource("hat_bandana")
+hat_color = Color(0.13, 0.12, 0.15, 1)
+spot = Vector3(1.2, 2.0, 3.2)
+turn = 160.0
+job = &"dance"
 
 [resource]
 script = ExtResource("1")
@@ -16,3 +74,8 @@ turn = 13.0
 course = 2
 island = &""
 pause = 0.0
+crew = Array[ExtResource("post")]([SubResource("crew_0"), SubResource("crew_1"), SubResource("crew_2"), SubResource("crew_3"), SubResource("crew_4")])
+greetings = PackedStringArray("Kto wpuścił tu szczura lądowego?", "Za burtę z nim!", "Łapy precz od naszego skarbu!")
+hails = PackedStringArray("Arrr! Oddawaj złoto!", "Widzę łódkę! I widzę monety!", "Czarna Mewa nikogo nie przepuszcza!", "Podnieść żagle! Mamy gościa!")
+chatter = PackedStringArray("♪ Jo-ho-ho i beczka soku! ♪", "Kto zjadł moją papugę... to znaczy, kto ją widział?", "Kapitanie, mapa jest do góry nogami!", "Nudno. Kogo by tu obrabować?")
+is_hostile = true

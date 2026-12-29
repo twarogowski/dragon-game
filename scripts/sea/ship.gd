@@ -5,6 +5,10 @@ extends AnimatableBody3D
 const NEAR := 22.0  # tak blisko punktu trasy statek płynie już do następnego
 const PUSH := 0.6  # jak szybko rusza i hamuje
 const AWARE := 60.0  # z takiej odległości ustępuje innym
+const COURTESY := 1.6  # tak wolno płynie przyjazny statek, gdy obok jest łódka
+const WELCOME := 32.0
+const REACH := 4.5  # tyle od burty może być ten, kto wspina się na pokład
+const ROCK := 0.4  # duży statek kołysze się słabiej niż łódka
 const LIVELY := 320.0  # bliżej gracza niż tyle kołysze się na falach
 
 var kind: ShipKind
@@ -15,11 +19,16 @@ var rest: float = 0.0
 var steer: float = 0.0
 var is_lively: bool = false
 var model: ShipModel
+var crew: ShipCrew
+## Gracze, którzy są na pokładzie, pieszo albo na smoku.
+var guests: Array[Rider] = []
 ## Punkty trasy, odwiedzane w kółko.
 var stops: PackedVector3Array
 
 var _chart: SeaChart
 var _next: int = 1
+var _heading: float = 0.0
+var _tilt: Vector2 = Vector2.ZERO  # przechył do przodu i na bok
 var _way: PackedVector3Array
 var _sea: Sea
 
@@ -41,18 +50,22 @@ func _ready() -> void:
 	_sea = Sea.of(get_tree())
 	model = ShipModel.create(self)
 	add_child(model)
-	var box := BoxShape3D.new()
-	box.size = Vector3(kind.half_width * 1.8, 1.8, kind.length * 0.86)
+	crew = ShipCrew.new(self)
+	add_child(crew)
 	var shape := CollisionShape3D.new()
-	shape.shape = box
+	shape.shape = model.solid
 	add_child(shape)
+	_heading = rotation.y
 
 
 func _physics_process(delta: float) -> void:
 	is_lively = _rider_gap() < LIVELY
+	crew.wake(is_lively)
+	_count_guests()
+	var before := _heading
 	_sail(delta)
-	var wave := _swell() if is_lively else 0.0
-	global_position.y = lerpf(global_position.y, wave, 1.0 - exp(-2.0 * delta))
+	_ride_waves(delta)
+	_turn_guests(_heading - before)
 
 
 ## Płynie do następnego punktu trasy, a na postoju stoi.
@@ -76,6 +89,8 @@ func _sail(delta: float) -> void:
 			_arrive()
 		return
 	var goal := kind.speed
+	if _is_boat_near():
+		goal = COURTESY
 	if is_last and kind.pause > 0.0:
 		goal = minf(goal, sqrt(2.0 * PUSH * gap) + 0.4)
 	_head_for(_way[0], goal, delta)
@@ -89,17 +104,17 @@ func _arrive() -> void:
 ## Skręca w stronę punktu i płynie; w ostrym zakręcie zwalnia.
 func _head_for(point: Vector3, top: float, delta: float) -> void:
 	var to := point - global_position
-	var angle := angle_difference(global_rotation.y, atan2(-to.x, -to.z))
+	var angle := angle_difference(_heading, atan2(-to.x, -to.z))
 	angle += _give_way()
 	steer = clampf(angle * 2.0, -1.0, 1.0)
-	rotate_y(steer * deg_to_rad(kind.turn) * delta)
+	_heading += steer * deg_to_rad(kind.turn) * delta
 	var pace := lerpf(1.0, 0.25, clampf(absf(angle) / 1.2, 0.0, 1.0))
 	speed = move_toward(speed, top * pace, PUSH * delta * (1.0 if speed < top * pace else 2.5))
 	_glide(delta)
 
 
 func _glide(delta: float) -> void:
-	global_position += -global_basis.z * speed * delta
+	global_position += Vector3.FORWARD.rotated(Vector3.UP, _heading) * speed * delta
 
 
 ## Statki mijają się prawą stroną. Zwraca poprawkę kursu.
@@ -114,12 +129,107 @@ func _give_way() -> float:
 	return 0.0
 
 
-## Duży kadłub uśrednia fale, które ma pod sobą.
-func _swell() -> float:
-	var sum := 0.0
-	for z: float in [-0.35, 0.0, 0.35]:
-		sum += _sea.height(global_transform * Vector3(0, 0, z * kind.length))
-	return sum / 3.0
+## Statek, na którego pokładzie jest punkt, albo null.
+static func under(tree: SceneTree, point: Vector3) -> Ship:
+	for ship: Ship in tree.get_nodes_in_group("ship"):
+		if ship.carries(point):
+			return ship
+	return null
+
+
+## Statek, na który gracz może się wspiąć z łódki albo z wody.
+static func beside(rider: Rider) -> Ship:
+	for ship: Ship in rider.get_tree().get_nodes_in_group("ship"):
+		var local := ship.to_local(rider.global_position)
+		var side := absf(local.x) - ship.kind.half_width
+		if side < REACH and absf(local.z) < ship.kind.length * 0.5 + 1.0:
+			return ship
+	return null
+
+
+func carries(point: Vector3) -> bool:
+	var local := to_local(point)
+	return (
+		absf(local.x) < kind.half_width + 0.2
+		and absf(local.z) < kind.length * 0.5
+		and local.y > 0.2
+		and local.y < 9.0
+	)
+
+
+## Miejsce na pokładzie przy burcie, najbliżej punktu.
+func ladder_place(point: Vector3) -> Vector3:
+	var local := to_local(point)
+	var side := signf(local.x) if local.x != 0.0 else 1.0
+	var space := get_world_3d().direct_space_state
+	var middle := clampf(local.z, -kind.length * 0.2, kind.length * 0.2)
+	for step: float in [0.0, 1.2, -1.2, 2.4, -2.4, 3.6, -3.6]:
+		for wide: float in [0.62, 0.45]:
+			var spot := Vector3(side * kind.half_width * wide, 5.0, middle + step)
+			var ray := PhysicsRayQueryParameters3D.create(
+				to_global(spot), to_global(spot + Vector3.DOWN * 5.0), collision_layer
+			)
+			var hit := space.intersect_ray(ray)
+			if hit and hit.collider == self and hit.normal.y > 0.95:
+				var deck := to_local(hit.position).y
+				if deck < _lowest_deck() + 0.3:  # nie na skrzyni ani na armacie
+					return hit.position + Vector3.UP * 0.1
+	return Vector3.INF
+
+
+func _lowest_deck() -> float:
+	var low := INF
+	for post in kind.crew:
+		if post.job != &"row":
+			low = minf(low, post.spot.y)
+	return low
+
+
+func _count_guests() -> void:
+	guests.clear()
+	if not is_lively:
+		return
+	for rider: Rider in get_tree().get_nodes_in_group("rider"):
+		if rider.playing and rider.sailor.boat == null and carries(rider.global_position):
+			if rider.mount == null or not rider.mount.is_flying():
+				guests.append(rider)
+
+
+## Kto stoi na pokładzie, ten obraca się razem ze statkiem.
+func _turn_guests(angle: float) -> void:
+	for rider in guests:
+		var body: CharacterBody3D = rider.mount if rider.mount else rider
+		if body.is_on_floor():
+			body.rotate_y(angle)
+
+
+func _is_boat_near() -> bool:
+	if kind.is_hostile or not is_lively:
+		return false
+	for rider: Rider in get_tree().get_nodes_in_group("rider"):
+		if rider.playing and (rider.sailor.boat or rider.sailor.is_swimming):
+			if rider.global_position.distance_to(global_position) < WELCOME:
+				return true
+	return false
+
+
+## Cały statek, razem z pokładem, unosi się i przechyla na falach.
+func _ride_waves(delta: float) -> void:
+	var lift := 0.0
+	var tilt := Vector2.ZERO
+	if is_lively:
+		var here := Transform3D(Basis(Vector3.UP, _heading), global_position)
+		var far := kind.length * 0.38
+		var bow := _sea.height(here * Vector3(0, 0, -far))
+		var stern := _sea.height(here * Vector3(0, 0, far))
+		var port := _sea.height(here * Vector3(-kind.half_width, 0, 0))
+		var starboard := _sea.height(here * Vector3(kind.half_width, 0, 0))
+		lift = (bow + stern + port + starboard) / 4.0
+		tilt.x = atan2(bow - stern, far * 2.0) * ROCK
+		tilt.y = atan2(starboard - port, kind.half_width * 2.0) * ROCK + steer * 0.02
+	global_position.y = lerpf(global_position.y, lift, 1.0 - exp(-2.0 * delta))
+	_tilt = _tilt.lerp(tilt, 1.0 - exp(-2.0 * delta))
+	global_basis = Basis.from_euler(Vector3(_tilt.x, _heading, _tilt.y))
 
 
 func _flat_gap(point: Vector3) -> float:

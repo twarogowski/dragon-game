@@ -21,6 +21,8 @@ MODELS = Path(__file__).resolve().parents[2] / "assets" / "models"
 SLOTS = ["plank", "timber", "wood", "rope", "iron", "gold", "cloth", "canvas", "paint", "lid",
          "bone", "dark", "flame", "fish", "thatch"]
 
+STEP = 0.5  # głębokość stopnia; schody mają być łagodne, bo wchodzi po nich gracz
+
 
 def beam(p, a, b, r, mat="timber", end=None, sides=6):
     end = end or r
@@ -48,8 +50,8 @@ def stairs(p, x, y, z0, z1, way, count=5, half=0.55):
     """Schody w górę w stronę way (1: do dziobu, -1: do rufy), kończą się w miejscu y."""
     for i in range(count):
         z = z0 + (z1 - z0) * (i + 1) / count
-        at = y - way * (count - i) * 0.34
-        box(p, x - half, x + half, min(at, at + way * 0.36), max(at, at + way * 0.36), z - 0.12, z, "timber")
+        at = y - way * (count - i) * STEP
+        box(p, x - half, x + half, min(at, at + way * (STEP + 0.03)), max(at, at + way * (STEP + 0.03)), z - 0.12, z, "timber")
 
 
 def rail(p, hull, y0, y1, z, high=0.85, count=6):
@@ -203,6 +205,37 @@ def pennant(root, y, z, long=2.2, high=1.0, mat="cloth", bones=False):
     flag.build()
 
 
+class Solid:
+    """Prosta bryła, po której się chodzi. Gra bierze z niej tylko kolizję i jej nie rysuje."""
+
+    def __init__(self, root):
+        self.p = Part("Solid", root)
+
+    def sides(self, hull, shift=0.0):
+        for a, b in zip(hull.stations, hull.stations[1:]):
+            for s in (-1, 1):
+                quad(self.p, [(shift + s * a[1], a[0], -0.8), (shift + s * b[1], b[0], -0.8), (shift + s * b[1], b[0], b[3]), (shift + s * a[1], a[0], a[3])], "lid")
+        y, h, k, t = hull.stations[0]
+        quad(self.p, [(shift - h, y, -0.8), (shift + h, y, -0.8), (shift + h, y, t), (shift - h, y, t)], "lid")
+
+    def deck(self, hull, y0, y1, z):
+        deck(self.p, hull, y0, y1, z, 3)
+
+    def wall(self, hull, y, z0, z1):
+        w = hull.width(y)
+        quad(self.p, [(-w, y, z0), (w, y, z0), (w, y, z1), (-w, y, z1)], "lid")
+
+    def ramp(self, x, y, z0, z1, way, count=5, half=0.6):
+        low = y - way * count * STEP
+        quad(self.p, [(x - half, low, z0), (x + half, low, z0), (x + half, y, z1), (x - half, y, z1)], "lid")
+
+    def box(self, x0, x1, y0, y1, z0, z1):
+        box(self.p, x0, x1, y0, y1, z0, z1, "lid")
+
+    def mast(self, y, z, r=0.25):
+        self.box(-r, r, y - r, y + r, z, z + 4.5)
+
+
 def finish(p, hull=None, root=None, seed=3):
     natural(p, seed, small={"plank": 0.012}, shade=0.4)
     p.build()
@@ -224,7 +257,7 @@ def pirateship():
     for s in (-1, 1):
         stairs(p, s * 2.2, -5.4, 2.0, 3.6, -1)
         stairs(p, s * 1.7, 6.4, 2.0, 2.8, 1, 3)
-        for y in (-3.4, -0.6, 2.2):  # armaty
+        for y in (-1.7, 0.7, 3.1):  # armaty
             x = s * (hull.width(y) - 0.9)
             box(p, min(x, x + s * 0.7), max(x, x + s * 0.7), y - 0.32, y + 0.32, 2.0, 2.36, "timber")
             p.tube([(x - s * 0.1, y, 2.62, 0.2, 0.2), (x + s * 0.8, y, 2.64, 0.17, 0.17), (x + s * 1.75, y, 2.68, 0.13, 0.13), (x + s * 1.95, y, 2.69, 0.17, 0.17)], sides=8, steps=1, mat="iron")
@@ -263,11 +296,27 @@ def pirateship():
     for s in (-1, 1):
         p.cone((s * 0.25, 11.9, 4.6), (s * 0.75, 12.3, 5.2), 0.12, "bone", (s * 0.2, 0, -0.1))
         p.ball((s * 0.16, 12.28, 4.42), 0.1, "dark")
-    for x, y in ((-2.4, -4.4), (2.35, 4.6), (-1.75, 4.9)):
+    for x, y in ((-0.95, -4.9), (2.3, 4.55), (-2.4, 4.4)):
         barrel(p, x, y, 2.0)
-    crate(p, 1.3, 4.6, 2.0, 0.8)
-    box(p, -0.9, 0.9, 2.6, 4.2, 2.0, 2.16, "timber")  # luk ładowni
+    box(p, -0.9, 0.9, 1.9, 3.5, 2.0, 2.14, "timber")  # luk ładowni
     finish(p, seed=11)
+    walk = Solid(root)
+    walk.sides(hull)
+    walk.deck(hull, -5.4, 6.4, 2.0)
+    walk.deck(hull, -11.4, -5.4, 3.6)
+    walk.deck(hull, 6.4, 11.2, 2.8)
+    walk.wall(hull, -5.4, 2.0, 3.6)
+    walk.wall(hull, 6.4, 2.0, 2.8)
+    for s in (-1, 1):
+        walk.ramp(s * 2.2, -5.4, 2.0, 3.6, -1)
+        walk.ramp(s * 1.7, 6.4, 2.0, 2.8, 1, 3)
+        for y in (-1.7, 0.7, 3.1):
+            x = s * (hull.width(y) - 0.55)
+            walk.box(x - 0.5, x + 0.5, y - 0.3, y + 0.3, 2.0, 2.8)
+    for y, z in ((-7.4, 3.6), (0.4, 2.0), (6.0, 2.0)):
+        walk.mast(y, z)
+    walk.box(-0.4, 0.4, -9.0, -8.4, 3.6, 4.7)
+    walk.p.build()
     pennant(root, 0.4, 16.6, 2.6, 1.4, "cloth", True)
 
 
@@ -311,6 +360,20 @@ def merchantship():
         p.tube([(x, y, 1.9, 0.36, 0.36), (x, y, 2.2, 0.42, 0.42), (x, y, 2.52, 0.12, 0.12), (x, y, 2.66, 0.2, 0.2)], sides=7, steps=2, mat="canvas")
     p.ball((0, 13.2, 4.3), 0.38, "gold")
     finish(p, seed=12)
+    walk = Solid(root)
+    walk.sides(hull)
+    walk.deck(hull, -5.0, 12.4, 1.9)
+    walk.deck(hull, -12.2, -5.0, 3.4)
+    walk.wall(hull, -5.0, 1.9, 3.4)
+    for s in (-1, 1):
+        walk.ramp(s * 2.9, -5.0, 1.9, 3.4, -1)
+        walk.box(min(s * 2.2, s * 3.1), max(s * 2.2, s * 3.1), 6.3, 8.0, 1.9, 2.75)
+    walk.mast(0.8, 1.9)
+    walk.mast(7.6, 1.9)
+    walk.box(-1.1, 1.0, 2.5, 4.6, 1.9, 3.3)
+    walk.box(-1.1, 0.7, 8.7, 10.3, 1.9, 2.5)
+    walk.box(-0.4, 0.4, -9.8, -9.2, 3.4, 4.5)
+    walk.p.build()
     pennant(root, 0.8, 15.2, 2.8, 0.9)
 
 
@@ -355,11 +418,19 @@ def fishingship():
     barrel(p, 1.25, -4.2, 1.1, 0.3, 0.75)
     lantern(p, 0, 6.0, 2.6, 0.7)
     finish(p, seed=13)
+    walk = Solid(root)
+    walk.sides(hull)
+    walk.deck(hull, -6.2, 6.2, 1.1)
+    walk.box(-1.0, 1.0, 1.3, 3.1, 1.1, 3.1)
+    walk.box(0.7, 1.65, -4.5, -1.2, 1.1, 1.6)
+    walk.box(-0.2, 0.7, -5.6, -4.8, 1.1, 1.5)
+    walk.mast(0.6, 1.1, 0.18)
+    walk.p.build()
     pennant(root, 0.6, 8.9, 1.3, 0.5)
 
 
-def longship():
-    root = empty("Longship")
+def drakkar():
+    root = empty("Drakkar")
     p = Part("Hull", root)
     hull = Hull([(-9.0, 0.1, 1.0, 3.0), (-7.8, 0.85, 0.1, 1.95), (-5.0, 1.75, -0.45, 1.3), (0, 2.1, -0.6, 1.1),
                  (5.0, 1.75, -0.45, 1.3), (7.8, 0.85, 0.1, 1.95), (9.0, 0.1, 1.0, 3.0)], 0.1)
@@ -395,6 +466,11 @@ def longship():
     for x, y in ((0.0, -5.6), (0.5, -6.1), (-0.45, 5.6)):
         barrel(p, x, y, 0.5, 0.3, 0.7)
     finish(p, hull, root, 14)
+    walk = Solid(root)
+    walk.sides(hull)
+    walk.deck(hull, -7.4, 7.4, 0.5)
+    walk.mast(0.4, 0.5, 0.2)
+    walk.p.build()
     for s, name in ((-1, "OarsL"), (1, "OarsR")):  # cały rząd wioseł na jednej osi
         oars = Part(name, root, (s * 1.95, 0, 1.02))
         for i in range(5):
@@ -470,12 +546,19 @@ def catamaran():
     for s in (-1, 1):  # wiosła sterowe
         p.tube([(s * 2.3, -4.6, 1.8, 0.04, 0.04), (s * 2.35, -5.6, 0.3, 0.05, 0.05), (s * 2.38, -6.0, -0.4, 0.16, 0.03)], sides=6, steps=1, mat="timber")
     finish(p, seed=15)
+    walk = Solid(root)
+    for s in (-1, 1):
+        walk.sides(Hull([(-6.2, 0.06, 0.9, 1.0), (-2.0, 0.6, -0.5, 0.95), (2.0, 0.6, -0.5, 0.95), (6.4, 0.06, 1.1, 1.0)]), s * 2.3)
+    walk.box(-2.75, 2.75, -3.6, 3.6, 0.95, 1.2)
+    walk.mast(0.9, 1.2, 0.16)
+    walk.box(1.35, 2.05, 1.85, 2.55, 1.2, 1.95)
+    walk.p.build()
     pennant(root, 0.9, 6.5, 1.2, 0.3, "cloth")
 
 
 if __name__ == "__main__":
     wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    for build in (pirateship, merchantship, fishingship, longship, catamaran):
+    for build in (pirateship, merchantship, fishingship, drakkar, catamaran):
         if not wanted or build.__name__ in wanted:
             start(SLOTS)
             build()

@@ -1,15 +1,16 @@
 class_name ShipModel
 extends Node3D
-## Wygląd dużego statku: kołysanie, bandera, wiosła i piana. Z daleka jest jedną prostą bryłą.
+## Wygląd dużego statku: bandera, wiosła i piana. Z daleka jest jedną prostą bryłą.
 
 const NEAR := 170.0
 const FAR := 1300.0
-const ROCK := 0.45  # duży statek kołysze się słabiej niż łódka
 const TEXTURE_SHADE := 0.76  # średnia jasność tekstur, których z daleka nie ma
 
 static var _far_meshes: Dictionary[StringName, ArrayMesh] = {}
 
 var ship: Ship
+## Pokład, burty i maszty, po których się chodzi.
+var solid: ConcavePolygonShape3D
 
 var _flag: Node3D
 var _oars: Array[Node3D] = []
@@ -33,6 +34,10 @@ static func create(owner_ship: Ship) -> ShipModel:
 			"OarsL", "OarsR":
 				model._oars.append(part)
 				model._oar_places.append(part.position)
+			"Solid":
+				part.visible = false
+				model.solid = part.mesh.create_trimesh_shape()
+				model.solid.backface_collision = true
 			"Lid":
 				BoatModel.hide_water(part)
 			"Hull":
@@ -47,35 +52,24 @@ static func create(owner_ship: Ship) -> ShipModel:
 	return model
 
 
+## Faza ruchu wioseł, wspólna z wioślarzami.
+func stroke() -> float:
+	return _time * 1.7
+
+
 func _process(delta: float) -> void:
 	_wake.emitting = ship.is_lively and ship.speed > 1.5
 	if not ship.is_lively:
 		return
 	var sea := Sea.of(get_tree())
 	_time += delta * clampf(ship.speed / 4.0, 0.0, 1.0)
-	_ride_waves(sea, delta)
 	BoatModel.fly_flag(_flag, sea)
 	for i in _oars.size():
 		var side := -1.0 if i == 0 else 1.0
-		var phase := _time * 1.7
+		var phase := stroke()
 		# Rząd wioseł przesuwa się do tyłu w wodzie, a do przodu nad wodą.
 		_oars[i].position = _oar_places[i] + Vector3(0, 0, -cos(phase) * 0.45)
 		_oars[i].rotation.z = side * (0.08 + sin(phase) * 0.13)
-
-
-func _ride_waves(sea: Sea, delta: float) -> void:
-	var here := ship.global_transform
-	var far := ship.kind.length * 0.4
-	var wide := ship.kind.half_width
-	var bow := sea.height(here * Vector3(0, 0, -far))
-	var stern := sea.height(here * Vector3(0, 0, far))
-	var port := sea.height(here * Vector3(-wide, 0, 0))
-	var starboard := sea.height(here * Vector3(wide, 0, 0))
-	var pitch := atan2(bow - stern, far * 2.0) * ROCK
-	var roll := atan2(starboard - port, wide * 2.0) * ROCK + ship.steer * 0.03
-	var ease_out := 1.0 - exp(-2.5 * delta)
-	rotation.x = lerp_angle(rotation.x, pitch, ease_out)
-	rotation.z = lerp_angle(rotation.z, roll, ease_out)
 
 
 ## Cały kadłub z żaglami w jednym materiale, z kolorami w wierzchołkach.
