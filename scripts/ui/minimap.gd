@@ -73,6 +73,10 @@ func _collect() -> void:
 	var city := SkyCity.of(get_tree())
 	if city:
 		_mark(&"city", city.global_position, CITY, city.is_known)
+	for portal: Portal in get_tree().get_nodes_in_group("portal"):
+		var is_open := portal.state != Portal.State.ASLEEP
+		var tint := portal.style.tint if is_open else Color("8d93a0")
+		_mark(&"portal", portal.global_position, tint, is_open)
 	var nearest: Torch = null
 	var best := INF
 	for torch: Torch in get_tree().get_nodes_in_group("torch"):
@@ -118,6 +122,9 @@ func _draw() -> void:
 				draw_line(at + Vector2(4, 1), at + Vector2(2, 9), INK, 1.5, true)
 				_dot(at + Vector2(0, -3), 6.5, mark.color)
 				draw_rect(Rect2(at + Vector2(-3, 7), Vector2(6, 5)), INK)
+			&"portal":  # krąg
+				draw_arc(at, 6.0, 0.0, TAU, 20, INK, 6.0, true)
+				draw_arc(at, 6.0, 0.0, TAU, 20, mark.color, 3.0, true)
 			&"unknown":
 				_letter(at, "?", 20, mark.color, 6)
 			&"torch":

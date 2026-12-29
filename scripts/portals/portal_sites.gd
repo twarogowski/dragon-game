@@ -45,6 +45,10 @@ static func place(world: Node3D) -> Array[Portal]:
 		portal.rotation.y = site.z
 		var spot := Vector2(site.x, site.y)
 		portal.position = Vector3(spot.x, _top(isle, spot, site.z) + 0.03, spot.y) + isle.position
+		var stones := StaticBody3D.new()
+		stones.collision_mask = 0
+		portal.build_walls(stones, Transform3D.IDENTITY)
+		portal.add_child(stones)
 		world.add_child(portal)
 		portals.append(portal)
 	var city := world.get_node_or_null("SkyCity") as SkyCity
@@ -64,6 +68,7 @@ static func _in_city(city: SkyCity) -> Portal:
 	portal.photo_eye = Transform3D(Basis.IDENTITY, Vector3(-34, 30, -62)).looking_at(
 		Vector3(0, 9, 62)
 	)
+	portal.build_walls(city, portal.transform)  # miasto jest ruchome, więc to jego bryła
 	city.add_child(portal)
 	return portal
 

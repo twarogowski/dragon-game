@@ -4,6 +4,7 @@ extends Node3D
 ## Wychodzi się z niego zawsze przodem, czyli w stronę -Z.
 
 signal woke_up
+signal photo_taken
 
 enum State { ASLEEP, WAKING, OPEN }
 
@@ -14,6 +15,9 @@ const RUNES_PART := 0.62  # w tej części budzenia zapalają się runy, potem r
 const TURN_TIME := 0.7  # zmiana celu
 const PHOTO_EYE := Vector3(0, 5.2, -13.0)
 const SIGHT := 420.0
+const STONES := 14  # z tylu brył składa się przeszkoda w kształcie kręgu
+const SILL := Vector2(6.6, 2.6)  # pół szerokości i pół głębokości progu
+const RAMP := Vector2(9.5, -3.0)  # tu, licząc od kręgu, i na tej wysokości kończy się podjazd
 const VIEW: Shader = preload("res://shaders/portal_view.gdshader")
 const RUNE: Shader = preload("res://shaders/portal_rune.gdshader")
 
@@ -37,6 +41,7 @@ var _light := OmniLight3D.new()
 var _sparks: GPUParticles3D
 var _tint: Color
 var _fade: Tween
+var _title := Label3D.new()
 
 
 func _init() -> void:
@@ -57,6 +62,13 @@ func _ready() -> void:
 	_sparks = PortalSparks.create(style.tint)
 	_sparks.position = Vector3(0, HUB, 0)
 	add_child(_sparks)
+	_title.position = Vector3(0, HUB + 9.6, 0)
+	_title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_title.font_size = 160
+	_title.outline_size = 40
+	_title.pixel_size = 0.011
+	_title.visibility_range_end = 130.0
+	add_child(_title)
 	_show()
 
 
@@ -68,6 +80,7 @@ func _process(delta: float) -> void:
 		if _wake == 1.0:
 			state = State.OPEN
 			woke_up.emit()
+			_hum()
 		_show()
 	for i in _wheels.size():
 		var way := 1.0 if i % 2 == 0 else -1.0
@@ -77,10 +90,85 @@ func _process(delta: float) -> void:
 		_wheels[i].rotate_z(way * pace * _wake * delta)
 
 
+## Czy droga między dwoma miejscami, liczonymi względem portalu, prowadzi przez otwór kręgu.
+func is_crossed(before: Vector3, now: Vector3) -> bool:
+	if (before.z > 0.0) == (now.z > 0.0):
+		return false
+	var hit := before.lerp(now, before.z / (before.z - now.z))
+	return Vector2(hit.x, hit.y - HUB).length() < HOLE
+
+
+## Miejsce przed kręgiem, przodem na zewnątrz. Lecący zachowuje wysokość, inni stają na ziemi.
+func exit_place(entry: Vector3, is_flying: bool, is_dragon: bool) -> Transform3D:
+	var spot := Vector3(clampf(entry.x, -2.0, 2.0), 0.15, -7.0 if is_dragon else -4.0)
+	if is_flying:
+		spot.y = clampf(entry.y, 3.0, 7.0)
+		spot.z = -5.0
+	var place := to_global(spot)
+	for isle: Island in get_tree().get_nodes_in_group("island"):
+		if isle.contains(place) and not is_flying:
+			place.y = maxf(place.y, isle.height_at(place) + 0.15)
+	return Transform3D(Basis(Vector3.UP, global_rotation.y), place)
+
+
+## Fajerwerki po obudzeniu wszystkich kręgów, takie same jak nad zniczami.
+func celebrate() -> void:
+	var torch := preload("res://scenes/torch.tscn").instantiate()
+	var fireworks: GPUParticles3D = torch.get_node("Fireworks")
+	fireworks.owner = null
+	torch.remove_child(fireworks)
+	torch.free()
+	add_child(fireworks)
+	fireworks.emitting = true
+	fireworks.finished.connect(fireworks.queue_free)
+	Sounds.play_on(self, &"firework", 900.0)
+
+
+## Dodaje do bryły świata krąg, strażników i próg, żeby nie przechodzić przez kamienie.
+## Wywołaj, zanim portal i bryła trafią do gry.
+func build_walls(body: CollisionObject3D, place: Transform3D) -> void:
+	for k in STONES:
+		var turn := (k + 0.5) * TAU / STONES
+		var stone := BoxShape3D.new()
+		stone.size = Vector3(3.1, 1.2, 1.4)
+		var way := Vector3(sin(turn), cos(turn), 0)
+		_wall(
+			body,
+			stone,
+			place * Transform3D(Basis(Vector3.BACK, -turn), way * 6.75 + Vector3.UP * HUB)
+		)
+	if style.guards > 0.0:
+		for side: float in [-1.0, 1.0]:
+			var guard := BoxShape3D.new()
+			guard.size = Vector3(1.9, 8.4, 2.0)
+			_wall(body, guard, place.translated_local(Vector3(side * style.guards, 0.3, 0)))
+	if style.has_sill:
+		var ramp := ConvexPolygonShape3D.new()
+		var corners := PackedVector3Array()
+		for x: float in [-SILL.x, SILL.x]:
+			for z: float in [-1.0, 1.0]:
+				corners.append(Vector3(x, 0.05, z * SILL.y))
+				corners.append(Vector3(x, RAMP.y, z * RAMP.x))
+		ramp.points = corners
+		_wall(body, ramp, place)
+
+
+static func _wall(body: CollisionObject3D, shape: Shape3D, place: Transform3D) -> void:
+	var wall := CollisionShape3D.new()
+	wall.shape = shape
+	wall.transform = place
+	body.add_child(wall)
+
+
+func _hum() -> void:
+	Sounds.loop_on(self, &"portal_hum", 45.0, -8.0)
+
+
 ## Zapala runy po kolei, a potem otwiera taflę.
 func wake() -> void:
 	if state == State.ASLEEP:
 		state = State.WAKING
+		Sounds.play_on(self, &"portal_wake", 90.0)
 
 
 ## Od razu otwarty, na przykład po wczytaniu gry.
@@ -88,21 +176,32 @@ func open_now() -> void:
 	state = State.OPEN
 	_wake = 1.0
 	_show()
+	_hum()
 
 
 ## Pokazuje w kręgu inne miejsce i zmienia kolor światła na jego kolor.
 func point_at(other: Portal) -> void:
-	if other == target:
+	if other == target or other == null:
 		return
+	if target and target.photo_taken.is_connected(_refresh_view):
+		target.photo_taken.disconnect(_refresh_view)
 	target = other
-	var picture: Texture2D = other.photo if other else null
+	target.photo_taken.connect(_refresh_view)
+	_title.text = other.style.title
+	_title.modulate = other.style.tint.lightened(0.4)
+	_refresh_view()
+
+
+## Nowy obraz rozchodzi się od środka kręgu.
+func _refresh_view() -> void:
+	var picture := target.photo
 	_view.set_shader_parameter(&"old_view", _view.get_shader_parameter(&"view"))
 	_view.set_shader_parameter(&"view", picture)
 	if _fade:
 		_fade.kill()
 	_fade = create_tween().set_parallel()
 	_fade.tween_method(_turn_view, 0.0, 1.0, TURN_TIME)
-	_fade.tween_method(_paint, _tint, other.style.tint if other else style.tint, TURN_TIME)
+	_fade.tween_method(_paint, _tint, target.style.tint, TURN_TIME)
 	var has_view: float = _view.get_shader_parameter(&"has_view")
 	_fade.tween_method(_show_picture, has_view, 1.0 if picture else 0.0, TURN_TIME)
 
@@ -185,6 +284,8 @@ static func _disc() -> ArrayMesh:
 
 ## Robi zdjęcie widoku sprzed portalu, które inne kręgi pokażą w środku.
 func take_photo() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	var room := SubViewport.new()
 	room.size = Vector2i(512, 512)
 	room.world_3d = get_world_3d()
@@ -201,4 +302,5 @@ func take_photo() -> void:
 	if picture and not picture.is_empty():
 		picture.generate_mipmaps()
 		photo = ImageTexture.create_from_image(picture)
+		photo_taken.emit()
 	room.queue_free()

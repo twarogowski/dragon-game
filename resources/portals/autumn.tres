@@ -9,4 +9,5 @@ id = &"autumn"
 title = "Jesienna Wyspa"
 model = ExtResource("2")
 tint = Color(1.000, 0.651, 0.239, 1)
+guards = 9.4
 cloth = Color(0.541, 0.231, 0.165, 1)

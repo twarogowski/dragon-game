@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Quest" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"portals"
+title = "Siedem kręgów"
+description = "Na każdej wyspie i w podniebnym mieście śpi portal. Podejdźcie do nich, a się obudzą."
+goal = 7
+step_xp = 40
+reward_xp = 200
+finish_text = "Wszystkie portale działają!"

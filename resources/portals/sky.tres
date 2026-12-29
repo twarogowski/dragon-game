@@ -9,4 +9,5 @@ id = &"sky"
 title = "Podniebna Przystań"
 model = ExtResource("2")
 tint = Color(0.875, 0.945, 1.000, 1)
+has_sill = false
 cloth = Color(0.784, 0.267, 0.227, 1)

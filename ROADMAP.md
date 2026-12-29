@@ -12,7 +12,7 @@ Założenia przyjęte 2026-12-27:
 - **Magia:** czarodzieje i czary. Czarować może każdy jeździec, który nauczy się tego od czarodzieja.
 - **Lochy:** po jednym na każdej z sześciu wysp, zwiedzane pieszo: walka, zagadki, pułapki, skarby i strażnik. Komnaty projektujemy ręcznie, a gra układa je za każdym razem inaczej. Zadania dla dwóch pojawiają się tylko, gdy gra dwóch graczy. [Plan](docs/plans/2026-12-28-lochy.review.md).
 - **Powietrzne miasto:** Podniebna Przystań pod balonami krąży między wyspami. Mieszkają w niej podniebni żeglarze. Dojdą windy, zjazdy na linach, mały balon i quest burmistrza. [Plan](docs/plans/2026-12-28-powietrzne-miasto.review.md).
-- **Portale:** kręgi z runami na każdej wyspie i w mieście, także dla lecących smoków. [Plan](docs/plans/2026-12-29-portale.review.md) zatwierdzony, w kolejce.
+- **Portale:** kręgi z runami na każdej wyspie i w mieście, także dla lecących smoków. [Plan](docs/plans/2026-12-29-portale.review.md), gotowe.
 - **Dzikie zwierzęta.** Na razie nie da się ich oswajać, oswajamy tylko smoki.
 - **Waluta:** na razie jedna, złote monety, ważna na wszystkich wyspach. Inne waluty mogą dojść później.
 

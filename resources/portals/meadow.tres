@@ -9,4 +9,5 @@ id = &"meadow"
 title = "Smocza Wyspa"
 model = ExtResource("2")
 tint = Color(1.000, 0.788, 0.290, 1)
+guards = 7.9
 cloth = Color(0.722, 0.271, 0.227, 1)

@@ -88,6 +88,7 @@ func _physics_process(delta: float) -> void:
 	var is_free := not resting and _dizzy == 0.0 and not fighter.is_down
 	if controls.just_pressed(&"interact") and is_free:
 		var thing := Usable.nearest(self)
+		var portal := PortalNetwork.beside(self)
 		if can_dismount():
 			dismount()
 		elif thing:
@@ -97,6 +98,8 @@ func _physics_process(delta: float) -> void:
 			shop_entered.emit(shop_nearby())
 		elif can_mount():
 			mount_up()
+		elif portal:
+			PortalNetwork.of(get_tree()).turn(portal)
 		elif can_feed():
 			dragon.taming.feed(profile)
 		elif talk_partner():

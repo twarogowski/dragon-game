@@ -87,8 +87,10 @@ func _collect() -> Dictionary:
 		if island.discovered:
 			islands.append(island.name)
 	var city := SkyCity.of(get_tree())
+	var network := PortalNetwork.of(get_tree())
 	return {
 		"city": city.to_save() if city else {},
+		"portals": network.to_save() if network else {},
 		"hour": day.hour,
 		"quests": quests.to_save(),
 		"torches": torches,
@@ -125,6 +127,9 @@ func _restore(data: Dictionary) -> void:
 	var city := SkyCity.of(get_tree())
 	if city:  # przed graczami, bo ktoś mógł na nim stać
 		city.restore(data.get("city", {}))
+	var network := PortalNetwork.of(get_tree())
+	if network:
+		network.restore(data.get("portals", {}))
 	quests.restore(data.get("quests", {}))
 	for torch: Torch in get_tree().get_nodes_in_group("torch"):
 		if String(torch.name) in data.get("torches", []):

@@ -9,4 +9,5 @@ id = &"ice"
 title = "Lodowa Wyspa"
 model = ExtResource("2")
 tint = Color(0.435, 0.816, 1.000, 1)
+guards = 8.7
 cloth = Color(0.239, 0.494, 0.651, 1)

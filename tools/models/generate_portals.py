@@ -70,6 +70,11 @@ def sill(p, mat, wide=6.6, deep=2.6, seed=1):
         x0, x1 = -wide + 2 * wide * i / count + 0.05, -wide + 2 * wide * (i + 1) / count - 0.05
         d, top = deep + rng.uniform(-0.35, 0.35), rng.uniform(0.02, 0.09)
         block(p, [(x0, d, -4.2), (x1, d, -4.2), (x1, d, top), (x0, d, top), (x0, -d, -4.2), (x1, -d, -4.2), (x1, -d, top), (x0, -d, top)], mat)
+    for s in (1, -1):  # podjazd, który chowa się w ziemi; taki sam ma przeszkoda w grze
+        front, back = (9.5, -3.0), (2.55, 0.03)
+        c = [(-wide, front[0] * s, -4.2), (wide, front[0] * s, -4.2), (wide, front[0] * s, front[1]), (-wide, front[0] * s, front[1]),
+             (-wide, back[0] * s, -4.2), (wide, back[0] * s, -4.2), (wide, back[0] * s, back[1]), (-wide, back[0] * s, back[1])]
+        block(p, c if s > 0 else [c[i] for i in (1, 0, 3, 2, 5, 4, 7, 6)], mat)
 
 
 def runes(root, r=6.75, deep=0.86, size=0.5):
@@ -294,7 +299,7 @@ def portal_jungle(p, root, rng):
     for k in range(12):  # korona: gęstwina, a z niej na wszystkie strony wielkie liście
         a = rng.uniform(-1.05, 1.05)
         blob(p, spot(a, rng.uniform(7.3, 8.0), rng.uniform(-0.8, 0.8)), rng.uniform(0.7, 1.15), "foliage", rng, 0.7)
-    for k in range(64):
+    for k in range(34):
         a = rng.uniform(-1.35, 1.35)
         start_at = spot(a, rng.uniform(7.0, 8.1), rng.uniform(-0.7, 0.7))
         big_leaf(p, start_at, Vector((sin(a) + rng.uniform(-0.8, 0.8), rng.uniform(-1.2, 1.2), cos(a) * 0.9 + 0.1)), rng.uniform(1.3, 2.5), rng)

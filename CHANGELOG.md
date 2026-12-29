@@ -76,6 +76,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Jeździec, którego smok nie zieje ogniem, zapala znicze ręcznie po wylądowaniu.
 - Podniebna Przystań: drewniane miasto pod pięcioma balonami, które krąży między wyspami i zatrzymuje się przy każdej. Ma rynek, osiedle, taras burmistrza, wieżę i przystań z lądowiskami, a każda platforma ma własne deski.
 - Podniebni żeglarze: 13 mieszkańców w pilotkach i goglach, którzy chodzą po schodach i mostach, oraz sklep Kapitanki Zefiry z czapką pilota i peleryną wiatru.
+- Portale: siedem kręgów z runami, każdy w stylu swojego miejsca. Budzą się, gdy ktoś do nich dotrze, pokazują obraz celu i przenoszą pieszych oraz lecące smoki. Cel zmienia klawisz akcji.
+- Quest „Siedem kręgów”, portale na mapce i w zapisie gry oraz ich dźwięki.
 - Smok ratownik: kto spadnie z miasta, tego oswojony smok łapie w locie. Bez oswojonego smoka wiatr odnosi gracza na platformę.
 - Przywołany do miasta smok ląduje na pomoście. Miasto ma znaczek na mapce, strzałkę w locie i zapisuje się razem z grą.
 - Kroki po drewnie.
