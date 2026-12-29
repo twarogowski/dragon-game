@@ -88,6 +88,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Piraci gonią łódki i nisko lecące smoki i strzelają z armat. Cel widać wcześniej na wodzie, więc można uciec. Trafienie zabiera do 10 monet, ale nie zatapia łódki.
 - Trzy trafienia mocą smoka i piraci uciekają, a na wodzie zostaje skrzynia z monetami dla każdego gracza. Obcych na pokładzie wyrzucają za burtę.
 - Statki na mapce i w zapisie gry, mewy nad kutrem oraz dźwięki armat i żagli.
+- Łowienie ryb ze stojącej łódki: klawisz biegu zarzuca wędkę, a gdy spławik zanurkuje, wyciąga rybę. Czasem trafia się olbrzym albo stary but.
+- Na morzu pływają skrzynie z monetami i eliksirami. Zawartość dostaje każdy gracz.
+- Butelki z mapą: po wyłowieniu na mapce pojawia się krzyżyk, a na plaży czeka skarb do wykopania z monetami i rzeczą do noszenia. Mapa zostaje w zapisie gry.
 
 #### Dźwięki
 - Dźwięki: ryk, skrzydła, pęd powietrza i ogień smoka, kroki i bójki, głosy zwierząt, okrzyki wikingów i wyspiarzy, muzyka przy ogniskach oraz tło każdej wyspy (ptaki, dżungla, bagna, mróz, morze, rzeka, lawa, deszcz i grzmoty). Nagrania mają licencję CC0. Klawisz M wycisza grę.

@@ -212,7 +212,7 @@ func test_crew_talks_and_sleeps_when_nobody_is_near() -> void:
 
 
 func test_ships_stay_within_triangle_budget() -> void:
-	for kind in Fleet.KINDS:
+	for kind in Fleet.kinds():
 		var view: Node3D = kind.model.instantiate()
 		var total := 0
 		for part: MeshInstance3D in view.find_children("*", "MeshInstance3D", true, false):

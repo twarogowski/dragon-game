@@ -80,8 +80,10 @@ func _collect() -> void:
 	for ship: Ship in get_tree().get_nodes_in_group("ship"):
 		var is_hunting := ship.raid != null and ship.raid.mood == Raid.Mood.CHASE
 		_mark(&"ship", ship.global_position, PIRATE if ship.raid else DOCK, is_hunting)
-	for chest: FloatingChest in get_tree().get_nodes_in_group("floating_chest"):
-		_mark(&"shop", chest.global_position, GOLD, true)
+	for thing: Drifter in get_tree().get_nodes_in_group("drifter"):
+		_mark(&"find", thing.global_position, thing.shine, false)
+	for treasure: Treasure in get_tree().get_nodes_in_group("treasure"):
+		_mark(&"treasure", treasure.global_position, PIRATE, true)
 	for portal: Portal in get_tree().get_nodes_in_group("portal"):
 		var is_open := portal.state != Portal.State.ASLEEP
 		var tint := portal.style.tint if is_open else Color("8d93a0")
@@ -138,6 +140,15 @@ func _draw() -> void:
 					draw_line(at + Vector2(0, -4), at + Vector2(0, 7), paint, width, true)
 					draw_line(at + Vector2(-4, -1), at + Vector2(4, -1), paint, width, true)
 					draw_arc(at + Vector2(0, 1), 6.0, 0.35, PI - 0.35, 12, paint, width, true)
+			&"find":  # skrzynia albo butelka na wodzie
+				_shape(
+					at, [Vector2(-5, -4), Vector2(5, -4), Vector2(5, 4), Vector2(-5, 4)], mark.color
+				)
+			&"treasure":  # krzyżyk z mapy
+				for width: float in [7.0, 4.0]:
+					var ink: Color = INK if width > 5.0 else mark.color
+					draw_line(at - Vector2(6, 6), at + Vector2(6, 6), ink, width, true)
+					draw_line(at + Vector2(-6, 6), at + Vector2(6, -6), ink, width, true)
 			&"ship":  # kadłub i żagiel
 				var hull: Array[Vector2] = [
 					Vector2(-9, 3), Vector2(9, 3), Vector2(5, 8), Vector2(-6, 8)

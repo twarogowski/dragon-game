@@ -134,7 +134,7 @@ func _physics_process(delta: float) -> void:
 	_dizzy = maxf(_dizzy - delta, 0.0)
 	model.fallen = _dizzy > 0.5 or fighter.is_down
 	model.sitting = mount != null or sailor.boat != null
-	model.stroke = sailor.boat.model.stroke() if sailor.is_rowing() else INF
+	model.stroke = sailor.arm_stroke()
 	model.swimming = sailor.is_swimming and mount == null
 	model.speed = 0.0 if mount else Vector2(velocity.x, velocity.z).length()
 	model.airborne = (

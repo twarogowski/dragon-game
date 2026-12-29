@@ -91,6 +91,9 @@ func _ready() -> void:
 	_connect_city()
 	_connect_portals()
 	_connect_pirates()
+	rider.sailor.angler.caught.connect(_show_toast.bind(2.5))
+	if SeaFinds.of(get_tree()):
+		SeaFinds.of(get_tree()).announced.connect(_show_toast)
 	rider.whistled.connect(_on_whistled)
 	rider.dragon.autopilot.arrived.connect(
 		func() -> void:
@@ -185,6 +188,8 @@ func _process(_delta: float) -> void:
 			"%s  płyń / wstecz\n%s %s  ster\n%s  przywołaj smoka"
 			% [up_down_keys, left_key, right_key, power_key]
 		)
+		if rider.sailor.angler.can_cast():
+			_help.text += "\n%s  zarzuć wędkę" % run_key
 	elif underground:
 		_help.text = _dungeon_help()
 	else:
@@ -398,13 +403,13 @@ func _quest_text() -> String:
 		return "%s\n%s" % [here.title, dungeon.advice()]
 	var quest := quests.current()
 	if quest == null:
-		return "Wszystkie questy ukończone!\nLatajcie, gdzie chcecie."
+		return "Wszystkie questy ukończone!\nLatajcie, gdzie chcecie." + _treasure_hint()
 	var done := quests.progress(quest)
 	var dots := "●".repeat(done) + "○".repeat(quests.goal(quest) - done)
 	var text := "%s  %s\n%s" % [quest.title, dots, quests.description(quest)]
 	if quest.id == &"torches":
 		text += "\nNajbliższy znicz: %d m" % _nearest_torch()
-	return text + _island_hint()
+	return text + _island_hint() + _treasure_hint()
 
 
 ## Żeglarz widzi, dokąd wieje wiatr względem dziobu.
@@ -426,6 +431,11 @@ func _climb_text() -> String:
 
 
 func _boat_text() -> String:
+	match rider.sailor.angler.mood:
+		Angler.Mood.BITE:
+			return "Bierze! %s  ciągnij!" % run_key
+		Angler.Mood.WAIT:
+			return "Czekaj, aż spławik zanurkuje…"
 	if rider.sailor.ship_nearby():
 		return _climb_text()
 	if rider.sailor.can_land():
@@ -433,6 +443,22 @@ func _boat_text() -> String:
 	if rider.can_mount():
 		return "%s  wskocz na smoka" % interact_key
 	return ""
+
+
+## Prowadzi do krzyżyka z mapy, także pieszo.
+func _treasure_hint() -> String:
+	var spot := get_tree().get_first_node_in_group("treasure") as Treasure
+	if spot == null or rider.fighter.active:
+		return ""
+	return _pointer("Skarb", spot.global_position)
+
+
+func _pointer(title: String, point: Vector3) -> String:
+	var way := point - camera.global_position
+	var ahead := -camera.global_basis.z
+	var turn := Vector2(ahead.x, ahead.z).angle_to(Vector2(way.x, way.z))
+	var arrow := ARROWS[posmod(roundi(turn / (TAU / 8)), 8)]
+	return "\n%s  %s: %d m" % [arrow, title, int(point.distance_to(rider.global_position))]
 
 
 ## Prowadzi lecącego albo płynącego gracza do najbliższej nieodkrytej wyspy.
@@ -452,12 +478,8 @@ func _island_hint() -> String:
 			goal = isle
 	if goal == null:
 		return ""
-	var way := goal.global_position - camera.global_position
-	var ahead := -camera.global_basis.z
-	var turn := Vector2(ahead.x, ahead.z).angle_to(Vector2(way.x, way.z))
-	var arrow := ARROWS[posmod(roundi(turn / (TAU / 8)), 8)]
 	var title := "Coś wisi pod balonami" if goal == city else "Nieodkryta wyspa"
-	return "\n%s  %s: %d m" % [arrow, title, int(best)]
+	return _pointer(title, goal.global_position)
 
 
 func _nearest_torch() -> int:
