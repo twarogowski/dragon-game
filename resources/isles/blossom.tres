@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/world/climate_zone.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/world/scatter_item.gd" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/petal_fall.tscn" id="4"]
+[ext_resource type="Script" path="res://scripts/dragon_look.gd" id="5"]
 
 [sub_resource type="Resource" id="i0"]
 script = ExtResource("3")
@@ -143,6 +144,58 @@ air = ExtResource("4")
 day_sound = &"birds"
 night_sound = &"crickets"
 
+[sub_resource type="Resource" id="d0"]
+script = ExtResource("5")
+build = &"small"
+skin = &"feathers"
+color = &"pink"
+accent = &"white"
+pattern = &"plain"
+horns = &"crown"
+back = &"sail"
+tail = &"fan"
+power = &"hypnosis"
+second_power = &"lightning"
+
+[sub_resource type="Resource" id="d1"]
+script = ExtResource("5")
+build = &"large"
+skin = &"scales"
+color = &"green"
+accent = &"gold"
+pattern = &"spots"
+horns = &"ram"
+back = &"spikes"
+tail = &"club"
+power = &"gas"
+second_power = &"fire"
+
+[sub_resource type="Resource" id="d2"]
+script = ExtResource("5")
+build = &"medium"
+skin = &"smooth"
+color = &"white"
+accent = &"cyan"
+pattern = &"stripes"
+horns = &"straight"
+back = &"none"
+tail = &"fan"
+power = &"lightning"
+second_power = &"hypnosis"
+
+[sub_resource type="Resource" id="d3"]
+script = ExtResource("5")
+build = &"medium"
+skin = &"feathers"
+color = &"purple"
+accent = &"gold"
+pattern = &"stripes"
+horns = &"none"
+back = &"sail"
+tail = &"arrow"
+power = &"fire"
+second_power = &"gas"
+
 [resource]
 script = ExtResource("1")
 title = "Wyspa Kwitnących Wiśni"
@@ -154,5 +207,6 @@ hills = Array[Vector4]([Vector4(-22, -24, 9, 16), Vector4(33, -22, 17, 5), Vecto
 slope = 11.0
 pond = Vector3(27, 14, 8)
 fall_angle = 14.0
-clearings = Array[Vector3]([Vector3(-22, -24, 20), Vector3(-14, 27, 19)])
+clearings = Array[Vector3]([Vector3(-22, -24, 20), Vector3(-14, 27, 19), Vector3(33, -22, 7), Vector3(17, -40, 7)])
 climate = SubResource("climate")
+dragons = Array[ExtResource("5")]([SubResource("d0"), SubResource("d1"), SubResource("d2"), SubResource("d3")])

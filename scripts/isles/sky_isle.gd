@@ -19,6 +19,9 @@ var rescue := SkyRescue.new()
 var discovered: bool = false
 ## Gdzie co rośnie: nazwa modelu i miejsca względem środka wyspy.
 var plants: Dictionary[String, PackedVector3Array] = {}
+## Miejsca z pniem, w który można uderzyć.
+var trees: Array[Vector2] = []
+var colony: DragonColony
 
 var _solid := StaticBody3D.new()
 var _trunks := StaticBody3D.new()
@@ -63,6 +66,8 @@ func _ready() -> void:
 	_hang_vines()
 	var water := _waterfall()
 	add_child(water)
+	colony = DragonColony.new(self)
+	add_child(colony)
 	Sounds.loop_on(water, &"river", 45.0, -8.0).position = ground.lip
 
 
@@ -147,7 +152,6 @@ func _add_crumbs(paint: Material) -> void:
 
 
 func _plant_all() -> void:
-	var trees: Array[Vector2] = []
 	for item in style.climate.extras:
 		var groves := FastNoiseLite.new()
 		groves.seed = style.noise_seed + hash(item.model) % 1000
@@ -162,7 +166,7 @@ func _plant_all() -> void:
 			if item.grove > 0.0:
 				if groves.get_noise_2dv(spot) < lerpf(-0.6, 0.3, item.grove):
 					continue
-			if not _may_grow(item, spot, trees):
+			if not _may_grow(item, spot):
 				continue
 			var big := _rng.randf_range(item.scale_from, item.scale_to)
 			var where := Vector3(spot.x, ground.height(spot.x, spot.y), spot.y)
@@ -175,7 +179,7 @@ func _plant_all() -> void:
 		_plant(item, places)
 
 
-func _may_grow(item: ScatterItem, spot: Vector2, trees: Array[Vector2]) -> bool:
+func _may_grow(item: ScatterItem, spot: Vector2) -> bool:
 	if ground.reach(spot.x, spot.y) > 0.93 or ground.water_gap(spot) < 0.8:
 		return false
 	var top := ground.height(spot.x, spot.y)

@@ -6,6 +6,7 @@ extends Node3D
 signal flapped(power: float)
 
 const TAIL_BONES := 5
+const LIE_DEPTH := 0.7
 
 var flying: bool = false
 ## -1 nurkuje, 0 szybuje, 1 mocno się wznosi.
@@ -13,6 +14,10 @@ var effort: float = 0.0
 var walk_speed: float = 0.0
 var turn: float = 0.0
 var roaring: bool = false
+## Leży i śpi.
+var resting: bool = false
+## Pochyla się do wody.
+var drinking: bool = false
 
 var _time: float = 0.0
 var _flap: float = 0.0
@@ -20,6 +25,10 @@ var _step: float = 0.0
 var _open: float = 0.0  # 0 skrzydła złożone, 1 rozłożone
 var _jaw: float = 0.0
 var _nod: float = 0.0
+var _lie: float = 0.0
+var _dip: float = 0.0
+var _open_eye: Material
+var _are_eyes_closed: bool = false
 
 @onready var _body: Node3D = $Dragon
 @onready var _rig := ModelRig.new(self)
@@ -43,6 +52,9 @@ func _process(delta: float) -> void:
 	if flying and floori((_flap - PI / 2) / TAU) > beats:
 		flapped.emit(0.45 + 0.55 * clampf(effort, -0.7, 1.0))
 	_step += delta * walk_speed * 1.7
+	_close_eyes(_lie > 0.7)
+	_lie = move_toward(_lie, 1.0 if resting and not flying else 0.0, delta * 0.9)
+	_dip = move_toward(_dip, 1.0 if drinking and not flying else 0.0, delta * 0.8)
 	_move_wings()
 	_move_legs()
 
@@ -54,14 +66,35 @@ func _process(delta: float) -> void:
 	_turn(&"Jaw", Vector3(-_jaw * 0.55, 0.0, 0.0))
 	_nod = move_toward(_nod, 0.0, delta)
 	var bow := sin(_nod * 9.0) * 0.3 * minf(_nod, 1.0)
-	_turn(&"Head", Vector3(sin(_time * 1.3) * 0.04 + _jaw * 0.12 + bow, -turn * 0.35, 0.0))
+	_turn(
+		&"Head",
+		Vector3(sin(_time * 1.3) * 0.04 + _jaw * 0.12 + bow - _lie * 0.45, -turn * 0.35, 0.0)
+	)
 	var bob := -sin(_flap) * 0.13 * (0.4 + maxf(effort, 0.0)) if flying else 0.0
+	bob -= smoothstep(0.0, 1.0, _lie) * (LIE_DEPTH - sin(_time * 1.5) * 0.04)
+	bob -= smoothstep(0.0, 1.0, _dip) * 0.3
 	_body.position.y = lerpf(_body.position.y, bob, 1.0 - exp(-10.0 * delta))
+	_body.rotation.x = -smoothstep(0.0, 1.0, _dip) * 0.3 - smoothstep(0.0, 1.0, _lie) * 0.1
 
 
 ## Smok kiwa głową, np. gdy zje rybę.
 func nod() -> void:
 	_nod = 1.4
+
+
+## Zamknięte oko ma kolor skóry.
+func _close_eyes(closed: bool) -> void:
+	if closed == _are_eyes_closed:
+		return
+	_are_eyes_closed = closed
+	var skin: MeshInstance3D = find_child("DragonSkin")
+	var slots: Dictionary[String, int] = {}
+	for i in skin.mesh.get_surface_count():
+		slots[skin.mesh.surface_get_material(i).resource_name] = i
+	if closed:
+		_open_eye = skin.get_surface_override_material(slots["eye"])
+	var lid := skin.get_surface_override_material(slots["scales"])
+	skin.set_surface_override_material(slots["eye"], lid if closed else _open_eye)
 
 
 func _move_wings() -> void:
@@ -79,15 +112,15 @@ func _move_wings() -> void:
 
 
 func _move_legs() -> void:
-	var tuck := smoothstep(0.0, 1.0, _open)
+	var fold := smoothstep(0.0, 1.0, maxf(_open, _lie))
 	var pace := clampf(absf(walk_speed) / 3.0, 0.0, 1.0)
 	for leg: String in ["FrontR", "BackL", "FrontL", "BackR"]:
 		var phase := 0.0 if leg in ["FrontR", "BackL"] else PI
 		var swing := sin(_step + phase) * 0.42 * pace
 		# Łapa zgina się, gdy idzie do przodu: przednia do tyłu, tylna pod brzuch.
 		var bend := maxf(cos(_step + phase), 0.0) * 0.55 * pace
-		_turn("Leg" + leg, Vector3(lerpf(swing + bend * 0.3, -1.0, tuck), 0.0, 0.0))
-		_turn("Shin" + leg, Vector3(lerpf(-bend, -0.35, tuck), 0.0, 0.0))
+		_turn("Leg" + leg, Vector3(lerpf(swing + bend * 0.3, -1.0, fold), 0.0, 0.0))
+		_turn("Shin" + leg, Vector3(lerpf(-bend, -0.35, fold), 0.0, 0.0))
 
 
 func _turn(bone: StringName, angle: Vector3) -> void:

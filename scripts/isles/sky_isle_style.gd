@@ -20,3 +20,5 @@ extends Resource
 ## Miejsca bez drzew i krzaków: x, z i promień.
 @export var clearings: Array[Vector3] = []
 @export var climate: ClimateZone
+## Dzikie smoki tej wyspy.
+@export var dragons: Array[DragonLook] = []

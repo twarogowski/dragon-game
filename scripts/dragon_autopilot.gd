@@ -98,17 +98,19 @@ func steer(delta: float) -> void:
 		_dragon.global_position = _spot + Vector3.UP * 1.0
 		_finish()
 		return
-	var gap := _flat_distance(_spot)
 	if not _dragon.is_flying():
 		move = Vector2.ZERO
 		climb = 1.0
-		if gap < 6.0:
+		if _flat_distance(_spot) < 6.0:
 			_finish()
 		return
+	_glide()
 
-	var way := _spot - _dragon.global_position
-	var ahead := _dragon.forward()
-	var angle := Vector2(ahead.x, ahead.z).angle_to(Vector2(way.x, way.z))
+
+## Leci do wybranego miejsca, zwalnia nad nim i siada.
+func _glide() -> void:
+	var gap := _flat_distance(_spot)
+	var angle := _angle_to(_spot)
 	var turn := clampf(angle * 2.2, -1.0, 1.0)
 	if gap < 3.5:  # nad celem: zawisa i siada
 		move = Vector2(0.0, 1.0)
@@ -119,12 +121,23 @@ func steer(delta: float) -> void:
 	if absf(angle) > 0.9:
 		push = maxf(push, 0.6)
 	move = Vector2(turn, push)
-	var height := _spot.y + clampf(gap * 0.35, 2.5, 26.0)
+	var height := _approach_height(gap)
 	if gap > 25.0 and _city == null:
 		height = maxf(height, _highest_ground_ahead(gap) + CLEARANCE)
 	climb = clampf((height - _dragon.global_position.y) / 6.0, -0.8, 1.0)
 	if _dragon.is_on_wall():
 		climb = 1.0
+
+
+func _approach_height(gap: float) -> float:
+	return _spot.y + clampf(gap * 0.35, 2.5, 26.0)
+
+
+## O ile radianów trzeba skręcić w prawo, żeby patrzeć na punkt.
+func _angle_to(point: Vector3) -> float:
+	var way := point - _dragon.global_position
+	var ahead := _dragon.forward()
+	return Vector2(ahead.x, ahead.z).angle_to(Vector2(way.x, way.z))
 
 
 func _finish() -> void:
