@@ -90,6 +90,9 @@ func test_arrow_leads_to_undiscovered_islands_only() -> void:
 	hud.rider.mount = hud.rider.dragon
 	check("pod balonami" in hud._island_hint(), "strzałka nie prowadzi do miasta w pobliżu")
 	SkyCity.of(tree).discover()
+	check("w chmurach" in hud._island_hint(), "strzałka nie prowadzi do podniebnej wyspy")
+	for sky: SkyIsle in tree.get_nodes_in_group("sky_isle"):
+		sky.discover()
 	check("Nieodkryta wyspa" in hud._island_hint(), "brak strzałki w locie")
 	var volcano := _isle("VolcanoIsland")
 	hud.camera.look_at(
