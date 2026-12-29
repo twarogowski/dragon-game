@@ -16,7 +16,7 @@ Tu trafia wszystko, co mogłoby się kiedyś znaleźć w grze. Wpis do niczego n
 | P-004 | Windy, zjazdy na linach, mały balon i quest burmistrza w powietrznym mieście | Wybrany: T-044 |
 | P-005 | Bardziej różnorodne domy w powietrznym mieście | Pomysł |
 | P-006 | Magiczne questy od czarodziejów | Pomysł |
-| P-023 | Małe latające łódki: kadłub pod poziomym, podłużnym balonem. Cumują do powietrznego miasta. Można je połączyć z małym balonem z P-004 | Pomysł |
+| P-023 | Małe latające łódki: kadłub pod poziomym, podłużnym balonem. Cumują do powietrznego miasta. Można je połączyć z małym balonem z P-004 | Wybrany: T-049 |
 
 ## Morze
 

@@ -53,3 +53,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-046 | Łódki wiosłowe i żaglowe, pomosty, wiatr i głęboka woda ([plan](../plans/2026-12-29-lodki.review.md)) | 4 | T-016, T-045 | Zrobione |
 | T-047 | Przygody na morzu: łowienie, skrzynie, butelki i skarby | 4 | T-046 | Zrobione |
 | T-048 | Duże statki i piraci: rejsy, pokład, załogi i armaty ([plan](../plans/2026-12-29-statki.review.md)) | 4 | T-046 | Zrobione |
+| T-049 | Latające łódki z balonem i działkiem ([plan](../plans/2026-12-29-latajace-lodki.review.md)) | 4 | T-043, T-046 | W toku |
