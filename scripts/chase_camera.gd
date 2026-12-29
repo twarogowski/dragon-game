@@ -41,7 +41,7 @@ func _physics_process(delta: float) -> void:
 		_circle(delta)
 		return
 	v_offset = 0.0
-	_zoom = move_toward(_zoom, 1.0 if rider.mount else 0.0, delta * 1.8)
+	_zoom = move_toward(_zoom, _wanted_zoom(), delta * 1.8)
 	var follow := 1.0 - exp(-lerpf(follow_speed * 1.6, follow_speed, _zoom) * delta)
 	global_position = global_position.lerp(_wanted_position(), follow)
 	if rider.fighter.active:
@@ -72,7 +72,7 @@ func _circle(delta: float) -> void:
 
 ## Od razu staje za graczem, zamiast do niego dolatywać.
 func snap() -> void:
-	_zoom = 1.0 if rider.mount else 0.0
+	_zoom = _wanted_zoom()
 	global_position = _wanted_position()
 	if rider.fighter.active:
 		_stay_inside()
@@ -91,7 +91,16 @@ func _stay_inside() -> void:
 		global_position = head + way.normalized() * maxf(gap - WALL_GAP, 0.3)
 
 
+## Smok widoczny jest z daleka, łódka z połowy drogi, a pieszy z bliska.
+func _wanted_zoom() -> float:
+	if rider.sailor.boat:
+		return 0.75 if rider.sailor.boat.has_sail else 0.35
+	return 1.0 if rider.mount else 0.0
+
+
 func subject() -> CharacterBody3D:
+	if rider.sailor.boat:
+		return rider.sailor.boat
 	return rider.mount if rider.mount else rider
 
 

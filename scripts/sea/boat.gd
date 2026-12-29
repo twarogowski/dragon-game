@@ -1,0 +1,179 @@
+class_name Boat
+extends CharacterBody3D
+## Łódka: wiosłowa albo z żaglem. Za sterem siedzi pierwszy, kto wsiadł, a drugi jest pasażerem.
+
+signal boarded(rider: Rider)
+signal left(rider: Rider)
+
+const REACH := 4.2  # z tak bliska można wsiąść
+const SHALLOW := 0.95  # do takiej głębokości można wysiąść prosto do wody
+const LONELY_TIME := 180.0  # po tylu sekundach pusta łódka wraca na pomost
+const LONELY_DISTANCE := 70.0
+const MODELS: Dictionary[bool, PackedScene] = {
+	false: preload("res://assets/models/rowboat.glb"),
+	true: preload("res://assets/models/sailboat.glb")
+}
+
+@export var has_sail: bool = false
+@export var cloth: Color = Color("c8443a")
+
+var speed: float = 0.0
+var steer: float = 0.0
+## Jak mocno załoga chce płynąć: od -1 (do tyłu) do 1.
+var effort: float = 0.0
+var crew: Array[Rider] = []
+## Miejsce przy pomoście, na które wraca porzucona łódka.
+var berth: Transform3D
+
+var _lonely: float = 0.0
+var _sea: Sea
+var _seats: Array[Marker3D] = []
+
+@onready var model: BoatModel = BoatModel.create(self)
+
+
+func _init() -> void:
+	add_to_group("boat")
+	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	collision_layer = 1
+	collision_mask = 1
+
+
+func _ready() -> void:
+	_sea = Sea.of(get_tree())
+	berth = global_transform
+	add_child(model)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.3, 1.0, 6.6) if has_sail else Vector3(1.6, 0.8, 4.4)
+	shape.shape = box
+	shape.position.y = 0.1
+	add_child(shape)
+	var spots: Array[Vector3] = [Vector3(0, -0.42, 0.0), Vector3(0, -0.4, 1.55)]
+	if has_sail:
+		spots = [Vector3(0, -0.28, 2.7), Vector3(0.35, -0.3, 1.2)]
+	for spot in spots:
+		var seat := Marker3D.new()
+		seat.position = spot
+		model.add_child(seat)
+		_seats.append(seat)
+
+
+func _physics_process(delta: float) -> void:
+	_listen()
+	var top := top_speed()
+	var target := effort * (top if effort > 0.0 else 2.5)
+	speed = move_toward(speed, target, (3.2 if absf(target) > absf(speed) else 1.8) * delta)
+	# Na wiosłach skręca się prawie w miejscu, a ster żaglówki działa dopiero w ruchu.
+	var grip := clampf(0.25 + absf(speed) / 7.0, 0.0, 1.0) * 42.0 if has_sail else 62.0
+	rotate_y(-steer * deg_to_rad(grip) * delta)
+	velocity = -global_basis.z * speed
+	move_and_slide()
+	if is_on_wall():
+		speed = minf(speed, get_real_velocity().length())
+	global_position.y = _sea.height(global_position)
+	_go_home_when_lonely(delta)
+
+
+## Najwyższa szybkość w tej chwili: zależy od wiatru albo od liczby wioślarzy.
+func top_speed() -> float:
+	if not has_sail:
+		return 10.0 if crew.size() == 2 and _pulls(crew[1]) else 7.0
+	return lerpf(6.0, 15.0, smoothstep(-1.0, 1.0, tail_wind()))
+
+
+## 1, gdy wiatr wieje prosto w plecy, a -1, gdy prosto w twarz.
+func tail_wind() -> float:
+	return _sea.wind().dot(-global_basis.z)
+
+
+func _listen() -> void:
+	effort = 0.0
+	steer = 0.0
+	if crew.is_empty() or crew[0].resting:
+		return
+	var move := crew[0].controls.move()
+	effort = -move.y
+	steer = move.x if move.y <= 0.0 else -move.x
+
+
+func _pulls(rider: Rider) -> bool:
+	return not rider.resting and rider.controls.move().y < -0.3
+
+
+## Najbliższa łódka z wolnym miejscem albo null.
+static func nearest(rider: Rider) -> Boat:
+	var best: Boat = null
+	var best_gap := REACH
+	for boat: Boat in rider.get_tree().get_nodes_in_group("boat"):
+		var gap := boat.gap_to(rider.global_position)
+		if boat.crew.size() < 2 and gap < best_gap:
+			best = boat
+			best_gap = gap
+	return best
+
+
+## Odległość od środka pokładu, a nie od jednego punktu, bo łódka jest długa.
+func gap_to(point: Vector3) -> float:
+	var local := to_local(point)
+	local.z = maxf(absf(local.z) - (2.6 if has_sail else 1.4), 0.0)
+	return local.length()
+
+
+func seat_of(rider: Rider) -> Marker3D:
+	return _seats[maxi(crew.find(rider), 0)]
+
+
+func board(rider: Rider) -> void:
+	crew.append(rider)
+	_lonely = 0.0
+	boarded.emit(rider)
+
+
+func leave(rider: Rider) -> void:
+	crew.erase(rider)
+	left.emit(rider)
+
+
+## Miejsce, na które można wysiąść: pomost, plaża albo płycizna. INF, gdy wokół jest głęboko.
+func landing_place(rider: Rider) -> Vector3:
+	var best := Vector3.INF
+	var best_cost := INF
+	var space := get_world_3d().direct_space_state
+	for i in 32:
+		var way := Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 16.0)
+		var spot := global_position + way * (2.6 if i < 16 else 4.6)
+		var ray := PhysicsRayQueryParameters3D.create(
+			spot + Vector3.UP * 3.0, spot + Vector3.DOWN * SHALLOW, 1
+		)
+		ray.exclude = [get_rid(), rider.get_rid()]
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or hit.normal.y < 0.7 or hit.collider is CharacterBody3D:
+			continue
+		# Najchętniej wysiada na suche deski albo piasek blisko łódki.
+		var cost: float = spot.distance_to(global_position) - hit.position.y * 2.0
+		if cost < best_cost:
+			best_cost = cost
+			best = hit.position + Vector3.UP * 0.1
+	return best
+
+
+func _go_home_when_lonely(delta: float) -> void:
+	if not crew.is_empty() or global_position.distance_to(berth.origin) < 6.0:
+		_lonely = 0.0
+		return
+	_lonely += delta
+	var is_watched := get_tree().get_nodes_in_group("rider").any(
+		func(rider: Rider) -> bool:
+			var gap := rider.global_position.distance_to(global_position)
+			return rider.playing and gap < LONELY_DISTANCE
+	)
+	if _lonely > LONELY_TIME and not is_watched:
+		go_home()
+
+
+func go_home() -> void:
+	global_transform = berth
+	speed = 0.0
+	_lonely = 0.0
+	reset_physics_interpolation()

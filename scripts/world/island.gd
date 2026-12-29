@@ -12,6 +12,7 @@ const LEAVES: Shader = preload("res://shaders/leaves.gdshader")
 const FOAM: Texture2D = preload("res://assets/textures/foam_albedo.webp")
 const MAP_SIZE := 512  # piksele mapy rzek i czarnego piasku
 const TREE_LAYER := 2  # z drzewami zderzają się tylko jeźdźcy
+const WATER_LAYER := 16  # po wodzie brodzą smoki; jeźdźcy pływają, a łódki unoszą się same
 const SEA_TILES := 8
 const SEA_CELL := 2.5
 const SEA_DETAIL := 230.0
@@ -358,10 +359,10 @@ func _build_collision() -> void:
 	map.map_depth = CELLS + 1
 	map.map_data = scaled
 	_add_body(map, 1).scale = Vector3.ONE * CELL_SIZE
-	# Dno morza tuż pod powierzchnią: można brodzić, ale nie utonąć.
+	# Dno tuż pod powierzchnią, na którym smok może wylądować na morzu.
 	var floor_shape := WorldBoundaryShape3D.new()
 	floor_shape.plane = Plane(Vector3.UP, -0.7)
-	_add_body(floor_shape, 1)
+	_add_body(floor_shape, WATER_LAYER)
 
 
 func _add_body(collision: Shape3D, layer: int) -> CollisionShape3D:
@@ -493,6 +494,9 @@ func _find_clearings() -> void:
 		if portal.get_parent() == get_parent() and contains(portal.global_position):
 			for gap in PortalSites.clearings(portal):
 				_clearings.append(gap - Vector3(position.x, position.z, 0))
+	for dock: Dock in get_tree().get_nodes_in_group("dock"):
+		if contains(dock.global_position):
+			_clearings.append(DockSites.clearing(dock) - Vector3(position.x, position.z, 0))
 
 
 func _may_grow(spot: Vector3) -> bool:

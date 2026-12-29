@@ -17,6 +17,9 @@ var gesture: StringName = &""
 var strike: float = -1.0
 ## Lewa ręka trzyma przed sobą pochodnię.
 var holds_light: bool = false
+## Faza ruchu wioseł albo INF, gdy nie wiosłuje.
+var stroke: float = INF
+var swimming: bool = false
 
 var _step: float = 0.0
 var _time: float = 0.0
@@ -62,6 +65,15 @@ func _process(delta: float) -> void:
 			shin = -1.2
 			arm = Vector3(0.6, 0.0, side * 0.08)
 			forearm = Vector3(0.65, 0.0, -side * 0.15)
+			if stroke != INF:  # ręce idą za rękojeściami wioseł
+				arm = Vector3(0.85 - cos(stroke) * 0.4, 0.0, side * 0.05)
+				forearm = Vector3(0.75 + cos(stroke) * 0.5, 0.0, 0.0)
+		elif swimming:  # żabka
+			var pull := sin(_time * 3.2)
+			arm = Vector3(1.25 + pull * 0.35, 0.0, side * (0.45 + pull * 0.45))
+			forearm = Vector3(0.3 - pull * 0.25, 0.0, 0.0)
+			thigh.x = -0.5 + pull * 0.35 * side
+			shin = -0.5
 		elif airborne:
 			thigh.x = 0.7 if side > 0.0 else -0.25
 			shin = -0.9
@@ -97,6 +109,10 @@ func _process(delta: float) -> void:
 	var lean := -0.16 * stride if not sitting else -0.12
 	var twist := sin(_step) * 0.13 * stride if not sitting else 0.0
 	lean += sin(_time * 1.4) * 0.012
+	if swimming:
+		lean = -0.55
+	elif stroke != INF:
+		lean = -0.2 + cos(stroke) * 0.2
 	if strike >= 0.0:
 		lean += lerpf(0.12, -0.28, smoothstep(0.3, 0.75, strike))
 		twist += lerpf(-0.3, 0.35, smoothstep(0.3, 0.75, strike))

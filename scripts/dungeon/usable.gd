@@ -11,7 +11,7 @@ func _enter_tree() -> void:
 
 ## Najbliższa rzecz, z którą jeździec może coś zrobić, albo null.
 static func nearest(rider: Rider) -> Usable:
-	if rider.mount or rider.fighter.is_down:
+	if rider.mount or rider.sailor.boat or rider.fighter.is_down:
 		return null
 	var best: Usable = null
 	var best_gap := INF
