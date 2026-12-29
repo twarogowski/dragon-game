@@ -9,6 +9,8 @@ const RAIL := 0.95
 const POST_GAP := 2.3
 const RAIL_SIGHT := 280.0  # dalej cienkie liny tylko by migotały
 
+const PIER_MARK := Vector2(29, 14)  # pomost razem z wystającymi deskami
+
 var _layout: SkyLayout
 var _body: AnimatableBody3D
 var _rng := RandomNumberGenerator.new()
@@ -30,6 +32,10 @@ func build() -> void:
 
 func _build_deck(deck: SkyLayout.Deck) -> void:
 	var wood := PlankMesh.new(deck.id)
+	var boards := _boards(deck)
+	var is_pier := deck.outline.size() == 4
+	var room := PIER_MARK if is_pier else Vector2.ONE * (deck.radius * 2.0 + 2.0)
+	wood.mark = Rect2(Vector2(deck.at.x, deck.at.z) - room / 2, room)
 	var top := deck.at.y - THICK / 2
 	var along := Vector2.from_angle(deck.grain)
 	var across := along.orthogonal()
@@ -44,7 +50,7 @@ func _build_deck(deck: SkyLayout.Deck) -> void:
 		var from := line + along * (span.x - _rng.randf_range(0.05, 0.45))
 		var to := line + along * (span.y + _rng.randf_range(0.05, 0.45))
 		var lift := _rng.randf_range(-0.025, 0.0)
-		wood.beam(&"plank", _flat(from, top + lift), _flat(to, top + lift), BOARD * 0.97, THICK)
+		wood.beam(boards, _flat(from, top + lift), _flat(to, top + lift), BOARD * 0.97, THICK)
 	_build_frame(deck, wood, across)
 	_add_view(wood)
 	var rail := PlankMesh.new("rail " + deck.id)
@@ -57,6 +63,11 @@ func _build_deck(deck: SkyLayout.Deck) -> void:
 	var shape := ConvexPolygonShape3D.new()
 	shape.points = points
 	_add_shape(shape, Transform3D.IDENTITY)
+
+
+## Każda platforma ma własne deski: tekstura nazywa się jak slot materiału.
+func _boards(deck: SkyLayout.Deck) -> StringName:
+	return &"deck_pier" if deck.outline.size() == 4 else StringName("deck_" + deck.id)
 
 
 ## Gdzie prosta wchodzi w obrys platformy i gdzie z niego wychodzi.
@@ -87,7 +98,7 @@ func _build_frame(deck: SkyLayout.Deck, wood: PlankMesh, across: Vector2) -> voi
 		var span := _span(deck, line, across)
 		if span.x < span.y:
 			wood.beam(
-				&"wood",
+				&"timber",
 				_flat(line + across * span.x, low),
 				_flat(line + across * span.y, low),
 				0.45,
@@ -98,11 +109,11 @@ func _build_frame(deck: SkyLayout.Deck, wood: PlankMesh, across: Vector2) -> voi
 	for i in count:
 		var a := deck.outline[i]
 		var b := deck.outline[(i + 1) % count]
-		wood.beam(&"wood", _flat(a, low + 0.1), _flat(b, low + 0.1), 0.4, 0.55)
+		wood.beam(&"timber", _flat(a, low + 0.1), _flat(b, low + 0.1), 0.4, 0.55)
 		if not is_pier and i % 2 == 0:
-			wood.beam(&"wood", _flat(a.lerp(middle, 0.08), low), root, 0.32, 0.32)
+			wood.beam(&"timber", _flat(a.lerp(middle, 0.08), low), root, 0.32, 0.32)
 	if not is_pier:
-		wood.beam(&"wood", root + Vector3.DOWN * 0.9, deck.at + Vector3.DOWN * 0.3, 0.9, 0.9)
+		wood.beam(&"timber", root + Vector3.DOWN * 0.9, deck.at + Vector3.DOWN * 0.3, 0.9, 0.9)
 
 
 ## Słupki z liną dookoła platformy, z przerwami na schody, mosty i pomosty.
@@ -125,11 +136,11 @@ func _build_rail(deck: SkyLayout.Deck, wood: PlankMesh) -> void:
 func _fence(wood: PlankMesh, from: Vector3, to: Vector3, has_lamp: bool) -> void:
 	var tall := RAIL + _rng.randf_range(0.0, 0.18)
 	for foot: Vector3 in [from, to]:
-		wood.beam(&"wood", foot + Vector3.DOWN * 0.3, foot + Vector3.UP * tall, 0.16, 0.16)
+		wood.beam(&"timber", foot + Vector3.DOWN * 0.3, foot + Vector3.UP * tall, 0.16, 0.16)
 	wood.rope(from + Vector3.UP * RAIL, to + Vector3.UP * RAIL, 0.1, 0.07, 2)
 	wood.rope(from + Vector3.UP * 0.5, to + Vector3.UP * 0.5, 0.08, 0.06, 2)
 	if has_lamp:
-		wood.beam(&"wood", from + Vector3.UP * tall, from + Vector3.UP * 2.1, 0.1, 0.1)
+		wood.beam(&"timber", from + Vector3.UP * tall, from + Vector3.UP * 2.1, 0.1, 0.1)
 		wood.box(&"flame", from + Vector3.UP * 2.25, Basis.from_scale(Vector3(0.26, 0.34, 0.26)))
 	var way := to - from
 	var box := BoxShape3D.new()
@@ -156,6 +167,7 @@ func _is_open(deck: SkyLayout.Deck, spot: Vector2, half: float) -> bool:
 
 func _build_link(link: SkyLayout.Link) -> void:
 	var wood := PlankMesh.new("%s %s" % [link.one.id, link.two.id])
+	var boards := _boards(link.two)
 	var way := link.end - link.start
 	var flat := (way * Vector3(1, 0, 1)).normalized()
 	var side := flat.cross(Vector3.UP) * link.width / 2
@@ -166,13 +178,13 @@ func _build_link(link: SkyLayout.Link) -> void:
 		var deep := run / count * (1.12 if link.is_stairs else 0.86)
 		var tilt := flat.rotated(Vector3.UP, _rng.randf_range(-0.04, 0.04))
 		var edges := Basis(side * 2.0, Vector3.UP * 0.12, tilt * deep)
-		wood.box(&"plank", spot + Vector3.DOWN * 0.07, edges)
+		wood.box(boards, spot + Vector3.DOWN * 0.07, edges)
 	for hand: float in [-1.0, 1.0]:
 		var low := link.start + side * hand
 		var high := link.end + side * hand
 		var drop := Vector3.DOWN * 0.35
 		if link.is_stairs:
-			wood.beam(&"wood", low + drop, high + drop, 0.22, 0.45)
+			wood.beam(&"timber", low + drop, high + drop, 0.22, 0.45)
 		else:
 			wood.rope(low + drop * 0.5, high + drop * 0.5, 0.25, 0.14, 6)
 		var posts := roundi(run / 2.4)
@@ -180,7 +192,9 @@ func _build_link(link: SkyLayout.Link) -> void:
 			var from := low.lerp(high, float(i) / posts)
 			var to := low.lerp(high, float(i + 1) / posts)
 			for foot: Vector3 in [from, to]:
-				wood.beam(&"wood", foot + Vector3.DOWN * 0.2, foot + Vector3.UP * 1.05, 0.12, 0.12)
+				wood.beam(
+					&"timber", foot + Vector3.DOWN * 0.2, foot + Vector3.UP * 1.05, 0.12, 0.12
+				)
 			wood.rope(from + Vector3.UP * RAIL, to + Vector3.UP * RAIL, 0.1, 0.07, 2)
 			wood.rope(from + Vector3.UP * 0.5, to + Vector3.UP * 0.5, 0.08, 0.05, 2)
 		_add_ramp(low, high, 0.16, RAIL, RAIL)

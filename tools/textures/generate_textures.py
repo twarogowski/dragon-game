@@ -748,11 +748,237 @@ def flagstone() -> str:
     return _stones("flagstone", (f2 - f1) / 8, np.random.default_rng(314).random(16)[cell], 315, 0.013)
 
 
+# --- powietrzne miasto -------------------------------------------------------
+
+
+class Boards:
+    """Siedem desek wzdłuż V, ze słojami, sękami, gwoździami i pęknięciami. Każda ma jedno łączenie."""
+
+    COUNT = 7
+
+    def __init__(self, seed: int, gap: float = 0.035):
+        rng = np.random.default_rng(seed)
+        x = U * self.COUNT
+        self.board = np.floor(x).astype(int)
+        shift = rng.permutation(self.COUNT)[self.board] / self.COUNT + 0.07
+        self.across = x - self.board  # 0..1 w poprzek deski
+        self.along = (V + shift) % 1  # łączenie wypada w 0
+        joint = np.minimum(self.along, 1 - self.along)
+        side = np.minimum(self.across, 1 - self.across)
+        self.edge = smooth(0.0, gap, side) * smooth(0.0, 0.005, joint)
+        self.worn = smooth(0.25, 0.0, side) + smooth(0.03, 0.0, joint)  # brzegi wycierają się pierwsze
+        self.tone = rng.random(self.COUNT)[self.board]
+        # Sęki rozpychają słoje.
+        self.knot, push = np.zeros((N, N)), np.zeros((N, N))
+        for b in range(self.COUNT):
+            for _ in range(rng.integers(1, 3)):
+                at, long = rng.uniform(0.3, 0.7), rng.uniform(0.15, 0.85)
+                near = np.hypot((self.across - at) * 1.3, (self.along - long) * 12) * (self.board == b)
+                far = np.where(self.board == b, near, 9)
+                self.knot = np.maximum(self.knot, smooth(0.17, 0.09, far))
+                push += np.exp(-((far / 0.3) ** 2)) * 1.6
+        wave = noise(seed + 1, 1, 9, 1.6, stretch=0.3)
+        rings = np.sin((self.across * 3.5 + wave * 5 + push + self.tone * 7) * 2 * np.pi)
+        self.grain = np.clip(noise(seed + 2, 6, 300, 0.9, stretch=12) * 0.72 + (0.5 + 0.5 * rings) * 0.28, 0, 1)
+        self.crack = smooth(0.72, 0.8, noise(seed + 3, 5, 200, 1.0, stretch=26))
+        nail = np.full((N, N), 9.0)
+        for a in (0.2, 0.8):
+            nail = np.minimum(nail, np.hypot((self.across - a) / self.COUNT, joint - 0.018))
+        self.nail = smooth(0.0052, 0.004, nail)
+        self.rust = np.exp(-((nail / 0.012) ** 2)) * (1 - self.nail)
+
+    def save(self, name: str, color: np.ndarray, nail: str = "3a3634", depth: float = 0.02) -> str:
+        color = mix(color, color * rgb("6b4a35"), self.rust * 0.7)
+        color = mix(color, np.broadcast_to(rgb(nail), color.shape), self.nail)
+        color = color * (0.22 + 0.78 * self.edge)[..., None]
+        h = self.edge * 0.6 + self.grain * 0.2 - self.crack * 0.25 + self.nail * 0.15
+        return finish(name, color, h, depth, only="albedo")
+
+
+def deck_market() -> str:
+    """Rynek: miodowe deski, wydeptane, z kilkoma nowszymi łatami."""
+    b = Boards(501)
+    t = np.clip(b.grain * 0.75 + b.tone * 0.3 - b.crack * 0.3, 0, 1)
+    color = ramp(t, "56341a", "8f5f33", "bf8a4e", "e2b878")
+    fresh = ramp(t, "7a4a22", "b98146", "dcae6c", "f2d49a")
+    color = np.where(np.isin(b.board, (2, 5))[..., None], fresh, color)
+    color = mix(color, np.broadcast_to(rgb("3c2212"), color.shape), b.knot * 0.75)
+    return b.save("deck_market", mix(color, color * 0.72, smooth(0.55, 0.75, noise(505, 1, 14))))
+
+
+def deck_homes() -> str:
+    """Osiedle: deski z różnych łodzi, każda w innym, łuszczącym się kolorze."""
+    b = Boards(511)
+    paints = np.array([rgb(c) for c in ("4f8f93", "e0d2ae", "b9583f", "7ea08a", "d9a441", "5f7fa6", "d8c9b0")])
+    wood = ramp(np.clip(b.grain * 0.8 + b.tone * 0.2, 0, 1), "5a4030", "8d6c50", "b8987a")
+    coat = paints[b.board] * (0.8 + b.grain * 0.32)[..., None]
+    flake = noise(515, 3, 160, 1.0, stretch=3) + b.worn * 0.14 + b.crack * 0.3 + b.knot * 0.2
+    color = mix(coat, wood, smooth(0.56, 0.6, flake))
+    return b.save("deck_homes", mix(color, color * 0.7, smooth(0.53, 0.56, flake) * smooth(0.62, 0.59, flake)))
+
+
+def deck_mayor() -> str:
+    """Taras burmistrza: lakierowany mahoń z jasnymi fugami i intarsją."""
+    b = Boards(521, gap=0.02)
+    t = np.clip(b.grain * 0.8 + b.tone * 0.25, 0, 1)
+    color = ramp(t, "3a1c12", "653322", "8a5034", "b07a50")
+    inlay = np.isin(b.board, (1, 4)) & (np.abs(b.across - 0.5) < 0.2)
+    diamond = (np.abs(b.across - 0.5) * 2.5 + np.abs((b.along * 14) % 1 - 0.5)) < 0.42
+    color = np.where((inlay & diamond)[..., None], ramp(t, "b98a4a", "e8c884"), color)
+    b.edge = np.maximum(b.edge, 0.9)
+    seam = smooth(0.045, 0.03, np.minimum(b.across, 1 - b.across))
+    return b.save("deck_mayor", mix(color, ramp(b.grain, "c9b184", "e6d3a8"), seam), nail="d0a548", depth=0.01)
+
+
+def deck_tower() -> str:
+    """Wieża z lunetą: granatowa farba i złote gwiazdy."""
+    b = Boards(531)
+    wood = ramp(b.grain, "4b3a30", "87705a", "b49c80")
+    color = ramp(np.clip(b.grain * 0.7 + b.tone * 0.4, 0, 1), "16213f", "24386a", "38548c")
+    rng = np.random.default_rng(535)
+    for col in range(Boards.COUNT):
+        for row in range(3):
+            x, y = (col + 0.5) / Boards.COUNT, (row + rng.uniform(0.2, 0.8)) / 3
+            dx, dy = U - x, (V - y + 0.5) % 1 - 0.5
+            size = rng.choice([0.02, 0.032, 0.046])
+            wave = np.abs(((np.arctan2(dy, dx) / (2 * np.pi) * 5 + 0.25) % 1) - 0.5) * 2
+            star = np.hypot(dx, dy) < size * (0.42 + 0.58 * wave**1.4)
+            color = np.where(star[..., None], ramp(b.grain, "c08a2c", "f3cf6a"), color)
+    flake = noise(536, 3, 160, 1.0, stretch=3) + b.worn * 0.1 + b.crack * 0.25
+    return b.save("deck_tower", mix(color, wood, smooth(0.62, 0.66, flake)))
+
+
+def deck_harbour() -> str:
+    """Przystań: deski posrebrzone słońcem i deszczem, z zaciekami i mchem w szparach."""
+    b = Boards(541, gap=0.05)
+    t = np.clip(b.grain * 0.85 + b.tone * 0.25 - b.crack * 0.55, 0, 1)
+    color = ramp(t, "3b3835", "6f6a62", "9d978a", "cbc5b4")
+    color = mix(color, color * rgb("8f8a86"), smooth(0.52, 0.62, noise(545, 1, 12)))
+    moss = smooth(0.7, 0.84, noise(546, 2, 90, 1.1) + b.worn * 0.2)
+    color = mix(color, ramp(b.grain, "3c4a22", "7d8c48"), moss * 0.8)
+    return b.save("deck_harbour", mix(color, color * 0.45, b.knot * 0.8), depth=0.03)
+
+
+def deck_pier() -> str:
+    """Pomosty: ciemne, smołowane deski porysowane smoczymi pazurami."""
+    b = Boards(551, gap=0.045)
+    t = np.clip(b.grain * 0.8 + b.tone * 0.35 - b.crack * 0.4, 0, 1)
+    color = ramp(t, "2a211c", "54443a", "7c6654", "a58c72")
+    rng, claw = np.random.default_rng(555), np.zeros((N, N))
+    for _ in range(7):
+        x, y, turn = rng.random(), rng.random(), rng.uniform(-0.6, 0.6)
+        dx, dy = (U - x + 0.5) % 1 - 0.5, (V - y + 0.5) % 1 - 0.5
+        s, r = dx * np.sin(turn) + dy * np.cos(turn), dx * np.cos(turn) - dy * np.sin(turn)
+        for k in (-1, 0, 1):
+            deep = np.clip(1 - (s / (0.1 - 0.02 * abs(k))) ** 2, 0, 1)
+            claw = np.maximum(claw, smooth(0.0045, 0.002, np.abs(r - k * 0.022 - s * s * 0.8) / np.maximum(deep, 0.05)))
+    return b.save("deck_pier", mix(color, ramp(b.grain, "b08d66", "dcbd92"), claw * 0.75), depth=0.03)
+
+
+def timber() -> str:
+    """Belki ciosane toporem: płaskie ślady ostrza, długie pęknięcia i słoje wzdłuż V."""
+    f1, f2, cell, _, oy = voronoi(561, 9, 14, U + (noise(562, 1, 8) - 0.5) * 0.05, V, 0.9)
+    cut = oy * 0.5 + np.random.default_rng(563).random(9 * 14)[cell] * 0.4
+    grain = noise(564, 8, 320, 0.9, stretch=12)
+    crack = smooth(0.7, 0.77, noise(565, 3, 200, 1.1, stretch=24))
+    t = np.clip(0.18 + grain * 0.66 + cut * 0.14 - crack * 0.5, 0, 1)
+    color = ramp(t, "2c1c14", "5c3d28", "8b6342", "b98e62")
+    return finish("timber", color, cut * 0.12 + grain * 0.2 - crack * 0.4, 0.03, only="albedo")
+
+
+def rope() -> str:
+    """Lina skręcona z trzech pasm; U biegnie dookoła, V wzdłuż."""
+    x = (U + V) * 3
+    strand = np.sqrt(np.clip(1 - ((x % 1) * 2 - 1) ** 2, 0, 1))
+    fibre = 0.5 + 0.5 * np.sin((U * 2 - V) * 34 * np.pi + noise(571, 2, 20) * 6)
+    t = np.clip(strand * 0.62 + fibre * 0.16 + (noise(572, 20, 400, 0.6) - 0.5) * 0.4, 0, 1)
+    return finish("rope", ramp(t, "3b2a1a", "87683f", "c4a26a", "ecd6a2"), strand, 0.05, only="albedo")
+
+
+def _mark(name: str, wide: float, deep: float, seed: int, paint) -> str:
+    """Znak malowany na deskach: przezroczyste tło, a farba starta. Wymiary w metrach."""
+    img = Image.new("RGBA", (N, N), (240, 226, 190, 0))
+
+    def spot(x, y):
+        return ((x / wide + 0.5) * N, (y / deep + 0.5) * N)
+
+    paint(ImageDraw.Draw(img), spot)
+    data = np.asarray(img) / 255
+    wear = noise(seed, 3, 260, 0.9)
+    alpha = data[..., 3] * (0.9 - 0.75 * smooth(0.5, 0.72, wear))
+    # Kolor bez tła przy krawędziach, żeby farba nie miała jasnej obwódki.
+    out = np.dstack([data[..., :3], alpha]).reshape(SIZE, 2, SIZE, 2, 4)
+    weight = out[..., 3:] + 1e-4
+    flat = (out[..., :3] * weight).sum((1, 3)) / weight.sum((1, 3))
+    done = np.dstack([flat, out[..., 3].mean((1, 3))])
+    Image.fromarray((done * 255 + 0.5).astype(np.uint8)).save(OUT / f"{name}_albedo.webp", method=6, quality=92, exact=True)
+    return name
+
+
+WHITE, RED, NAVY = (240, 226, 190, 255), (176, 58, 42, 255), (38, 66, 110, 255)
+
+
+def _ring(draw, spot, far: float, thick: float, color) -> None:
+    turns = np.linspace(0, 2 * np.pi, 181)
+    for a, b in zip(turns, turns[1:]):
+        corners = [(far, a), (far, b), (far - thick, b), (far - thick, a)]
+        draw.polygon([spot(r * np.cos(t), r * np.sin(t)) for r, t in corners], fill=color)
+
+
+def mark_compass() -> str:
+    """Róża wiatrów na środku rynku."""
+
+    def paint(draw, spot):
+        _ring(draw, spot, 12.6, 0.55, NAVY)
+        _ring(draw, spot, 11.7, 0.22, WHITE)
+        for i in range(48):
+            t, w = i * np.pi / 24, 0.012 if i % 4 else 0.03
+            draw.polygon([spot(r * np.cos(a), r * np.sin(a)) for r, a in ((13.9, t - w), (13.9, t + w), (13, t + w), (13, t - w))],
+                         fill=WHITE)
+        for step, far, near, colors in ((1, 7.4, 3.6, (NAVY, WHITE)), (0, 11.0, 3.6, (RED, WHITE))):
+            for i in range(4):
+                t = i * np.pi / 2 + step * np.pi / 4
+                for sign, color in zip((-1, 1), colors):
+                    side = t + sign * np.pi / 4
+                    draw.polygon([spot(0, 0), spot(far * np.cos(t), far * np.sin(t)),
+                                  spot(near * np.cos(side), near * np.sin(side))], fill=color)
+
+    return _mark("mark_compass", 40, 40, 581, paint)
+
+
+def mark_landing() -> str:
+    """Lądowisko smoków: krąg ze śladem łapy i pasy na końcach pomostu."""
+
+    def paint(draw, spot):
+        _ring(draw, spot, 5.4, 0.5, WHITE)
+        _ring(draw, spot, 4.6, 0.2, RED)
+        turns = np.linspace(0, 2 * np.pi, 60)
+        draw.polygon([spot(1.7 * np.cos(t), 1.9 + (1.0 if np.sin(t) > 0 else 1.35) * np.sin(t)) for t in turns], fill=WHITE)
+        for lean in (-0.72, 0.0, 0.72):  # palce zakończone pazurami
+            way, side = np.array([np.sin(lean), -np.cos(lean)]), np.array([np.cos(lean), np.sin(lean)])
+            s = np.linspace(0, 1, 30)
+            wide = 0.62 * np.sin(np.pi * s**0.45) ** 0.9
+            line = np.array([0, 1.5]) + way * (1.75 + 3.2 * s)[:, None]
+            draw.polygon([spot(*q) for q in np.vstack([line + side * wide[:, None], (line - side * wide[:, None])[::-1]])], fill=WHITE)
+        for end in (-1, 1):
+            for i in range(14):
+                y = -6.5 + i * 13 / 14
+                draw.polygon([spot(end * 13.6, y), spot(end * 12.5, y + 0.5), spot(end * 12.5, y + 1.43), spot(end * 13.6, y + 0.93)],
+                             fill=RED if i % 2 else WHITE)
+            for k in (0, 1):  # strzałki do kręgu
+                x = end * (10.6 - k * 1.9)
+                draw.polygon([spot(x, -2), spot(x - end * 1.6, 0), spot(x, 2), spot(x + end * 0.7, 2),
+                              spot(x - end * 0.9, 0), spot(x + end * 0.7, -2)], fill=WHITE)
+
+    return _mark("mark_landing", 29, 14, 591, paint)
+
+
 MATERIALS = {
     f.__name__: f
     for f in (grass, meadow, rock, cliff, basalt, sand, snow, litter, water, ocean, foam, thatch, planks, tapa, cloth, leather,
               bark, bark_birch, bark_palm, bark_pine, leaves, needles, blade, sprigs, masonry, flagstone, icewall, rootwall, fur, feathers, shell, hide,
-              dragon_scales)
+              dragon_scales, deck_market, deck_homes, deck_mayor, deck_tower, deck_harbour, deck_pier, timber, rope,
+              mark_compass, mark_landing)
 }
 
 

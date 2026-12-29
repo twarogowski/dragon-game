@@ -2,8 +2,12 @@ class_name PlankMesh
 extends RefCounted
 ## Zbija jedną siatkę z desek, belek i lin. Każda deska ma trochę inny odcień.
 
-## Odcień drewna: zwietrzałe deski są jaśniejsze i mniej rude.
-var tint := Color(0.86, 0.9, 0.98)
+## Ile metrów zajmuje tekstura (w poprzek i wzdłuż). Lina owija się nią raz.
+const SCALES: Dictionary[StringName, Vector2] = {&"timber": Vector2(1.6, 3.2)}
+const TILE := Vector2(3, 3)
+
+## Prostokąt (x i z), na którym leży malowany znak platformy.
+var mark := Rect2(0, 0, 1, 1)
 
 var _tools: Dictionary[StringName, SurfaceTool] = {}
 var _rng := RandomNumberGenerator.new()
@@ -27,6 +31,7 @@ func beam(slot: StringName, from: Vector3, to: Vector3, wide: float, thick: floa
 ## Prostopadłościan; kolumny basis to jego trzy krawędzie.
 func box(slot: StringName, middle: Vector3, edges: Basis) -> void:
 	var tool := _tool(slot)
+	var tile: Vector2 = SCALES.get(slot, TILE)
 	var shade := _rng.randf_range(0.72, 1.0)
 	var warm := _rng.randf_range(-0.05, 0.05)
 	var shift := Vector2(_rng.randi_range(0, 6) / 7.0, _rng.randf())  # tekstura ma siedem desek
@@ -43,7 +48,7 @@ func box(slot: StringName, middle: Vector3, edges: Basis) -> void:
 			if one.cross(two).dot(out) > 0.0:
 				two = -two
 			var light := shade * (1.0 if out.y > 0.0 else 0.72)
-			tool.set_color(Color(light * (1.0 + warm), light, light * (1.0 - warm)) * tint)
+			tool.set_color(Color(light * (1.0 + warm), light, light * (1.0 - warm)))
 			tool.set_normal(out.normalized())
 			var corners: Array[Vector2] = [
 				Vector2(-1, -1),
@@ -55,8 +60,13 @@ func box(slot: StringName, middle: Vector3, edges: Basis) -> void:
 			]
 			for corner in corners:
 				var spot := Vector2(corner.y * two.length(), corner.x * one.length())
-				tool.set_uv(spot / 6.0 + shift)
-				tool.add_vertex(middle + out + one * corner.x * 0.5 + two * corner.y * 0.5)
+				if slot == &"rope":
+					tile = Vector2.ONE * two.length()
+					tile.y *= 4.0
+				tool.set_uv(spot / 2.0 / tile + shift)
+				var point := middle + out + one * corner.x * 0.5 + two * corner.y * 0.5
+				tool.set_uv2((Vector2(point.x, point.z) - mark.position) / mark.size)
+				tool.add_vertex(point)
 
 
 ## Zwisająca lina.
@@ -65,7 +75,7 @@ func rope(from: Vector3, to: Vector3, sag: float, thick: float = 0.06, parts: in
 	for i in range(1, parts + 1):
 		var t := float(i) / parts
 		var next := from.lerp(to, t) + Vector3.DOWN * sag * 4.0 * t * (1.0 - t)
-		beam(&"wood", last, next, thick, thick)
+		beam(&"rope", last, next, thick, thick)
 		last = next
 
 
