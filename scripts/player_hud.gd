@@ -87,8 +87,13 @@ func _ready() -> void:
 	profile.fish_changed.connect(func(_count: int) -> void: _refresh())
 	rider.dragon.taming.changed.connect(_refresh)
 	traveller.arrived.connect(func(isle: Island) -> void: _show_toast(isle.title, 3.0))
+	_connect_city()
 	rider.whistled.connect(_on_whistled)
-	rider.dragon.autopilot.arrived.connect(_show_toast.bind("Smok jest przy tobie!"))
+	rider.dragon.autopilot.arrived.connect(
+		func() -> void:
+			var is_far := rider.dragon.autopilot.distance() > Rider.CALL_DISTANCE * 2.0
+			_show_toast("Smok czeka na pomoście!" if is_far else "Smok jest przy tobie!")
+	)
 	rider.was_hit.connect(
 		func(stolen: bool) -> void: _show_toast("Wiking ukradł ci rybę!" if stolen else "Auć!")
 	)
@@ -98,6 +103,22 @@ func _ready() -> void:
 		torch.wrong_power.connect(_on_wrong_power.bind(torch))
 	rider.dragon.taming.tamed.connect(_show_toast.bind("Smok ci zaufał!"))
 	_refresh()
+
+
+func _connect_city() -> void:
+	var city := SkyCity.of(get_tree())
+	if city == null:
+		return
+	city.rescue.boarded.connect(
+		func(who: Rider) -> void:
+			if who == rider:
+				_show_toast(SkyCity.TITLE, 3.0)
+	)
+	city.rescue.rescued.connect(
+		func(who: Rider, by_dragon: bool) -> void:
+			if who == rider:
+				_show_toast("Smok cię złapał!" if by_dragon else "Wiatr zaniósł cię z powrotem!")
+	)
 
 
 func show_world(map: Texture2D) -> void:
@@ -330,8 +351,12 @@ func _quest_text() -> String:
 func _island_hint() -> String:
 	if rider.mount == null:
 		return ""
-	var goal: Island = null
+	var goal: Node3D = null
 	var best := INF
+	var city := SkyCity.of(get_tree())
+	if city and not city.is_known:
+		goal = city
+		best = city.global_position.distance_to(rider.global_position)
 	for isle: Island in get_tree().get_nodes_in_group("island"):
 		var gap := isle.global_position.distance_to(rider.global_position)
 		if not isle.discovered and gap < best:
@@ -343,7 +368,8 @@ func _island_hint() -> String:
 	var ahead := -camera.global_basis.z
 	var turn := Vector2(ahead.x, ahead.z).angle_to(Vector2(way.x, way.z))
 	var arrow := ARROWS[posmod(roundi(turn / (TAU / 8)), 8)]
-	return "\n%s  Nieodkryta wyspa: %d m" % [arrow, int(best)]
+	var title := "Coś wisi pod balonami" if goal == city else "Nieodkryta wyspa"
+	return "\n%s  %s: %d m" % [arrow, title, int(best)]
 
 
 func _nearest_torch() -> int:

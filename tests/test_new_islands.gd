@@ -88,6 +88,8 @@ func test_arrow_leads_to_undiscovered_islands_only() -> void:
 	var hud: PlayerHud = main.get_node("Hud/Player1")
 	check(hud._island_hint() == "", "strzałka przeszkadza pieszemu")
 	hud.rider.mount = hud.rider.dragon
+	check("pod balonami" in hud._island_hint(), "strzałka nie prowadzi do miasta w pobliżu")
+	SkyCity.of(tree).discover()
 	check("Nieodkryta wyspa" in hud._island_hint(), "brak strzałki w locie")
 	var volcano := _isle("VolcanoIsland")
 	hud.camera.look_at(

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Culture" format=3]
+
+[ext_resource type="Script" path="res://scripts/people/culture.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/rider_look.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/sailor.glb" id="man"]
+[ext_resource type="PackedScene" path="res://assets/models/sailor_woman.glb" id="woman"]
+[ext_resource type="Resource" path="res://resources/people/sailor_1.tres" id="look_1"]
+[ext_resource type="Resource" path="res://resources/people/sailor_2.tres" id="look_2"]
+[ext_resource type="Resource" path="res://resources/people/sailor_3.tres" id="look_3"]
+[ext_resource type="Resource" path="res://resources/people/sailor_4.tres" id="look_4"]
+
+[resource]
+script = ExtResource("1")
+id = &"sailors"
+title = "Podniebni żeglarze"
+models = Array[PackedScene]([ExtResource("man"), ExtResource("woman")])
+looks = Array[ExtResource("2")]([ExtResource("look_1"), ExtResource("look_2"), ExtResource("look_3"), ExtResource("look_4")])
+paint = Color(0.72, 0.27, 0.23, 1)
+dance = &"cheer"
+gift_coins = 5
+music = &"ukulele"
+greetings = PackedStringArray("Ahoj, gościu z nieba!", "Dobrego wiatru!", "Witaj na pokładzie!", "Trzymaj się lin i nie patrz w dół!")
+party = PackedStringArray("♪ Hej ho, w chmury by się szło! ♪", "Kto ostatni przy fontannie, ten zmywa pokład!", "Toast deszczówką!", "Tańczcie lekko, bo balony nie lubią tupania!")
+victory = PackedStringArray("Czyste niebo!")
+stories = PackedStringArray("Nasze miasto nigdy nie śpi w tym samym miejscu. Mój dziadek mówił, że domu nie trzeba szukać, dom sam przyleci.", "Każdy balon szyliśmy całą zimę. W czerwonym jest łata z moich starych spodni!", "Pod rynkiem też są domy. Sąsiad z dołu ma najlepszy widok, ale trochę kapie mu z ogródka.", "Wodę zbieramy z chmur. Dlatego nasza herbata smakuje jak burza.", "Gdy wiatr skrzypi w linach, to miasto opowiada, gdzie już było.", "Burmistrz ma lunetę. Mówi, że patrzy na pogodę, a naprawdę liczy krasnoludom wózki ze złotem.", "Raz przyleciała do nas gęś i nie chciała odlecieć. Teraz jest starszym bosmanem.", "Stajemy na chwilę przy każdej wyspie. Wikingowie zawsze machają. Albo rzucają toporami, z daleka trudno poznać.")
+talks = PackedStringArray("Słyszałeś, jak skrzypi most?|To nie most, to moje kolana.", "Zrzuciłeś skrzynię z marchewką!|Nie zrzuciłem. Wysłałem ją wyspiarzom.", "Daleko jeszcze?|Dokąd? My już jesteśmy w domu!", "Jaka dziś pogoda?|Patrz w dół, to właśnie ją mijamy.", "Kto dziś pilnuje palników?|Ty! Od rana!", "Masz lęk wysokości?|Nie. Mam lęk niskości. Na ziemi kręci mi się w głowie.", "Gdzie moje gogle?|Na twoim czole.", "Pranie ci odleciało!|To dobrze, poleciało się wysuszyć.")

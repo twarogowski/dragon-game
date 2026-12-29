@@ -244,8 +244,15 @@ func test_coins_come_from_rings_and_quests() -> void:
 func test_every_shop_stands_on_free_dry_land_and_keeps_peace() -> void:
 	await _start()
 	var merchants := tree.get_nodes_in_group("merchant")
-	check(merchants.size() == 5, "sprzedawców jest %d" % merchants.size())
+	check(merchants.size() == 6, "sprzedawców jest %d" % merchants.size())
+	var city := SkyCity.of(tree)
 	for merchant: Merchant in merchants:
+		if city.is_ancestor_of(merchant):  # ten sklep stoi na deskach i płynie z miastem
+			var boards := city.ground_at(merchant.global_position)
+			check(absf(boards - merchant.global_position.y) < 0.2, "%s lata" % merchant.title)
+			await _visit(merchant)
+			check(rider.shop_nearby() == merchant, "nie da się podejść: %s" % merchant.title)
+			continue
 		var isle: Island
 		for one: Island in tree.get_nodes_in_group("island"):
 			if one.contains(merchant.global_position):

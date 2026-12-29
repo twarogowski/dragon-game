@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/people/merchant.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/sailor_woman.glb" id="model"]
+[ext_resource type="Resource" path="res://resources/people/sailor_4.tres" id="look"]
+[ext_resource type="PackedScene" path="res://assets/models/stall.glb" id="stall"]
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="item"]
+[ext_resource type="Resource" path="res://resources/items/dragon_makeover.tres" id="dragon_makeover"]
+[ext_resource type="Resource" path="res://resources/items/potion_jump.tres" id="potion_jump"]
+[ext_resource type="Resource" path="res://resources/items/potion_mana.tres" id="potion_mana"]
+[ext_resource type="Resource" path="res://resources/items/potion_speed.tres" id="potion_speed"]
+[ext_resource type="Resource" path="res://resources/items/hat_pilot.tres" id="hat_pilot"]
+[ext_resource type="Resource" path="res://resources/items/cape_wind.tres" id="cape_wind"]
+[ext_resource type="Resource" path="res://resources/items/saddle_racing.tres" id="saddle_racing"]
+
+[node name="SkyTrader" type="Node3D"]
+script = ExtResource("1")
+title = "Kapitanka Zefira"
+model = ExtResource("model")
+look = ExtResource("look")
+stall = ExtResource("stall")
+paint = Color(0.788, 0.259, 0.184, 1)
+stock = Array[ExtResource("item")]([ExtResource("potion_jump"), ExtResource("potion_mana"), ExtResource("potion_speed"), ExtResource("hat_pilot"), ExtResource("cape_wind"), ExtResource("saddle_racing"), ExtResource("dragon_makeover")])
+greetings = PackedStringArray("Ahoj! Towar prosto z sześciu wysp!", "Pilotka, płaszcz, eliksir? U mnie wszystko lekkie jak piórko.", "Kupuj śmiało, następna wyspa dopiero za parę minut!")
+thanks = PackedStringArray("Pomyślnych wiatrów!", "Dobry wybór, pasuje do chmur!", "Wpadnij znowu, byle nie za burtę!")

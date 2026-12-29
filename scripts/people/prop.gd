@@ -20,6 +20,8 @@ const COLORS: Dictionary[String, Color] = {
 	"gold": Color("e8b23c"),
 	"lava": Color("ff5a12"),
 	"ice": Color("a9dcf2"),
+	"timber": Color("f0e2d2"),
+	"rope": Color("f2e6d0"),
 }
 const GLOW: Dictionary[String, float] = {"flame": 1.6, "rune": 0.9, "lava": 0.75, "ice": 0.12}
 const TEXTURES: Dictionary[String, String] = {
@@ -32,6 +34,8 @@ const TEXTURES: Dictionary[String, String] = {
 	"leaf": "blade",
 	"fish": "hide",
 	"ice": "icewall",
+	"timber": "timber",
+	"rope": "rope",
 }
 
 static var _painted: Dictionary[String, StandardMaterial3D] = {}
@@ -40,14 +44,7 @@ static var _painted: Dictionary[String, StandardMaterial3D] = {}
 ## tapa: czy tkaniny mają polinezyjski wzór.
 static func create(model: PackedScene, size: Vector3, paint: Color, tapa := false) -> Prop:
 	var prop := Prop.new()
-	var view: Node3D = model.instantiate()
-	prop.add_child(view)
-	paint_model(view, paint, tapa)
-	for part: MeshInstance3D in view.find_children("*", "MeshInstance3D", true, false):
-		var bulk := part.get_aabb().size.length()
-		part.visibility_range_end = clampf(bulk * 32.0, 90.0, 420.0)
-		if bulk < 3.5:
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	prop.add_child(view_of(model, paint, tapa))
 	if size != Vector3.ZERO:
 		var box := BoxShape3D.new()
 		box.size = size
@@ -56,6 +53,18 @@ static func create(model: PackedScene, size: Vector3, paint: Color, tapa := fals
 		shape.position.y = size.y / 2
 		prop.add_child(shape)
 	return prop
+
+
+## Sam wygląd, bez kolizji.
+static func view_of(model: PackedScene, paint: Color, tapa := false) -> Node3D:
+	var view: Node3D = model.instantiate()
+	paint_model(view, paint, tapa)
+	for part: MeshInstance3D in view.find_children("*", "MeshInstance3D", true, false):
+		var bulk := part.get_aabb().size.length()
+		part.visibility_range_end = clampf(bulk * 32.0, 90.0, 420.0)
+		if bulk < 3.5:
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return view
 
 
 static func paint_model(view: Node3D, paint: Color, tapa := false) -> void:
@@ -81,6 +90,8 @@ static func _material(slot: String, paint: Color, tapa: bool) -> StandardMateria
 			material.albedo_texture = load("res://assets/textures/cloth_albedo.webp")
 	elif slot == "paint":
 		material.albedo_color = paint
+	elif slot.begins_with("deck_"):  # deski miasta mają kolor już w teksturze
+		material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % slot)
 	else:
 		material.albedo_color = COLORS[slot]
 	if TEXTURES.has(slot):

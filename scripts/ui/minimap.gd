@@ -10,6 +10,7 @@ const INK := Color(0.05, 0.08, 0.14, 0.9)
 const GOLD := Color("ffd35c")
 const TORCH := Color("ff8a2b")
 const GATE := Color("c08cff")
+const CITY := Color("ff9d6b")
 const PAINT: Shader = preload("res://shaders/minimap.gdshader")
 
 var rider: Rider
@@ -69,6 +70,9 @@ func _collect() -> void:
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if not island.discovered:
 			_mark(&"unknown", island.global_position, Color.WHITE, true)
+	var city := SkyCity.of(get_tree())
+	if city:
+		_mark(&"city", city.global_position, CITY, city.is_known)
 	var nearest: Torch = null
 	var best := INF
 	for torch: Torch in get_tree().get_nodes_in_group("torch"):
@@ -109,6 +113,11 @@ func _draw() -> void:
 					Vector2(-6, 7), Vector2(-6, -3), Vector2(0, -9), Vector2(6, -3), Vector2(6, 7)
 				]
 				_shape(at, arch, mark.color)
+			&"city":  # balon z koszem
+				draw_line(at + Vector2(-4, 1), at + Vector2(-2, 9), INK, 1.5, true)
+				draw_line(at + Vector2(4, 1), at + Vector2(2, 9), INK, 1.5, true)
+				_dot(at + Vector2(0, -3), 6.5, mark.color)
+				draw_rect(Rect2(at + Vector2(-3, 7), Vector2(6, 5)), INK)
 			&"unknown":
 				_letter(at, "?", 20, mark.color, 6)
 			&"torch":

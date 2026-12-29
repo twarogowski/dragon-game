@@ -35,19 +35,9 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	var middle := (
-		center if center != Vector2.ZERO else Vector2(island.shape.meadow.x, island.shape.meadow.y)
-	)
-	global_position = island.global_position + Vector3(middle.x, 0, middle.y)
-	global_position.y = island.height_at(global_position)
 	_next_brawl = randf_range(brawl_pause.x, brawl_pause.y)
 	_rng.seed = hash(name)
-	_build_fire()
-	_build_houses()
-	_build_boat()
-	_build_items()
-	_build_fence()
-	_place_trader()
+	_settle()
 	for i in people:
 		var person := Villager.new()
 		person.name = "Person%d" % (i + 1)
@@ -56,6 +46,21 @@ func _ready() -> void:
 		person.global_position = random_place()
 		person.rotation.y = randf() * TAU
 		villagers.append(person)
+
+
+## Zajmuje miejsce na wyspie i stawia budynki.
+func _settle() -> void:
+	var middle := (
+		center if center != Vector2.ZERO else Vector2(island.shape.meadow.x, island.shape.meadow.y)
+	)
+	global_position = island.global_position + Vector3(middle.x, 0, middle.y)
+	global_position.y = island.height_at(global_position)
+	_build_fire()
+	_build_houses()
+	_build_boat()
+	_build_items()
+	_build_fence()
+	_place_trader()
 
 
 func _physics_process(delta: float) -> void:
@@ -157,8 +162,23 @@ func place_by_fire() -> Vector3:
 	return _on_ground(global_position + Vector3(cos(turn), 0, sin(turn)) * randf_range(3.0, 4.6))
 
 
+## Wysokość podłogi pod punktem; poniżej zera nie ma po czym chodzić.
+func ground_at(spot: Vector3) -> float:
+	return island.height_at(spot)
+
+
+## O ile wioska przesunęła się w ostatnim kroku. Zwykła stoi w miejscu.
+func drift() -> Vector3:
+	return Vector3.ZERO
+
+
+## Dokąd teraz iść, żeby dojść do celu. Po ziemi idzie się prosto.
+func way_to(_from: Vector3, goal: Vector3) -> Vector3:
+	return goal
+
+
 func _on_ground(spot: Vector3) -> Vector3:
-	return Vector3(spot.x, island.height_at(spot), spot.z)
+	return Vector3(spot.x, ground_at(spot), spot.z)
 
 
 func random_place() -> Vector3:
