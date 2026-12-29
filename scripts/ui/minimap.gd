@@ -10,6 +10,7 @@ const INK := Color(0.05, 0.08, 0.14, 0.9)
 const GOLD := Color("ffd35c")
 const TORCH := Color("ff8a2b")
 const GATE := Color("c08cff")
+const DOCK := Color("f4f1e4")
 const CITY := Color("ff9d6b")
 const PAINT: Shader = preload("res://shaders/minimap.gdshader")
 
@@ -45,7 +46,7 @@ func show_world(map: Texture2D) -> void:
 func _process(delta: float) -> void:
 	if rider == null or not is_visible_in_tree():
 		return
-	var wanted := ON_DRAGON if rider.mount else ON_FOOT
+	var wanted := ON_DRAGON if rider.mount or rider.sailor.boat else ON_FOOT
 	metres = lerpf(metres, wanted, 1.0 - exp(-3.0 * delta))
 	var here := rider.global_position
 	_paint.set_shader_parameter("center", Vector2(here.x, here.z))
@@ -73,6 +74,8 @@ func _collect() -> void:
 	var city := SkyCity.of(get_tree())
 	if city:
 		_mark(&"city", city.global_position, CITY, city.is_known)
+	for dock: Dock in get_tree().get_nodes_in_group("dock"):
+		_mark(&"dock", dock.deck_place(), DOCK, false)
 	for portal: Portal in get_tree().get_nodes_in_group("portal"):
 		var is_open := portal.state != Portal.State.ASLEEP
 		var tint := portal.style.tint if is_open else Color("8d93a0")
@@ -122,6 +125,13 @@ func _draw() -> void:
 				draw_line(at + Vector2(4, 1), at + Vector2(2, 9), INK, 1.5, true)
 				_dot(at + Vector2(0, -3), 6.5, mark.color)
 				draw_rect(Rect2(at + Vector2(-3, 7), Vector2(6, 5)), INK)
+			&"dock":  # kotwica
+				for width: float in [5.0, 2.2]:
+					var paint: Color = INK if width > 3.0 else mark.color
+					draw_arc(at + Vector2(0, -6), 2.2, 0.0, TAU, 12, paint, width, true)
+					draw_line(at + Vector2(0, -4), at + Vector2(0, 7), paint, width, true)
+					draw_line(at + Vector2(-4, -1), at + Vector2(4, -1), paint, width, true)
+					draw_arc(at + Vector2(0, 1), 6.0, 0.35, PI - 0.35, 12, paint, width, true)
 			&"portal":  # krąg
 				draw_arc(at, 6.0, 0.0, TAU, 20, INK, 6.0, true)
 				draw_arc(at, 6.0, 0.0, TAU, 20, mark.color, 3.0, true)

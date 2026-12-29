@@ -113,6 +113,7 @@ func _collect_player(id: int) -> Dictionary:
 		"trust": dragon.taming.trust,
 		"look": dragon.look.to_save() if dragon.is_look_chosen else {},
 		"power": dragon.powers.find(dragon.breath),
+		"boat": _boat_of(rider),
 		"rider_place": _rider_place(rider),
 		"dragon_place": _place_of(dragon),
 		"map": profile.show_map,
@@ -166,6 +167,7 @@ func _restore_player(rider: Rider, data: Dictionary) -> void:
 	dragon.use_power(int(data.get("power", 0)))
 	_put_at(dragon, data.get("dragon_place", []))
 	_put_at(rider, data.get("rider_place", []))
+	_restore_boat(rider, data.get("boat", {}))
 	if data.get("mounted", false) and dragon.taming.is_tame():
 		rider.mount_up()
 		if data.get("flying", false):
@@ -211,8 +213,32 @@ func _place_of(body: Node3D) -> Array[float]:
 	return [spot.x, spot.y, spot.z, body.global_rotation.y]
 
 
-## Kto wyjdzie z gry w lochu, wróci przed jego bramę.
+## Łódka, w której siedzi gracz, albo pusty słownik.
+func _boat_of(rider: Rider) -> Dictionary:
+	var boat := rider.sailor.boat
+	return {"name": String(boat.name), "place": _place_of(boat)} if boat else {}
+
+
+## Gdy łódki już nie ma, gracz zostaje na pomoście, a nie na środku morza.
+func _restore_boat(rider: Rider, data: Dictionary) -> void:
+	var id := str(data.get("name", ""))
+	var place: Array = data.get("place", [])
+	if not id.is_valid_ascii_identifier() or place.size() != 4:
+		return
+	var boat := world.get_node_or_null(id) as Boat
+	if boat and boat.crew.size() < 2:
+		if boat.crew.is_empty():
+			var spot := Vector3(place[0], place[1], place[2])
+			boat.global_transform = Transform3D(Basis(Vector3.UP, place[3]), spot)
+			boat.reset_physics_interpolation()
+		rider.sailor.board(boat)
+
+
+## Kto wyjdzie z gry w lochu, wróci przed jego bramę, a kto w łódce, ten zapisze się przy pomoście.
 func _rider_place(rider: Rider) -> Array[float]:
+	if rider.sailor.boat:
+		var deck := rider.sailor.boat.dock.deck_place()
+		return [deck.x, deck.y, deck.z, rider.sailor.boat.dock.global_rotation.y]
 	if not rider.fighter.active:
 		return _place_of(rider)
 	var door := dungeon.gate.doorstep(rider.player_id - 1)

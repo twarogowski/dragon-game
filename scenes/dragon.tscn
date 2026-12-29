@@ -19,6 +19,7 @@ radius = 0.95
 height = 3.6
 
 [node name="Dragon" type="CharacterBody3D" groups=["dragon", "power_target"]]
+collision_mask = 17
 script = ExtResource("1")
 flight = ExtResource("5")
 look = ExtResource("6")

@@ -19,6 +19,7 @@ uniform vec3 shallow_color : source_color = vec3(0.16, 0.61, 0.60);
 global uniform vec4 sky_top : source_color;
 global uniform vec4 sky_horizon : source_color;
 global uniform float storm;
+#include "waves.gdshaderinc"
 
 varying vec2 place;
 varying vec2 on_map;
@@ -29,14 +30,6 @@ float depth_at(vec2 p) {
 	vec2 map = p / island_size + 0.5;
 	float inside = step(abs(map.x - 0.5), 0.498) * step(abs(map.y - 0.5), 0.498);
 	return mix(9.0, -textureLod(seabed, map, 0.0).r, inside);
-}
-
-// Fala Gerstnera: ostrzejszy grzbiet niż zwykły sinus.
-void add_wave(vec2 p, vec2 dir, float wave_length, float amp, inout vec3 offset, inout vec2 tilt) {
-	float k = TAU / wave_length;
-	float phase = k * dot(dir, p) - sqrt(9.8 * k) * TIME;
-	offset += vec3(dir.x * amp * 0.8 * cos(phase), amp * sin(phase), dir.y * amp * 0.8 * cos(phase));
-	tilt += dir * k * amp * cos(phase);
 }
 
 // Grzbiet przyboju. Pozycję fali wyznacza głębokość, więc fala zawsze płynie do plaży.
@@ -54,16 +47,17 @@ void vertex() {
 	vec2 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 	float depth = depth_at(on_map);
 	vec2 rim = smoothstep(vec2(0.5), vec2(0.42), abs(on_map / island_size));
-	float open_sea = smoothstep(0.3, 6.0, depth) * rim.x * rim.y * wave_height * (1.0 + storm * 0.7);
+	// Na granicy mapy wyspy fale przechodzą w takie, jakie są na otwartym morzu.
+	float open_sea = mix(1.0, smoothstep(0.3, 6.0, depth) * wave_height, rim.x * rim.y) * (1.0 + storm * 0.7);
+	// Daleko woda jest płaska, dzięki czemu wystarcza jej rzadka siatka.
+	float rise = open_sea * smoothstep(165.0, 95.0, distance(p, CAMERA_POSITION_WORLD.xz));
 	vec3 offset = vec3(0.0);
 	vec2 tilt = vec2(0.0);
-	add_wave(p, vec2(0.80, 0.60), 41.0, 0.34, offset, tilt);
-	add_wave(p, vec2(-0.34, 0.94), 27.0, 0.21, offset, tilt);
-	add_wave(p, vec2(0.98, -0.20), 18.0, 0.13, offset, tilt);
+	add_waves(p, offset, tilt);
 	crest = offset.y * open_sea;
 	// Cała woda przy brzegu powoli wchodzi na piasek i się cofa.
 	float swash = sin(TIME * 0.75 + p.x * 0.02) * 0.10 * smoothstep(3.0, 0.0, depth) * surf;
-	VERTEX += offset * open_sea;
+	VERTEX += offset * rise;
 	VERTEX.y += swash + breaker(depth, p) * 0.38 * surf;
 	slope = tilt * open_sea;
 	place = p;

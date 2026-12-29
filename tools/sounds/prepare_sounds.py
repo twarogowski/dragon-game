@@ -32,6 +32,8 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 
 # nazwa: (id nagrania, początek w s, długość w s, wysokość; 0,5 to dwa razy niżej i wolniej)
 LOOPS = {
+    "boat_creak": ("73257", 1, 17, 1),
+    "sail_flap": ("280205", 0.3, 9, 0.85),
     "portal_hum": ("119009", 1, 24, 0.7),
     "sea": ("400660", 5, 22, 1),
     "wind": ("344887", 0.5, 18.5, 0.8),
@@ -56,6 +58,10 @@ LOOPS = {
     "hypnosis": ("421829", 0.6, 5.2, 0.9),
 }
 SHOTS = {
+    "oar_1": ("391969", 0.2, 1.0, 1),
+    "oar_2": ("391969", 3.3, 1.0, 1),
+    "oar_3": ("391969", 4.4, 0.9, 1),
+    "splash": ("250317", 0.1, 1.2, 0.9),
     "portal_wake": ("351408", 1, 3.6, 0.8),
     "portal_turn": ("170671", 0, 1.8, 1.2),
     "portal_pass": ("235463", 0, 3.5, 1.1),

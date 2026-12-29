@@ -88,7 +88,8 @@ func test_islands_do_not_overlap_and_ocean_fills_the_gaps() -> void:
 				var gap := (a.global_position - b.global_position).abs()
 				check(maxf(gap.x, gap.z) >= Island.SIZE, "mapy wysp nachodzą na siebie")
 	var ocean: Ocean = main.get_node("World/Ocean")
-	var cells: int = ocean.mesh.surface_get_array_len(0) / 6
+	# Dalekie kwadraty są w jednej siatce, a bliższe mają po dwie: gęstą i rzadką.
+	var cells: int = ocean.mesh.surface_get_array_len(0) / 6 + ocean.get_child_count() / 2
 	check(cells == 4 * Ocean.REACH * Ocean.REACH - 4 * isles.size(), "kwadratów oceanu: %d" % cells)
 	await _stop()
 

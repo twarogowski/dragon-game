@@ -12,6 +12,7 @@ extends Node
 @export var save_path: String = ""
 
 var _portals := PortalNetwork.new()
+var _sea := Sea.new()
 
 @onready var _quests: QuestLog = $Quests
 @onready var _save: SaveGame = $SaveGame
@@ -26,6 +27,9 @@ func _enter_tree() -> void:
 	_portals.name = "Portals"
 	_portals.portals = PortalSites.place($World)
 	add_child(_portals)
+	DockSites.place($World)
+	_sea.name = "Sea"
+	add_child(_sea)
 	if world_seed != 0:
 		print("Ziarno świata: %d" % world_seed)
 		get_window().title = "Smocza Wyspa – świat %d" % world_seed
@@ -90,6 +94,8 @@ func set_players(count: int) -> void:
 	var second: Rider = $World/Rider2
 	if not both and second.mount:
 		second.dismount()  # jego smok sam wyląduje
+	if not both:
+		second.sailor.abandon()
 	second.playing = both
 	second.visible = both
 	second.process_mode = Node.PROCESS_MODE_INHERIT if both else Node.PROCESS_MODE_DISABLED

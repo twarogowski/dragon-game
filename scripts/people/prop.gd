@@ -22,6 +22,8 @@ const COLORS: Dictionary[String, Color] = {
 	"ice": Color("a9dcf2"),
 	"timber": Color("f0e2d2"),
 	"rope": Color("f2e6d0"),
+	"canvas": Color("f1e6cc"),
+	"lid": Color.BLACK,  # tę część maluje BoatModel
 	"basalt": Color("d8d0cc"),
 	"mossy": Color("f4f2e6"),
 	"foliage": Color("8fc46a"),
@@ -40,6 +42,7 @@ const TEXTURES: Dictionary[String, String] = {
 	"ice": "icewall",
 	"timber": "timber",
 	"rope": "rope",
+	"canvas": "cloth",
 	"basalt": "basalt",
 	"mossy": "rootwall",
 	"foliage": "leaves",

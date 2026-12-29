@@ -25,6 +25,7 @@ const REST_TIME := 3.0  # tyle sekund trwa pełny odpoczynek
 const SPEED_BOOST := 1.5
 const JUMP_BOOST := 2.6
 const TIRED_UNTIL := 0.3  # zmęczony jeździec pobiegnie dopiero od tego poziomu sił
+const FASTEST_FLOOR := 16.0  # szybciej porusza się tylko lecący smok, a on nikogo nie porywa
 
 @export_range(1, 2) var player_id: int = 1
 @export var settings: RiderSettings
@@ -59,6 +60,7 @@ var _ride: Vector3 = Vector3.ZERO  # ruch podłogi, z której jeździec skoczył
 @onready var effects: PowerEffects = $Effects
 @onready var magic: Magic = $Magic
 @onready var fighter: Fighter = $Fighter
+@onready var sailor: Sailor = $Sailor
 @onready var _shape: CollisionShape3D = $Shape
 
 
@@ -76,8 +78,10 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if mount:
 		global_transform = mount.seat.global_transform.orthonormalized()  # smok bywa większy
+	elif sailor.boat:
+		global_transform = sailor.seat()
 	# Niski krasnolud siada tak samo wysoko jak człowiek.
-	model.position.y = model.seat_lift() if mount else 0.0
+	model.position.y = model.seat_lift() if mount or sailor.boat else 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -91,6 +95,8 @@ func _physics_process(delta: float) -> void:
 		var portal := PortalNetwork.beside(self)
 		if can_dismount():
 			dismount()
+		elif sailor.boat:
+			sailor.step_out()
 		elif thing:
 			if thing.can_use(self):
 				thing.use(self)
@@ -98,6 +104,8 @@ func _physics_process(delta: float) -> void:
 			shop_entered.emit(shop_nearby())
 		elif can_mount():
 			mount_up()
+		elif sailor.boat_nearby():
+			sailor.board(sailor.boat_nearby())
 		elif portal:
 			PortalNetwork.of(get_tree()).turn(portal)
 		elif can_feed():
@@ -114,20 +122,27 @@ func _physics_process(delta: float) -> void:
 			magic.cast()
 		elif controls.just_pressed(&"spell"):
 			magic.next_spell()
-	if mount == null:
+	if sailor.boat:
+		velocity = Vector3.ZERO
+		is_sprinting = false
+	elif mount == null:
 		_move(delta)
 		_scare_wary_dragon()
 	_safe = maxf(_safe - delta, 0.0)
 	_dizzy = maxf(_dizzy - delta, 0.0)
 	model.fallen = _dizzy > 0.5 or fighter.is_down
-	model.sitting = mount != null
+	model.sitting = mount != null or sailor.boat != null
+	model.stroke = sailor.boat.model.stroke() if sailor.is_rowing() else INF
+	model.swimming = sailor.is_swimming and mount == null
 	model.speed = 0.0 if mount else Vector2(velocity.x, velocity.z).length()
-	model.airborne = mount == null and not is_on_floor()
+	model.airborne = (
+		mount == null and sailor.boat == null and not sailor.is_swimming and not is_on_floor()
+	)
 
 
 ## Sprzedawca, przy którym stoi jeździec, chyba że smok jest bliżej.
 func shop_nearby() -> Merchant:
-	if mount:
+	if mount or sailor.boat:
 		return null
 	for merchant: Merchant in get_tree().get_nodes_in_group("merchant"):
 		var gap := merchant.global_position.distance_to(global_position)
@@ -158,7 +173,7 @@ func call_dragon() -> void:
 
 ## Najbliższy mieszkaniec, z którym można porozmawiać, albo null.
 func talk_partner() -> Villager:
-	if mount:
+	if mount or sailor.boat:
 		return null
 	var best: Villager = null
 	var best_gap := TALK_DISTANCE
@@ -215,7 +230,7 @@ func dismount() -> void:
 
 
 func can_be_hit() -> bool:
-	if mount or _safe > 0.0 or magic.is_shielded() or fighter.active:
+	if mount or sailor.boat or _safe > 0.0 or magic.is_shielded() or fighter.active:
 		return false
 	return not Merchant.keeps_peace_at(get_tree(), global_position)
 
@@ -301,9 +316,11 @@ func _move(delta: float) -> void:
 	var move := Vector2.ZERO if stunned else controls.move()
 	if effects.is_hypnotised():
 		move.x = -move.x
+	sailor.check_water()
 	rotate_y(-move.x * deg_to_rad(settings.turn_speed) * delta)
 
 	var wants_sprint := not stunned and controls.is_held(&"fire") and move.y < 0.0
+	wants_sprint = wants_sprint and not sailor.is_swimming
 	is_sprinting = wants_sprint and not _tired
 	if is_sprinting:
 		stamina = maxf(stamina - delta / sprint_time(), 0.0)
@@ -314,6 +331,8 @@ func _move(delta: float) -> void:
 
 	var target := -move.y * (sprint_speed() if is_sprinting else walk_speed())
 	target *= effects.speed_factor()
+	if sailor.is_swimming:
+		target *= Sailor.SWIM_SPEED
 	if move.y > 0.0:
 		target *= 0.6  # tyłem idzie się wolniej
 	var flat := -global_basis.z * target
@@ -325,9 +344,13 @@ func _move(delta: float) -> void:
 	velocity.y -= settings.gravity * delta
 	if is_on_floor() and not stunned and controls.just_pressed(&"up"):
 		velocity.y = sqrt(2.0 * settings.gravity * jump_height())
+	if sailor.is_swimming:
+		velocity = sailor.swim(velocity)
 	# W powietrzu leci dalej z miastem, z którego skoczył, zamiast zostawać w tyle.
 	if is_on_floor():
 		_ride = get_platform_velocity()
+		if _ride.length() > FASTEST_FLOOR:
+			_ride = Vector3.ZERO
 		move_and_slide()
 	else:
 		velocity += _ride

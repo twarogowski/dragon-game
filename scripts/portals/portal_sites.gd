@@ -30,10 +30,10 @@ static func place(world: Node3D) -> Array[Portal]:
 		if not STYLES.has(isle.name) or isle.shape == null:
 			continue
 		isle.measure()
-		var taken := _taken(world, isle)
+		var occupied := taken(world, isle)
 		var site := Vector3.INF
 		for slack: float in [1.0, 1.7, 3.0]:  # na górzystej wyspie godzi się na gorsze miejsce
-			site = find(isle, taken, slack)
+			site = find(isle, occupied, slack)
 			if site != Vector3.INF:
 				break
 		if site == Vector3.INF:
@@ -43,6 +43,7 @@ static func place(world: Node3D) -> Array[Portal]:
 		portal.style = load("res://resources/portals/%s.tres" % STYLES[isle.name])
 		portal.name = "Portal" + String(isle.name)
 		portal.rotation.y = site.z
+		portal.set_meta("room", ROOM)
 		var spot := Vector2(site.x, site.y)
 		portal.position = Vector3(spot.x, _top(isle, spot, site.z) + 0.03, spot.y) + isle.position
 		var stones := StaticBody3D.new()
@@ -147,8 +148,8 @@ static func _is_free(spot: Vector2, room: float, taken: Array[Vector3]) -> bool:
 
 
 ## Wszystko, co już stoi na wyspie: x i y to miejsce, z to promień.
-static func _taken(world: Node3D, isle: Island) -> Array[Vector3]:
-	var taken: Array[Vector3] = []
+static func taken(world: Node3D, isle: Island) -> Array[Vector3]:
+	var found: Array[Vector3] = []
 	for node in world.get_children():
 		var village := node as Village
 		if village:
@@ -156,15 +157,15 @@ static func _taken(world: Node3D, isle: Island) -> Array[Vector3]:
 				var middle := village.center
 				if middle == Vector2.ZERO:
 					middle = Vector2(isle.shape.meadow.x, isle.shape.meadow.y)
-				taken.append(Vector3(middle.x, middle.y, village.radius + FENCE))
+				found.append(Vector3(middle.x, middle.y, village.radius + FENCE))
 			continue
 		var thing := node as Node3D
 		if thing == null or thing is Island or thing is SkyCity or thing is Dungeon:
 			continue
 		var local := thing.position - isle.position
 		if isle.contains_local(local):
-			taken.append(Vector3(local.x, local.z, thing.get_meta("room", 7.0)))
-	return taken
+			found.append(Vector3(local.x, local.z, thing.get_meta("room", 7.0)))
+	return found
 
 
 ## Kręgi bez lasu: sam portal i pas dolotu z obu stron. Trzecia liczba to promień.

@@ -49,7 +49,7 @@ static func beside(rider: Rider) -> Portal:
 
 
 func near(rider: Rider) -> Portal:
-	if rider.fighter.active or (rider.mount and not rider.mount.is_flying()):
+	if rider.fighter.active or rider.sailor.boat or (rider.mount and not rider.mount.is_flying()):
 		return null
 	var portal := _nearest(rider.global_position)
 	if portal == null or portal.state != Portal.State.OPEN:

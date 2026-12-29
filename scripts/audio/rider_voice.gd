@@ -7,6 +7,7 @@ const STRIDE := 1.5  # metry między krokami
 @export var rider: Rider
 
 var _walked: float = 0.0
+var _was_swimming: bool = false
 
 
 func _ready() -> void:
@@ -15,6 +16,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if rider.sailor.is_swimming != _was_swimming:
+		_was_swimming = rider.sailor.is_swimming
+		if _was_swimming:
+			Sounds.play_on(self, &"splash", 40.0, -8.0)
 	if rider.mount or not rider.is_on_floor():
 		return
 	_walked += Vector2(rider.velocity.x, rider.velocity.z).length() * delta

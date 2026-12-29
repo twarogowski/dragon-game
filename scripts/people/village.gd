@@ -370,6 +370,8 @@ func _build_boat() -> void:
 		for step in range(6, 220, 2):
 			var spot := global_position + way * step
 			if island.height_at(spot) < 0.25:
+				if _is_dock_near(spot):
+					break
 				if best == Vector3.INF or step < best.distance_to(global_position):
 					best = Vector3(spot.x, global_position.y, spot.z)
 					_boat_place = best
@@ -378,6 +380,13 @@ func _build_boat() -> void:
 	if best != Vector3.INF:
 		var boat := _place(culture.boat, best, heading, Vector3(2.4, 1.6, 9.0))
 		boat.global_position.y = -0.15
+
+
+## Pomost gracza ma mieć wolny dostęp z obu stron.
+func _is_dock_near(spot: Vector3) -> bool:
+	return get_tree().get_nodes_in_group("dock").any(
+		func(dock: Dock) -> bool: return dock.global_position.distance_to(spot) < 26.0
+	)
 
 
 func _place(model: PackedScene, spot: Vector3, heading: float, size: Vector3, room := 0.0) -> Prop:

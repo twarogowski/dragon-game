@@ -153,9 +153,15 @@ func _process(_delta: float) -> void:
 	var underground := rider.fighter.active
 	_map.visible = profile.show_map and not underground and not _dragon.visible
 	($Bars as Control).visible = not _dragon.visible
-	_help.text = help_on_dragon if rider.mount else help_on_foot
-	if underground:
+	if rider.sailor.boat:
+		_help.text = (
+			"%s  płyń / wstecz\n%s %s  ster\n%s  przywołaj smoka"
+			% [up_down_keys, left_key, right_key, power_key]
+		)
+	elif underground:
 		_help.text = _dungeon_help()
+	else:
+		_help.text = help_on_dragon if rider.mount else help_on_foot
 	for label: Label in [_fish, _trust]:
 		label.visible = not underground
 	_trust.visible = _trust.visible and not rider.dragon.taming.is_tame()
@@ -163,9 +169,14 @@ func _process(_delta: float) -> void:
 	_stamina.value = rider.stamina
 	_prompt.text = _prompt_text()
 	_quest.text = _quest_text()
-	_power.visible = rider.mount != null
-	_power.text = "%s  moc: %s" % [power_key, rider.dragon.breath.label]
-	_power.modulate = rider.dragon.breath.color.lightened(0.35)
+	# Napis zmienia się raz na klatkę, bo inaczej cały panel układałby się od nowa.
+	var is_sailing := rider.sailor.boat != null and rider.sailor.boat.has_sail
+	_power.visible = rider.mount != null or is_sailing
+	if is_sailing:
+		_show_wind(rider.sailor.boat)
+	else:
+		_power.text = "%s  moc: %s" % [power_key, rider.dragon.breath.label]
+		_power.modulate = rider.dragon.breath.color.lightened(0.35)
 	_show_magic()
 	for label: Label in [_help, _quest, _prompt, _toast]:
 		label.visible = not (_races.visible or _dragon.visible)
@@ -369,14 +380,36 @@ func _quest_text() -> String:
 	return text + _island_hint()
 
 
-## Prowadzi lecącego gracza do najbliższej nieodkrytej wyspy.
+## Żeglarz widzi, dokąd wieje wiatr względem dziobu.
+func _show_wind(boat: Boat) -> void:
+	var wind := boat.global_basis.inverse() * Sea.of(get_tree()).wind()
+	var turn := Vector2(0, -1).angle_to(Vector2(wind.x, wind.z))
+	var tail := boat.tail_wind()
+	var title := "z boku"
+	if tail > 0.5:
+		title = "w plecy, pełna szybkość!"
+	elif tail < -0.5:
+		title = "w twarz, płyniesz wolno"
+	_power.text = "Wiatr %s  %s" % [ARROWS[posmod(roundi(turn / (TAU / 8)), 8)], title]
+	_power.modulate = Color("bfe6ff")
+
+
+func _boat_text() -> String:
+	if rider.sailor.can_land():
+		return "%s  wysiądź" % interact_key
+	if rider.can_mount():
+		return "%s  wskocz na smoka" % interact_key
+	return ""
+
+
+## Prowadzi lecącego albo płynącego gracza do najbliższej nieodkrytej wyspy.
 func _island_hint() -> String:
-	if rider.mount == null:
+	if rider.mount == null and rider.sailor.boat == null:
 		return ""
 	var goal: Node3D = null
 	var best := INF
 	var city := SkyCity.of(get_tree())
-	if city and not city.is_known:
+	if city and not city.is_known and rider.mount:
 		goal = city
 		best = city.global_position.distance_to(rider.global_position)
 	for isle: Island in get_tree().get_nodes_in_group("island"):
@@ -415,10 +448,20 @@ func _prompt_text() -> String:
 	var text := ""
 	if rider.fighter.active or Usable.nearest(rider):
 		return _place_text()
+	if rider.sailor.boat:
+		return _boat_text()
+	if rider.sailor.is_carried:
+		return "Tu jest za głęboko! Prąd zanosi cię do brzegu."
 	if rider.shop_nearby():
 		text = "%s  sklep: %s" % [interact_key, rider.shop_nearby().title]
 	elif rider.can_mount():
 		text = "%s  wsiądź na smoka" % interact_key
+	elif rider.sailor.boat_nearby():
+		var boat := rider.sailor.boat_nearby()
+		var title := "żaglówki" if boat.has_sail else "wiosłówki"
+		text = "%s  wsiądź do %s" % [interact_key, title]
+		if boat.crew.size() == 1:
+			text += " jako pasażer"
 	elif PortalNetwork.beside(rider):
 		text = _portal_text(PortalNetwork.beside(rider))
 	elif rider.can_dismount():

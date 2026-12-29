@@ -9,6 +9,7 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `bear_growl` | Growling Beast | pnthr | https://freesound.org/s/341178/ | CC0 |
 | `big_splash` | water splash | audiosmedia | https://freesound.org/s/243519/ | CC0 |
 | `birds` | Forest Birds singing | Maxyspb | https://freesound.org/s/427085/ | CC0 |
+| `boat_creak` | Ship groans in harbour.wav | jakobhandersen | https://freesound.org/s/73257/ | CC0 |
 | `bog_roar_1` | Deep Roar Burp.wav | noahpardo | https://freesound.org/s/345731/ | CC0 |
 | `bog_roar_2` | gurgle then slurp.wav | Kneedless | https://freesound.org/s/167454/ | CC0 |
 | `bone_hit_1` | Crunching Bones.wav | spookymodem | https://freesound.org/s/249811/ | CC0 |
@@ -77,6 +78,9 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `mole_1` | Angry Growl | Matvej | https://freesound.org/s/157890/ | CC0 |
 | `mole_2` | Angry Growl | Matvej | https://freesound.org/s/157890/ | CC0 |
 | `mole_down` | Angry Growl | Matvej | https://freesound.org/s/157890/ | CC0 |
+| `oar_1` | splashes on pool | ssierra1202 | https://freesound.org/s/391969/ | CC0 |
+| `oar_2` | splashes on pool | ssierra1202 | https://freesound.org/s/391969/ | CC0 |
+| `oar_3` | splashes on pool | ssierra1202 | https://freesound.org/s/391969/ | CC0 |
 | `ow_1` | Male_Scream_7.wav | AlineAudio | https://freesound.org/s/416545/ | CC0 |
 | `ow_2` | Male_Scream_10.wav | AlineAudio | https://freesound.org/s/416538/ | CC0 |
 | `panther_growl` | lion_growls.wav | stratcat322 | https://freesound.org/s/270383/ | CC0 |
@@ -98,6 +102,7 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `roar_3` | 26-Roar.wav | cazadordoblekatana | https://freesound.org/s/429124/ | CC0 |
 | `rubble_1` | Rocks in a bucket.wav | Hortilux | https://freesound.org/s/204110/ | CC0 |
 | `rubble_2` | Stuff knocking over 2.wav | bigmanjoe | https://freesound.org/s/348032/ | CC0 |
+| `sail_flap` | flapping cloth.wav | memuse | https://freesound.org/s/280205/ | CC0 |
 | `sea` | The Black Sea - waves' rustle | tomattka | https://freesound.org/s/400660/ | CC0 |
 | `shield` | light_chimes.wav | j1987 | https://freesound.org/s/72621/ | CC0 |
 | `sizzle` | Steam.wav | techyactor15 | https://freesound.org/s/382718/ | CC0 |
@@ -110,6 +115,7 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `spider_2` | catHisses.wav | Zabuhailo | https://freesound.org/s/146960/ | CC0 |
 | `spider_queen_1` | screech.wav | Chesshunter | https://freesound.org/s/340940/ | CC0 |
 | `spider_queen_2` | Chicken Scream - Harsh | Henlord | https://freesound.org/s/413824/ | CC0 |
+| `splash` | Water Splash | kanalgas | https://freesound.org/s/250317/ | CC0 |
 | `squish_1` | Squelch_4.wav | Adam_N | https://freesound.org/s/148972/ | CC0 |
 | `squish_2` | Baste Gurgle | Zott820 | https://freesound.org/s/209576/ | CC0 |
 | `step_grass_1` | yellow grass.wav | hmoosher | https://freesound.org/s/381194/ | CC0 |
