@@ -28,7 +28,7 @@ godot --path .                                       # gra
 godot --path . -- --seed=smok                        # świat wylosowany ze słowa, liczby lub „losowy”
 godot --path . -- --pogoda=burza                    # stała pogoda: słońce, chmury, mgła, deszcz, burza
 godot --path . --editor                              # edytor
-tests/run_all.sh                                     # wszystkie testy, równolegle (Linux)
+tests/run_all.sh                                     # wszystkie testy, równolegle (na Windowsie w Git Bash)
 godot --headless --fixed-fps 60 --path . -s tests/run_tests.gd -- test_rider.gd  # jeden plik
 gdformat scripts tests && gdlint scripts tests       # formatowanie i kontrola kodu
 tools/build/build.sh                                 # gra na Windows i Linuksa w build/ (Linux)
