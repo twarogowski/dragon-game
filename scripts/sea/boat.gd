@@ -141,6 +141,12 @@ func board(rider: Rider) -> void:
 	boarded.emit(rider)
 
 
+## Kula armatnia: łódka traci szybkość i mocno się kołysze, ale nie tonie.
+func jolt() -> void:
+	speed *= 0.3
+	model.jolt()
+
+
 func leave(rider: Rider) -> void:
 	crew.erase(rider)
 	left.emit(rider)

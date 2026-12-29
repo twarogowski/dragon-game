@@ -83,6 +83,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Wiatr, który powoli zmienia kierunek i niesie żaglówkę, oraz fale na otwartym morzu. Łódki kołyszą się na tych samych falach, które widać.
 - Głęboka woda: jeździec pływa, a prąd odnosi go do brzegu. Po morzu nie da się już chodzić.
 - Pomosty na mapce, łódki w zapisie gry oraz dźwięki wioseł, kadłuba, żagla i wpadania do wody.
+- Pięć dużych statków z załogami pływa między wyspami: piracki, kupiecki, kuter rybacki, drakkar i katamaran. Można wejść na pokład z łódki albo z wody i popłynąć jako gość.
+- Na statku kupieckim handluje Kupiec Korneliusz.
+- Piraci gonią łódki i nisko lecące smoki i strzelają z armat. Cel widać wcześniej na wodzie, więc można uciec. Trafienie zabiera do 10 monet, ale nie zatapia łódki.
+- Trzy trafienia mocą smoka i piraci uciekają, a na wodzie zostaje skrzynia z monetami dla każdego gracza. Obcych na pokładzie wyrzucają za burtę.
+- Statki na mapce i w zapisie gry, mewy nad kutrem oraz dźwięki armat i żagli.
 
 #### Dźwięki
 - Dźwięki: ryk, skrzydła, pęd powietrza i ogień smoka, kroki i bójki, głosy zwierząt, okrzyki wikingów i wyspiarzy, muzyka przy ogniskach oraz tło każdej wyspy (ptaki, dżungla, bagna, mróz, morze, rzeka, lawa, deszcz i grzmoty). Nagrania mają licencję CC0. Klawisz M wycisza grę.

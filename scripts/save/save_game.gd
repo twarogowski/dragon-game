@@ -88,7 +88,9 @@ func _collect() -> Dictionary:
 			islands.append(island.name)
 	var city := SkyCity.of(get_tree())
 	var network := PortalNetwork.of(get_tree())
+	var fleet := Fleet.of(get_tree())
 	return {
+		"ships": fleet.to_save() if fleet else {},
 		"city": city.to_save() if city else {},
 		"portals": network.to_save() if network else {},
 		"hour": day.hour,
@@ -131,6 +133,9 @@ func _restore(data: Dictionary) -> void:
 	var network := PortalNetwork.of(get_tree())
 	if network:
 		network.restore(data.get("portals", {}))
+	var fleet := Fleet.of(get_tree())
+	if fleet:  # też przed graczami
+		fleet.restore(data.get("ships", {}))
 	quests.restore(data.get("quests", {}))
 	for torch: Torch in get_tree().get_nodes_in_group("torch"):
 		if String(torch.name) in data.get("torches", []):
@@ -203,13 +208,18 @@ func _rider(id: int) -> Rider:
 
 
 ## Miejsce i kierunek: x, y, z oraz obrót. Kto stoi na płynącym mieście, ma też piątą liczbę,
-## a jego miejsce liczy się od środka rynku.
+## a jego miejsce liczy się od środka rynku. Na statku ta liczba to 2 i więcej, zależnie od statku.
 func _place_of(body: Node3D) -> Array[float]:
 	var spot := body.global_position
 	var city := SkyCity.of(get_tree())
 	if city and city.carries(spot):
 		spot -= city.global_position
 		return [spot.x, spot.y, spot.z, body.global_rotation.y, 1.0]
+	var ship := Ship.under(get_tree(), spot)
+	if ship:
+		var local := ship.to_local(spot)
+		var turn := angle_difference(ship.global_rotation.y, body.global_rotation.y)
+		return [local.x, local.y, local.z, turn, 2.0 + Fleet.KINDS.find(ship.kind)]
 	return [spot.x, spot.y, spot.z, body.global_rotation.y]
 
 
@@ -250,11 +260,25 @@ func _put_at(body: Node3D, place: Array) -> void:
 		return
 	var spot := Vector3(place[0], place[1], place[2])
 	var city := SkyCity.of(get_tree())
-	if place.size() == 5 and city:
+	var turn: float = place[3]
+	if place.size() == 5 and place[4] >= 2.0:
+		var ship := _saved_ship(int(place[4]) - 2)
+		if ship == null:
+			return
+		spot = ship.to_global(spot) + Vector3.UP * 0.1
+		turn += ship.global_rotation.y
+	elif place.size() == 5 and city:
 		spot += city.global_position + Vector3.UP * 0.1
 	# Teren mógł się zmienić w nowej wersji gry, a nikt nie może utknąć pod ziemią.
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if island.contains(spot):
 			spot.y = maxf(spot.y, island.height_at(spot) + 0.1)
-	body.global_transform = Transform3D(Basis(Vector3.UP, place[3]), spot)
+	body.global_transform = Transform3D(Basis(Vector3.UP, turn), spot)
 	body.reset_physics_interpolation()
+
+
+func _saved_ship(index: int) -> Ship:
+	var fleet := Fleet.of(get_tree())
+	if fleet == null or index >= Fleet.KINDS.size():
+		return null
+	return fleet.find(Fleet.KINDS[index].id)

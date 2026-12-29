@@ -78,6 +78,7 @@ func test_ships_sail_without_running_aground() -> void:
 
 func test_deck_carries_rider_and_crew_stands_on_it() -> void:
 	await _start()
+	_tame_pirates()
 	for ship in fleet.ships:
 		var title := ship.kind.title
 		ship.rest = 0.0
@@ -112,6 +113,7 @@ func _deck_gap(ship: Ship, point: Vector3) -> float:
 
 func test_climbing_from_boat_with_the_key() -> void:
 	await _start()
+	_tame_pirates()
 	for ship in fleet.ships:
 		var boat: Boat = main.get_node("World/DockIslandRow")
 		rider.sailor.abandon()
@@ -133,6 +135,7 @@ func test_climbing_from_boat_with_the_key() -> void:
 
 func test_called_dragon_picks_rider_up_from_the_deck() -> void:
 	await _start()
+	_tame_pirates()
 	rider.dragon.taming.tame_now()
 	for ship in fleet.ships:
 		var place := ship.ladder_place(ship.to_global(Vector3(5, 0, 0)))
@@ -227,3 +230,9 @@ func _floe_gap(ship: Ship) -> float:
 		var spot := isle.global_position + Vector3(floe.x, 0, floe.z)
 		best = minf(best, (ship.global_position * Vector3(1, 0, 1)).distance_to(spot) - floe.y)
 	return best
+
+
+## Piraci w tym teście nikogo nie gonią i nikogo nie wyrzucają.
+func _tame_pirates() -> void:
+	fleet.find(&"pirate").raid.process_mode = Node.PROCESS_MODE_DISABLED
+	fleet.find(&"pirate").raid = null

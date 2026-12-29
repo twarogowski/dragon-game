@@ -11,6 +11,7 @@ const GOLD := Color("ffd35c")
 const TORCH := Color("ff8a2b")
 const GATE := Color("c08cff")
 const DOCK := Color("f4f1e4")
+const PIRATE := Color("ff5a4a")
 const CITY := Color("ff9d6b")
 const PAINT: Shader = preload("res://shaders/minimap.gdshader")
 
@@ -76,6 +77,11 @@ func _collect() -> void:
 		_mark(&"city", city.global_position, CITY, city.is_known)
 	for dock: Dock in get_tree().get_nodes_in_group("dock"):
 		_mark(&"dock", dock.deck_place(), DOCK, false)
+	for ship: Ship in get_tree().get_nodes_in_group("ship"):
+		var is_hunting := ship.raid != null and ship.raid.mood == Raid.Mood.CHASE
+		_mark(&"ship", ship.global_position, PIRATE if ship.raid else DOCK, is_hunting)
+	for chest: FloatingChest in get_tree().get_nodes_in_group("floating_chest"):
+		_mark(&"shop", chest.global_position, GOLD, true)
 	for portal: Portal in get_tree().get_nodes_in_group("portal"):
 		var is_open := portal.state != Portal.State.ASLEEP
 		var tint := portal.style.tint if is_open else Color("8d93a0")
@@ -132,6 +138,12 @@ func _draw() -> void:
 					draw_line(at + Vector2(0, -4), at + Vector2(0, 7), paint, width, true)
 					draw_line(at + Vector2(-4, -1), at + Vector2(4, -1), paint, width, true)
 					draw_arc(at + Vector2(0, 1), 6.0, 0.35, PI - 0.35, 12, paint, width, true)
+			&"ship":  # kadłub i żagiel
+				var hull: Array[Vector2] = [
+					Vector2(-9, 3), Vector2(9, 3), Vector2(5, 8), Vector2(-6, 8)
+				]
+				_shape(at, hull, mark.color)
+				_shape(at, [Vector2(0, -9), Vector2(8, 0), Vector2(0, 0)], mark.color)
 			&"portal":  # krąg
 				draw_arc(at, 6.0, 0.0, TAU, 20, INK, 6.0, true)
 				draw_arc(at, 6.0, 0.0, TAU, 20, mark.color, 3.0, true)

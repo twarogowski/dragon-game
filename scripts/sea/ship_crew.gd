@@ -43,18 +43,18 @@ func _process(delta: float) -> void:
 	for rider in _ship.guests:
 		if rider not in _greeted:
 			_greeted.append(rider)
-			_speak(_ship.kind.greetings, rider.global_position)
+			speak(_ship.kind.greetings, rider.global_position)
 	if _next_words > 0.0:
 		return
 	var passer := _passer()
 	if _ship.guests.is_empty() and passer:
-		_speak(_ship.kind.hails, passer.global_position)
+		speak(_ship.kind.hails, passer.global_position)
 	else:
-		_speak(_ship.kind.chatter, global_position)
+		speak(_ship.kind.chatter, global_position)
 
 
 ## Odzywa się ten, kto stoi najbliżej.
-func _speak(lines: PackedStringArray, point: Vector3) -> void:
+func speak(lines: Array, point: Vector3) -> void:
 	_next_words = randf_range(PAUSE.x, PAUSE.y)
 	var best: ShipMate = null
 	for mate in mates:

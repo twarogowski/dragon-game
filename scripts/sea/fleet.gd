@@ -20,6 +20,7 @@ var _sea: Sea
 
 ## Wyspy muszą już stać, dlatego flota powstaje po nich.
 func _ready() -> void:
+	add_to_group("fleet")
 	_sea = Sea.of(get_tree())
 	var docks := get_tree().get_nodes_in_group("dock")
 	chart = SeaChart.new(_sea, docks, get_tree().get_nodes_in_group("island"))
@@ -33,6 +34,26 @@ func _ready() -> void:
 		ship.setup(kind, chart, stops)
 		add_child(ship)
 		ships.append(ship)
+		if kind.id == &"fishing":
+			var isle := get_parent().get_node(String(kind.island)) as Island
+			ship.add_child(MastGulls.create(ship, isle))
+
+
+## Flota w tym świecie albo null, na przykład w testach samych komnat.
+static func of(tree: SceneTree) -> Fleet:
+	return tree.get_first_node_in_group("fleet") as Fleet
+
+
+func to_save() -> Dictionary:
+	var result := {}
+	for ship in ships:
+		result[String(ship.kind.id)] = ship.to_save()
+	return result
+
+
+func restore(data: Dictionary) -> void:
+	for ship in ships:
+		ship.restore(data.get(String(ship.kind.id), []))
 
 
 func find(id: StringName) -> Ship:

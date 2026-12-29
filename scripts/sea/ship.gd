@@ -24,6 +24,10 @@ var crew: ShipCrew
 var guests: Array[Rider] = []
 ## Punkty trasy, odwiedzane w kółko.
 var stops: PackedVector3Array
+## Kapitan piratów albo null na przyjaznym statku.
+var raid: Raid
+## Mnożnik szybkości, na przykład podczas ucieczki.
+var haste: float = 1.0
 
 var _chart: SeaChart
 var _next: int = 1
@@ -31,6 +35,7 @@ var _heading: float = 0.0
 var _tilt: Vector2 = Vector2.ZERO  # przechył do przodu i na bok
 var _way: PackedVector3Array
 var _sea: Sea
+var _voice: ShipVoice
 
 
 func setup(new_kind: ShipKind, chart: SeaChart, new_stops: PackedVector3Array) -> void:
@@ -52,6 +57,12 @@ func _ready() -> void:
 	add_child(model)
 	crew = ShipCrew.new(self)
 	add_child(crew)
+	_voice = ShipVoice.new()
+	add_child(_voice)
+	if kind.is_hostile:
+		raid = Raid.new(self, _chart)
+		add_child(raid)
+		add_to_group("power_target")
 	var shape := CollisionShape3D.new()
 	shape.shape = model.solid
 	add_child(shape)
@@ -61,7 +72,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	is_lively = _rider_gap() < LIVELY
 	crew.wake(is_lively)
+	_voice.wake(is_lively)
 	_count_guests()
+	if raid:
+		raid.think(delta)
 	var before := _heading
 	_sail(delta)
 	_ride_waves(delta)
@@ -70,6 +84,10 @@ func _physics_process(delta: float) -> void:
 
 ## Płynie do następnego punktu trasy, a na postoju stoi.
 func _sail(delta: float) -> void:
+	var chased := raid.course() if raid else Vector3.INF
+	if chased != Vector3.INF:
+		_head_for(chased, kind.speed, delta)
+		return
 	if rest > 0.0:
 		rest -= delta
 		speed = move_toward(speed, 0.0, PUSH * delta)
@@ -88,12 +106,55 @@ func _sail(delta: float) -> void:
 		if _way.is_empty():
 			_arrive()
 		return
-	var goal := kind.speed
+	var goal := kind.speed * haste
 	if _is_boat_near():
 		goal = COURTESY
 	if is_last and kind.pause > 0.0:
 		goal = minf(goal, sqrt(2.0 * PUSH * gap) + 0.4)
 	_head_for(_way[0], goal, delta)
+
+
+## Płynie od razu do podanego punktu trasy. -1 to najbliższy.
+func change_course(stop: int) -> void:
+	if stop < 0:
+		stop = 0
+		for i in stops.size():
+			if _flat_gap(stops[i]) < _flat_gap(stops[stop]):
+				stop = i
+	_next = stop
+	_way.clear()
+	rest = 0.0
+
+
+func power_point() -> Vector3:
+	return global_position + Vector3.UP * 3.0
+
+
+func power_radius() -> float:
+	return kind.length * 0.3
+
+
+func receive_power(_id: StringName, from: Dragon = null) -> void:
+	if raid:
+		raid.burn(from)
+
+
+func to_save() -> Array[float]:
+	var spot := global_position
+	return [spot.x, spot.z, _heading, float(_next), maxf(rest, 0.0)]
+
+
+## Mapa mogła się zmienić, więc na mieliznę statek nie wróci.
+func restore(data: Array) -> void:
+	if data.size() != 5 or not _chart.is_open(Vector3(data[0], 0, data[1])):
+		return
+	global_position = Vector3(data[0], 0, data[1])
+	_heading = data[2]
+	rotation = Vector3(0, _heading, 0)
+	_next = posmod(int(data[3]), stops.size())
+	rest = minf(data[4], kind.pause)
+	_way.clear()
+	reset_physics_interpolation()
 
 
 func _arrive() -> void:

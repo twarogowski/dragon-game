@@ -15,6 +15,7 @@ var _flag: Node3D
 var _wake: Wake
 var _hoist: float = 0.0  # 0 zwinięty żagiel, 1 rozwinięty
 var _swing: float = 0.0
+var _jolt: float = 0.0  # kołysanie po trafieniu, w sekundach
 
 
 static func create(owner_boat: Boat) -> BoatModel:
@@ -46,6 +47,10 @@ static func create(owner_boat: Boat) -> BoatModel:
 ## Faza ruchu wioseł, żeby ręce wioślarza ruszały się razem z nimi.
 func stroke() -> float:
 	return _time * STROKE
+
+
+func jolt() -> void:
+	_jolt = 2.5
 
 
 func _process(delta: float) -> void:
@@ -82,6 +87,9 @@ func _ride_waves(sea: Sea, delta: float) -> void:
 	roll -= boat.steer * clampf(boat.speed / 10.0, 0.0, 1.0) * 0.12
 	if _sail:  # boczny wiatr kładzie żaglówkę na burtę
 		roll -= sea.wind().dot(here.basis.x) * 0.13 * _hoist
+	_jolt = maxf(_jolt - delta, 0.0)
+	roll += sin(_jolt * 9.0) * _jolt * 0.16
+	pitch += sin(_jolt * 7.0) * _jolt * 0.07
 	var ease_out := 1.0 - exp(-5.0 * delta)
 	rotation.x = lerp_angle(rotation.x, pitch, ease_out)
 	rotation.z = lerp_angle(rotation.z, roll, ease_out)
