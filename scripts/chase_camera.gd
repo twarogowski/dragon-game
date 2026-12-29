@@ -3,6 +3,11 @@ extends Camera3D
 ## Kamera podążająca za graczem: blisko jeźdźca, a dalej, gdy leci na smoku.
 
 const WALL_GAP := 0.35
+## Tyle metrów nad ziemią ma biec wzrok kamery: tuż przy postaci i przy samej kamerze.
+const SIGHT_NEAR := 0.15
+const SIGHT_FAR := 1.7
+const KNEES := 0.5
+const SIGHT_STEPS := 10
 
 @export var rider: Rider
 @export_group("W locie")
@@ -42,7 +47,8 @@ func _physics_process(delta: float) -> void:
 	if rider.fighter.active:
 		_stay_inside()
 	else:
-		global_position.y = maxf(global_position.y, 0.8)
+		var floor_here := _ground(global_position) + WALL_GAP
+		global_position.y = maxf(global_position.y, maxf(floor_here, 0.8))
 	look_at(_look_point())
 	var rush := 0.0
 	if rider.mount:
@@ -92,7 +98,34 @@ func subject() -> CharacterBody3D:
 func _wanted_position() -> Vector3:
 	var distance := lerpf(rider_distance, dragon_distance, _zoom)
 	var height := lerpf(rider_height, dragon_height, _zoom)
-	return subject().global_position + subject().global_basis.z * distance + Vector3.UP * height
+	var body := subject()
+	var spot := body.global_position + body.global_basis.z * distance + Vector3.UP * height
+	if rider.fighter.active or (rider.mount and rider.mount.is_flying()):
+		return spot
+	spot.y = maxf(spot.y, _clear_height(body.global_position + Vector3.UP * KNEES, spot))
+	return spot
+
+
+## Jak wysoko musi być kamera, żeby stok ani schody za plecami nie zasłoniły postaci.
+func _clear_height(knees: Vector3, spot: Vector3) -> float:
+	var height := -INF
+	# W biegu kamera zostaje w tyle, więc sprawdza też kawałek dalej.
+	for i in range(1, SIGHT_STEPS + 3):
+		var part := float(i) / SIGHT_STEPS
+		var ground := _ground(knees.lerp(spot, part)) + lerpf(SIGHT_NEAR, SIGHT_FAR, part)
+		height = maxf(height, knees.y + (ground - knees.y) / part)
+	return height
+
+
+## Wysokość podłogi pod punktem: deski miasta, gdy gracz na nim stoi, albo ziemia wyspy.
+func _ground(point: Vector3) -> float:
+	var city := SkyCity.of(get_tree())
+	if city and city.carries(subject().global_position):
+		return city.ground_at(point)
+	for isle: Island in get_tree().get_nodes_in_group("island"):
+		if isle.contains(point):
+			return isle.height_at(point)
+	return -INF
 
 
 func _look_point() -> Vector3:

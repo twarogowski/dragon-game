@@ -37,11 +37,6 @@ const TEXTURES: Dictionary[String, String] = {
 	"timber": "timber",
 	"rope": "rope",
 }
-## Znaki malowane na deskach. Są w materiale, więc nie migoczą i nie dodają trójkątów.
-const MARKS: Dictionary[String, String] = {
-	"deck_market": "mark_compass",
-	"deck_pier": "mark_landing",
-}
 
 static var _painted: Dictionary[String, StandardMaterial3D] = {}
 
@@ -99,10 +94,6 @@ static func _material(slot: String, paint: Color, tapa: bool) -> StandardMateria
 		material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % slot)
 	else:
 		material.albedo_color = COLORS[slot]
-	if MARKS.has(slot):
-		material.detail_enabled = true
-		material.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
-		material.detail_albedo = load("res://assets/textures/%s_albedo.webp" % MARKS[slot])
 	if TEXTURES.has(slot):
 		material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % TEXTURES[slot])
 	if GLOW.has(slot):

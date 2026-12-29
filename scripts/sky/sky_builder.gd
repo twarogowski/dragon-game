@@ -9,6 +9,11 @@ const RAIL := 0.95
 const POST_GAP := 2.3
 const RAIL_SIGHT := 280.0  # dalej cienkie liny tylko by migotały
 
+const MARK: Shader = preload("res://shaders/deck_mark.gdshader")
+const MARKS: Dictionary[StringName, Texture2D] = {
+	&"deck_market": preload("res://assets/textures/mark_compass_albedo.webp"),
+	&"deck_pier": preload("res://assets/textures/mark_landing_albedo.webp"),
+}
 const PIER_MARK := Vector2(29, 14)  # pomost razem z wystającymi deskami
 
 var _layout: SkyLayout
@@ -33,9 +38,6 @@ func build() -> void:
 func _build_deck(deck: SkyLayout.Deck) -> void:
 	var wood := PlankMesh.new(deck.id)
 	var boards := _boards(deck)
-	var is_pier := deck.outline.size() == 4
-	var room := PIER_MARK if is_pier else Vector2.ONE * (deck.radius * 2.0 + 2.0)
-	wood.mark = Rect2(Vector2(deck.at.x, deck.at.z) - room / 2, room)
 	var top := deck.at.y - THICK / 2
 	var along := Vector2.from_angle(deck.grain)
 	var across := along.orthogonal()
@@ -52,7 +54,7 @@ func _build_deck(deck: SkyLayout.Deck) -> void:
 		var lift := _rng.randf_range(-0.025, 0.0)
 		wood.beam(boards, _flat(from, top + lift), _flat(to, top + lift), BOARD * 0.97, THICK)
 	_build_frame(deck, wood, across)
-	_add_view(wood)
+	_paint_mark(deck, boards, _add_view(wood))
 	var rail := PlankMesh.new("rail " + deck.id)
 	_build_rail(deck, rail)
 	_add_view(rail, RAIL_SIGHT)
@@ -211,13 +213,33 @@ func _add_ramp(from: Vector3, to: Vector3, width: float, thick: float, top: floa
 	_add_shape(box, Transform3D(turn, (from + to) / 2 + turn.y * (top - thick / 2)))
 
 
-func _add_view(wood: PlankMesh, sight: float = 0.0) -> void:
+func _add_view(wood: PlankMesh, sight: float = 0.0) -> MeshInstance3D:
 	var view := wood.build()
 	view.visibility_range_end = sight
 	var root := Node3D.new()
 	root.add_child(view)
 	_body.add_child(root)
 	Prop.paint_model(root, Color.WHITE)
+	return view
+
+
+## Maluje znak na deskach. Jest w materiale, więc nie migocze i nie dodaje trójkątów.
+func _paint_mark(deck: SkyLayout.Deck, boards: StringName, view: MeshInstance3D) -> void:
+	if not MARKS.has(boards):
+		return
+	var is_pier := deck.outline.size() == 4
+	var room := PIER_MARK if is_pier else Vector2.ONE * (deck.radius * 2.0 + 2.0)
+	for i in view.mesh.get_surface_count():
+		if view.mesh.surface_get_material(i).resource_name != boards:
+			continue
+		var plain: StandardMaterial3D = view.get_surface_override_material(i)
+		var paint := ShaderMaterial.new()
+		paint.shader = MARK
+		paint.set_shader_parameter(&"boards", plain.albedo_texture)
+		paint.set_shader_parameter(&"mark", MARKS[boards])
+		paint.set_shader_parameter(&"corner", Vector2(deck.at.x, deck.at.z) - room / 2)
+		paint.set_shader_parameter(&"size", room)
+		view.set_surface_override_material(i, paint)
 
 
 func _add_shape(shape: Shape3D, place: Transform3D) -> void:

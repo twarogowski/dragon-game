@@ -6,9 +6,6 @@ extends RefCounted
 const SCALES: Dictionary[StringName, Vector2] = {&"timber": Vector2(1.6, 3.2)}
 const TILE := Vector2(3, 3)
 
-## Prostokąt (x i z), na którym leży malowany znak platformy.
-var mark := Rect2(0, 0, 1, 1)
-
 var _tools: Dictionary[StringName, SurfaceTool] = {}
 var _rng := RandomNumberGenerator.new()
 
@@ -64,9 +61,7 @@ func box(slot: StringName, middle: Vector3, edges: Basis) -> void:
 					tile = Vector2.ONE * two.length()
 					tile.y *= 4.0
 				tool.set_uv(spot / 2.0 / tile + shift)
-				var point := middle + out + one * corner.x * 0.5 + two * corner.y * 0.5
-				tool.set_uv2((Vector2(point.x, point.z) - mark.position) / mark.size)
-				tool.add_vertex(point)
+				tool.add_vertex(middle + out + one * corner.x * 0.5 + two * corner.y * 0.5)
 
 
 ## Zwisająca lina.

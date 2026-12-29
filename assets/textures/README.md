@@ -22,7 +22,7 @@ Każdy materiał ma plik `_albedo` (kolor) 1024×1024, który łączy się bez s
 | `sprigs` | gałązki wystające z koron, z przezroczystością: cztery gatunki liści w wierszach (512×1024) | 0,9 |
 | `deck_market`, `deck_homes`, `deck_mayor`, `deck_tower`, `deck_harbour`, `deck_pier` | deski platform powietrznego miasta, każda platforma ma własne; siedem desek na teksturę | 0,9 |
 | `timber`, `rope` | ciosane belki i skręcane liny miasta | 0,9 |
-| `mark_compass`, `mark_landing` | znaki malowane na deskach rynku i pomostów, z przezroczystością; leżą w drugiej warstwie materiału (UV2) | 0,9 |
+| `mark_compass`, `mark_landing` | znaki malowane na deskach rynku i pomostów, z przezroczystością; nakłada je `shaders/deck_mark.gdshader` | 0,9 |
 | `dragon_scales` | łuski smoków; szare, bo kolory nadaje gra | 0,35 |
 
 Tekstur nie edytujemy ręcznie. Tworzy je `tools/textures/generate_textures.py`, bez obcych materiałów:
