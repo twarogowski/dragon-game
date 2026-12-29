@@ -1,0 +1,68 @@
+class_name SkyCity
+extends AnimatableBody3D
+## Powietrzne miasto pod balonami. Płynie po pętli obok wysp i wiezie wszystko, co na nim stoi.
+
+signal visited
+
+const HEIGHT := 95.0  # rynek nad morzem
+const REACH := 95.0  # tyle metrów od rynku kończy się miasto
+const TITLE := "Podniebna Przystań"
+## Miejsca nad morzem; postoje wypadają przy kolejnych wyspach.
+const WAY: PackedVector2Array = [
+	Vector2(190, 220),
+	Vector2(400, 130),
+	Vector2(700, -150),
+	Vector2(740, -430),
+	Vector2(320, -600),
+	Vector2(-90, -440),
+	Vector2(-330, -310),
+	Vector2(-690, 180),
+	Vector2(-480, 520),
+	Vector2(-150, 690),
+	Vector2(110, 620)
+]
+const STOPS: PackedInt32Array = [0, 1, 3, 5, 7, 9]
+
+var layout := SkyLayout.new()
+var route := SkyRoute.new(WAY, STOPS)
+## O ile miasto przesunęło się w ostatnim kroku.
+var drift: Vector3 = Vector3.ZERO
+var is_known: bool = false:
+	set(value):
+		if value and not is_known:
+			is_known = true
+			visited.emit()
+
+
+func _init() -> void:
+	sync_to_physics = false
+	add_to_group("sky_city")
+
+
+func _ready() -> void:
+	global_position = route.place() + Vector3.UP * HEIGHT
+	SkyBuilder.new(layout, self).build()
+
+
+func _physics_process(delta: float) -> void:
+	var before := global_position
+	route.advance(delta)
+	global_position = route.place() + Vector3.UP * HEIGHT
+	drift = global_position - before
+
+
+## Miasto w tym świecie albo null, na przykład w testach samych komnat.
+static func of(tree: SceneTree) -> SkyCity:
+	return tree.get_first_node_in_group("sky_city") as SkyCity
+
+
+## Wysokość desek pod punktem świata albo -INF, gdy pod nim nic nie ma.
+func ground_at(point: Vector3, inset: float = 0.0) -> float:
+	var ground := layout.height_at(point - global_position, inset)
+	return ground + global_position.y if ground > SkyLayout.VOID else -INF
+
+
+## Czy ktoś stoi na mieście albo tuż nad nim.
+func carries(point: Vector3) -> bool:
+	var ground := ground_at(point)
+	return point.y > ground - 0.6 and point.y < ground + 4.0

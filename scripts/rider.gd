@@ -53,6 +53,7 @@ var boosts: Dictionary[StringName, float] = {}
 var _tired: bool = false
 var _dizzy: float = 0.0
 var _safe: float = 0.0
+var _ride: Vector3 = Vector3.ZERO  # ruch podłogi, z której jeździec skoczył
 
 @onready var model: RiderModel = $Model
 @onready var effects: PowerEffects = $Effects
@@ -63,6 +64,7 @@ var _safe: float = 0.0
 
 func _ready() -> void:
 	controls = PlayerInput.new(player_id)
+	platform_on_leave = PLATFORM_ON_LEAVE_DO_NOTHING  # ruch podłogi po skoku dolicza _move
 	if look:
 		look.apply_to(model)
 	if profile:
@@ -320,7 +322,14 @@ func _move(delta: float) -> void:
 	velocity.y -= settings.gravity * delta
 	if is_on_floor() and not stunned and controls.just_pressed(&"up"):
 		velocity.y = sqrt(2.0 * settings.gravity * jump_height())
-	move_and_slide()
+	# W powietrzu leci dalej z miastem, z którego skoczył, zamiast zostawać w tyle.
+	if is_on_floor():
+		_ride = get_platform_velocity()
+		move_and_slide()
+	else:
+		velocity += _ride
+		move_and_slide()
+		velocity -= _ride
 
 
 func _scare_wary_dragon() -> void:
