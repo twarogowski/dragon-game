@@ -106,9 +106,14 @@ func seat() -> Transform3D:
 	return boat.seat_of(rider).global_transform.orthonormalized()
 
 
+## Czy siedzi w latającej łódce: klawisz opadania nie rzuca tam czarów.
+func is_flying() -> bool:
+	return boat is SkyBoat
+
+
 ## Czy wiosłuje: steruje wiosłówką albo pomaga jako pasażer.
 func is_rowing() -> bool:
-	if boat == null or boat.has_sail or rider.resting:
+	if boat == null or boat.has_sail or is_flying() or rider.resting:
 		return false
 	return boat.crew[0] == rider or rider.controls.move().y < -0.3
 

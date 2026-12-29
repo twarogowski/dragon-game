@@ -34,7 +34,7 @@ var _lonely: float = 0.0
 var _sea: Sea
 var _seats: Array[Marker3D] = []
 
-@onready var model: BoatModel = BoatModel.create(self)
+@onready var model: BoatModel = _make_model()
 
 
 func _init() -> void:
@@ -46,23 +46,62 @@ func _init() -> void:
 
 func _ready() -> void:
 	_sea = Sea.of(get_tree())
-	add_child(BoatVoice.new(self))
 	berth = global_transform
 	add_child(model)
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(2.3, 1.0, 6.6) if has_sail else Vector3(1.6, 0.8, 4.4)
-	shape.shape = box
-	shape.position.y = 0.1
-	add_child(shape)
-	var spots: Array[Vector3] = [Vector3(0, -0.42, 0.0), Vector3(0, -0.4, 1.55)]
-	if has_sail:
-		spots = [Vector3(0, -0.28, 2.7), Vector3(0.35, -0.3, 1.2)]
-	for spot in spots:
+	_equip()
+	for spot in _seat_spots():
 		var seat := Marker3D.new()
 		seat.position = spot
 		model.add_child(seat)
 		_seats.append(seat)
+
+
+func _make_model() -> BoatModel:
+	return BoatModel.create(self)
+
+
+## Kolizja i głos.
+func _equip() -> void:
+	add_child(BoatVoice.new(self))
+	var box := Vector3(2.3, 1.0, 6.6) if has_sail else Vector3(1.6, 0.8, 4.4)
+	_add_box(box, Vector3(0, 0.1, 0))
+
+
+func _add_box(size: Vector3, middle: Vector3) -> void:
+	var box := BoxShape3D.new()
+	box.size = size
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	shape.position = middle
+	add_child(shape)
+
+
+## Miejsce sternika, a potem pasażera.
+func _seat_spots() -> Array[Vector3]:
+	if has_sail:
+		return [Vector3(0, -0.28, 2.7), Vector3(0.35, -0.3, 1.2)]
+	return [Vector3(0, -0.42, 0.0), Vector3(0, -0.4, 1.55)]
+
+
+## Jak nazwać ją w podpowiedzi: „wsiądź do …”.
+func title() -> String:
+	return "żaglówki" if has_sail else "wiosłówki"
+
+
+## Czy unosi się w powietrzu. Zwykła łódka nigdy.
+func is_airborne() -> bool:
+	return false
+
+
+## Bezpieczne miejsce dla gracza, którego łódki już nie ma, zapisane tak jak w SaveGame.
+func refuge() -> Array[float]:
+	var deck := dock.deck_place()
+	return [deck.x, deck.y, deck.z, dock.global_rotation.y]
+
+
+## Miejsce, na które wraca pusta łódka.
+func home() -> Transform3D:
+	return berth
 
 
 func _physics_process(delta: float) -> void:
@@ -176,7 +215,7 @@ func landing_place(rider: Rider) -> Vector3:
 
 
 func _go_home_when_lonely(delta: float) -> void:
-	if not crew.is_empty() or global_position.distance_to(berth.origin) < 6.0:
+	if not crew.is_empty() or global_position.distance_to(home().origin) < 6.0:
 		_lonely = 0.0
 		return
 	_lonely += delta
@@ -193,7 +232,7 @@ func _rider_gap() -> float:
 
 
 func go_home() -> void:
-	global_transform = berth
+	global_transform = home()
 	speed = 0.0
 	_lonely = 0.0
 	reset_physics_interpolation()

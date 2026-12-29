@@ -2,7 +2,7 @@
 
 <img src="icon.png" width="96" alt="Czerwony smok">
 
-Gra 3D o jeźdźcach i smokach dla jednej lub dwóch osób przy jednym komputerze. Oswajasz smoka, latasz między wyspami, zwiedzasz lochy, pływasz łódkami i poznajesz mieszkańców. Działa w [Godocie 4.8](https://godotengine.org), a cały kod jest w GDScripcie.
+Gra 3D o jeźdźcach i smokach dla jednej lub dwóch osób przy jednym komputerze. Oswajasz smoka, latasz między wyspami, zwiedzasz lochy, pływasz i latasz łódkami oraz poznajesz mieszkańców. Działa w [Godocie 4.8](https://godotengine.org), a cały kod jest w GDScripcie.
 
 ![Smoki nad wyspą](docs/images/smoki.webp)
 

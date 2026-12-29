@@ -142,21 +142,21 @@ func course() -> Vector3:
 	return _detour if _detour != Vector3.INF else here - _ship.global_basis.z * 5.0
 
 
-## Moc smoka trafiła w statek.
-func burn(from: Dragon) -> void:
-	if from == null or from.pilot == null or mood == Mood.FLEE or _hurt > 0.0:
+## Gracz trafił w statek: mocą smoka albo kulą z latającej łódki.
+func burn(by: Rider) -> void:
+	if by == null or mood == Mood.FLEE or _hurt > 0.0:
 		return
 	_hurt = HURT_PAUSE
 	hits += 1
 	_memory = MEMORY
-	wounded.emit(from.pilot, hits)
+	wounded.emit(by, hits)
 	DustBurst.at(_ship, _ship.to_global(Vector3(0, 4.0, 1.0)), 2.2, Color("ff9a3c"))
 	if hits >= HITS:
 		_flee()
 		return
-	_shout(&"hurt", from.global_position)
+	_shout(&"hurt", by.global_position)
 	if mood == Mood.CALM:
-		chase(from.pilot)
+		chase(by)
 
 
 func _follow(delta: float) -> void:
@@ -209,7 +209,9 @@ func _find_prey() -> Rider:
 func _is_fair(rider: Rider, reach: float) -> bool:
 	if not rider.playing or rider.fighter.active or _gap(rider.global_position) > reach:
 		return false
-	var is_flying := rider.mount and rider.mount.is_flying() and rider.global_position.y < LOW
+	if rider.global_position.y > LOW:
+		return false
+	var is_flying := rider.mount and rider.mount.is_flying()
 	return (rider.sailor.boat or is_flying) and _chart.is_open(rider.global_position)
 
 

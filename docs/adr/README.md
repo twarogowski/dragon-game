@@ -23,3 +23,4 @@ Każdy ADR zawiera status, datę, kontekst, decyzję, odrzucone opcje i konsekwe
 | [0016](0016-portale.md) | Portale ze zdjęciem celu i miejscem wyliczanym ze świata | Przyjęta |
 | [0017](0017-lodki-i-wspolne-fale.md) | Łódki na wspólnych falach i głęboka woda | Przyjęta |
 | [0018](0018-duze-statki-i-piraci.md) | Duże statki jako ruchome ciała i kapitan piratów osobno | Przyjęta |
+| [0019](0019-latajace-lodki.md) | Latająca łódka jako odmiana zwykłej łódki | Przyjęta |

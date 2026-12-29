@@ -48,8 +48,10 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-041 | Dźwięki lochów: głosy potworów, kroki, mechanizmy i tło | 4 | T-030, T-040 | Zrobione |
 | T-042 | Kreator smoka oraz moce: trujący gaz i hipnoza | 2 | T-031, T-034 | Zrobione |
 | T-043 | Powietrzne miasto, część 1: platformy, mieszkańcy, sklep, lądowanie i smok ratownik | 4 | T-031, T-036 | Zrobione |
-| T-044 | Powietrzne miasto, część 2: windy, zjazdy na linach, mały balon i quest burmistrza | 4 | T-043 | Do zrobienia |
+| T-044 | Powietrzne miasto, część 2: windy, zjazdy na linach i quest burmistrza | 4 | T-043 | Do zrobienia |
 | T-045 | Portale między wyspami i miastem ([plan](../plans/2026-12-29-portale.review.md)) | 4 | T-043 | Zrobione |
 | T-046 | Łódki wiosłowe i żaglowe, pomosty, wiatr i głęboka woda ([plan](../plans/2026-12-29-lodki.review.md)) | 4 | T-016, T-045 | Zrobione |
 | T-047 | Przygody na morzu: łowienie, skrzynie, butelki i skarby | 4 | T-046 | Zrobione |
 | T-048 | Duże statki i piraci: rejsy, pokład, załogi i armaty ([plan](../plans/2026-12-29-statki.review.md)) | 4 | T-046 | Zrobione |
+| T-049 | Latające łódki z balonem i działkiem ([plan](../plans/2026-12-29-latajace-lodki.review.md)) | 4 | T-043, T-046 | Zrobione |
+| T-050 | Podniebne wyspy z dzikimi smokami i ruinami obcej cywilizacji: najpierw pierwsza, potem druga | 4 | T-008, T-049 | Do zrobienia |
