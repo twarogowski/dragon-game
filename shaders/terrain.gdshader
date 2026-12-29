@@ -15,6 +15,7 @@ uniform float bare_rock = 0.0;
 uniform float litter_amount = 0.0;
 uniform float beach_height = 2.6;
 uniform float snow_height = 68.0;
+uniform float wet_shore = 1.0;  // 0 na wyspach, które nie leżą w morzu
 
 // Czerwony to rzeka, zielony lawa, niebieski czarny piasek.
 uniform sampler2D features : repeat_disable, filter_linear;
@@ -87,11 +88,11 @@ void fragment() {
 		vec3 white = texture(snow_cover, place.xz * 0.09).rgb * 0.5 + texture(snow_cover, place.zx * 0.021).rgb * 0.5;
 		color = mix(color, mix(white, white * white, 0.4) * vec3(0.80, 0.86, 0.95), snow);
 	}
-	vec3 mark = texture(features, place.xz / map_size + 0.5).rgb;
+	vec3 mark = texture(features, place.xz / map_size + 0.5).rgb * step(0.0, up_normal.y);
 	float black = smoothstep(0.0, 0.25, mark.b + wobble * 0.15) * smoothstep(beach_height + 1.4, beach_height, place.y);
 	color = mix(color, vec3(dot(beach, vec3(0.33))) * vec3(0.17, 0.165, 0.19), black);
 	// Mokry piasek tuż przy wodzie.
-	color *= mix(0.62, 1.0, smoothstep(-0.2, 0.9, place.y));
+	color *= mix(1.0 - 0.38 * wet_shore, 1.0, smoothstep(-0.2, 0.9, place.y));
 
 	float damp = wetness * (1.0 - snow);
 	color *= mix(1.0, 0.74, damp);

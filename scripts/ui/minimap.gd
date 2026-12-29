@@ -72,6 +72,9 @@ func _collect() -> void:
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if not island.discovered:
 			_mark(&"unknown", island.global_position, Color.WHITE, true)
+	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
+		var color := isle.style.climate.flower_tint if isle.discovered else Color.WHITE
+		_mark(&"isle", isle.global_position, color, true)
 	var city := SkyCity.of(get_tree())
 	if city:
 		_mark(&"city", city.global_position, CITY, city.is_known)
@@ -133,6 +136,18 @@ func _draw() -> void:
 				draw_line(at + Vector2(4, 1), at + Vector2(2, 9), INK, 1.5, true)
 				_dot(at + Vector2(0, -3), 6.5, mark.color)
 				draw_rect(Rect2(at + Vector2(-3, 7), Vector2(6, 5)), INK)
+			&"isle":  # skała wisząca w powietrzu
+				_shape(
+					at,
+					[
+						Vector2(-10, -3),
+						Vector2(0, -6),
+						Vector2(10, -3),
+						Vector2(3, 4),
+						Vector2(0, 11)
+					],
+					mark.color
+				)
 			&"dock":  # kotwica
 				for width: float in [5.0, 2.2]:
 					var paint: Color = INK if width > 3.0 else mark.color

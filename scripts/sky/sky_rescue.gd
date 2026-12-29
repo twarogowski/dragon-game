@@ -1,6 +1,7 @@
 class_name SkyRescue
 extends Node
-## Pilnuje graczy na powietrznym mieście: wita ich, a gdy ktoś spadnie, wysyła jego smoka.
+## Pilnuje graczy na powietrznym mieście albo podniebnej wyspie: wita ich, a gdy ktoś spadnie,
+## wysyła jego smoka. Rodzic ma metody carries, ground_at i discover.
 
 ## Gracz wszedł na miasto; ponownie dopiero, gdy z niego zejdzie.
 signal boarded(rider: Rider)
@@ -21,7 +22,7 @@ class Guest:
 
 var _guests: Dictionary[Rider, Guest] = {}
 
-@onready var _city: SkyCity = get_parent()
+@onready var _city: Node3D = get_parent()
 
 
 func _physics_process(_delta: float) -> void:
@@ -69,7 +70,7 @@ func _watch(rider: Rider) -> void:
 
 func _help(rider: Rider, guest: Guest) -> void:
 	var here := rider.global_position
-	var ground := _city.ground_at(here)
+	var ground: float = _city.ground_at(here)
 	if ground > -INF and ground < here.y + 1.0:
 		return  # spada na niższą platformę
 	var fallen := guest.floor_height - (here.y - _city.global_position.y)

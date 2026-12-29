@@ -8,7 +8,6 @@ const CELLS := 256
 const CELL_SIZE := 2.5
 const SIZE := CELLS * CELL_SIZE
 const CHUNKS := 8
-const LEAVES: Shader = preload("res://shaders/leaves.gdshader")
 const FOAM: Texture2D = preload("res://assets/textures/foam_albedo.webp")
 const MAP_SIZE := 512  # piksele mapy rzek i czarnego piasku
 const TREE_LAYER := 2  # z drzewami zderzają się tylko jeźdźcy
@@ -18,63 +17,9 @@ const SEA_CELL := 2.5
 const SEA_DETAIL := 230.0
 const PLANT_DISTANCE := 260.0
 const MAX_LEAN := 0.09  # radiany
-const SHADE_MAKEUP := 1.3  # wyrównuje przyciemnienie z wierzchołków
 const TREE_ROOM := 3.2
 const RIVER_BANK := 11.0
 const CLEARING := 1.25  # polana wokół bramy lochu, razy jej metadata/room
-## Materiały o stałym kolorze, takim samym w każdej strefie.
-const PLAIN_COLORS: Dictionary[String, Color] = {
-	"frost": Color("f3f3ee"), "dark": Color("33281f"), "stem": Color("86a04a")
-}
-## Tekstury materiałów; gatunki z SPECIES mają własne.
-const SLOT_TEXTURES: Dictionary[String, String] = {
-	"leaves": "leaves", "bark": "bark", "rock": "rock", "snow": "snow", "frost": "snow"
-}
-const SPECIES: Dictionary[String, Dictionary] = {
-	"pine": {"leaves": "needles", "bark": "bark_pine"},
-	"snowpine": {"leaves": "needles", "bark": "bark_pine"},
-	"juniper": {"leaves": "needles", "bark": "bark_pine"},
-	"birch": {"frost": "bark_birch"},
-	"palm": {"leaves": "blade", "bark": "bark_palm"},
-	"fern": {"leaves": "blade", "bark": "bark_palm"},
-	"banana": {"leaves": "blade", "bark": "bark_palm"},
-	"bamboo": {"leaves": "blade"},
-	"bigleaf": {"leaves": "blade"},
-	"agave": {"leaves": "blade"},
-	"tuft": {"leaves": "blade"},
-	"reeds": {"leaves": "blade"},
-	"basalt": {"rock": "basalt"},
-	"waterlily": {"leaves": "blade"},
-	"pumpkin": {"leaves": "blade"},
-}
-## Na grubych pniach wzór kory trzeba zagęścić.
-const THICK_TRUNKS: Array[String] = ["oak", "banyan", "willow", "kapok"]
-## Wiersz atlasu gałązek: 0 owalne, 1 drobne, 2 klapowane, 3 wąskie.
-const SPRIG_KINDS: Dictionary[String, int] = {
-	"birch": 1,
-	"appletree": 1,
-	"blossom": 1,
-	"berrybush": 1,
-	"oak": 2,
-	"mangrove": 1,
-	"willow": 3,
-	"lavender": 3
-}
-## Liście z jednej warstwy trzeba rysować z obu stron.
-const THIN_LEAVES: Array[String] = [
-	"palm",
-	"fern",
-	"tuft",
-	"willow",
-	"reeds",
-	"banana",
-	"bamboo",
-	"bigleaf",
-	"mangrove",
-	"waterlily",
-	"pumpkin"
-]
-
 static var _known: Dictionary[String, Dictionary] = {}
 
 ## Nazwa, którą gracz widzi po dotarciu na wyspę.
@@ -613,15 +558,6 @@ func _plant_transform(rng: RandomNumberGenerator, spot: Vector3, big: float) -> 
 	return Transform3D(lean * turn * Basis.from_scale(tall), spot)
 
 
-## Każda roślina ma trochę inny odcień: jaśniejszy, ciemniejszy, cieplejszy albo chłodniejszy.
-func _shade_of(place: Vector3) -> Color:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(place)
-	var light := rng.randf_range(0.76, 1.0)
-	var warm := rng.randf_range(-0.1, 0.1)
-	return Color(minf(light * (1.0 + warm), 1.0), light, maxf(light * (1.0 - warm), 0.0))
-
-
 ## Rysuje wiele kopii jednej rośliny naraz, w kawałkach mapy.
 func _plant(
 	model: String,
@@ -637,7 +573,8 @@ func _plant(
 	for variant: String in ["", "_b", "_c"]:  # warianty jednego gatunku z assets/models/
 		var path := "res://assets/models/%s%s.glb" % [model, variant]
 		if ResourceLoader.exists(path):
-			meshes.append(_plant_mesh(path, model, tint, only_slot, accent))
+			var blooms := accent if accent.a > 0.0 else climate.flower_tint
+			meshes.append(PlantMesh.create(path, model, tint, only_slot, blooms))
 	var groups: Dictionary[Vector2i, Array] = {}
 	var parts := 5.0
 	if view > 0.0 and view <= 120.0:
@@ -659,7 +596,7 @@ func _plant(
 		for i in multi.instance_count:
 			var place: Transform3D = groups[key][i]
 			multi.set_instance_transform(i, place.translated(-middle))
-			multi.set_instance_color(i, _shade_of(place.origin))
+			multi.set_instance_color(i, PlantMesh.shade_of(place.origin))
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = multi
 		node.position = middle
@@ -671,49 +608,3 @@ func _plant(
 		if view > 0.0:
 			node.visibility_range_end = view + cell
 		_parts.add_child(node)
-
-
-func _plant_mesh(
-	path: String, model: String, tint: Color, only_slot: String, accent: Color
-) -> Mesh:
-	var scene: Node = load(path).instantiate()
-	var source: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
-	var mesh: Mesh = source.mesh.duplicate()
-	scene.free()
-	for i in mesh.get_surface_count():
-		var slot := only_slot if only_slot else mesh.surface_get_material(i).resource_name
-		if slot == "sprig":
-			mesh.surface_set_material(i, _sprig_material(tint, SPRIG_KINDS.get(model, 0)))
-			continue
-		var material := StandardMaterial3D.new()
-		var texture: String = SPECIES.get(model, {}).get(slot, SLOT_TEXTURES.get(slot, ""))
-		if texture:
-			material.albedo_texture = load("res://assets/textures/%s_albedo.webp" % texture)
-			if slot == "bark" and model in THICK_TRUNKS:
-				material.uv1_scale = Vector3(2, 2, 1)
-		material.albedo_color = Color.WHITE if slot == "bark" else tint
-		if slot in ["flower", "fruit"]:
-			material.albedo_color = accent if accent.a > 0.0 else climate.flower_tint
-		if PLAIN_COLORS.has(slot):
-			material.albedo_color = PLAIN_COLORS[slot]
-		if texture == "snow" and slot == "frost":
-			material.albedo_color = Color(1.25, 1.36, 1.5)  # chłodna biel mimo ciepłych cieni
-		material.vertex_color_use_as_albedo = true
-		material.albedo_color *= Color(SHADE_MAKEUP, SHADE_MAKEUP, SHADE_MAKEUP)
-		material.roughness = 0.35 if slot == "snow" else 0.9
-		if model == "icecrystals":
-			material.emission_enabled = true
-			material.emission = Color(0.12, 0.32, 0.45)
-		if model in THIN_LEAVES:
-			material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mesh.surface_set_material(i, material)
-	return mesh
-
-
-func _sprig_material(tint: Color, kind: int) -> ShaderMaterial:
-	var material := ShaderMaterial.new()
-	material.shader = LEAVES
-	material.set_shader_parameter("sprigs", load("res://assets/textures/sprigs_albedo.webp"))
-	material.set_shader_parameter("kind", float(kind))
-	material.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * SHADE_MAKEUP)
-	return material

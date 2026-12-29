@@ -45,7 +45,7 @@ func call_to(rider: Rider) -> void:
 			_finish()  # już czeka na właściwym pomoście
 		else:
 			_fly_in_to_pier()
-	elif _flat_distance(_spot) > FAR:
+	elif _flat_distance(_spot) > FAR or _is_below_isle():
 		_fly_in_from_nearby()
 
 
@@ -54,8 +54,9 @@ func cancel() -> void:
 	is_catching = false
 
 
-## Pikuje po gracza i zabiera go na grzbiet: spadającego z miasta albo stojącego na statku.
-func catch(rider: Rider, city: SkyCity) -> void:
+## Pikuje po gracza i zabiera go na grzbiet: spadającego z miasta lub podniebnej wyspy
+## albo stojącego na statku.
+func catch(rider: Rider, city: Node3D) -> void:
 	_rider = rider
 	_time = 0.0
 	_city = null
@@ -157,7 +158,7 @@ func _catch_place(part: float) -> Vector3:
 
 
 ## Kierunek lotu, w którym najmniej platform stoi na drodze, najlepiej od środka miasta.
-func _free_way(point: Vector3, city: SkyCity) -> float:
+func _free_way(point: Vector3, city: Node3D) -> float:
 	var out := (point - city.global_position) * Vector3(1, 0, 1)
 	var best := 0.0
 	var best_score := INF
@@ -172,6 +173,14 @@ func _free_way(point: Vector3, city: SkyCity) -> float:
 			best_score = score
 			best = turn
 	return best
+
+
+## Smok spod podniebnej wyspy uderzałby w jej spód, więc nadlatuje z góry.
+func _is_below_isle() -> bool:
+	return (
+		SkyIsle.under(get_tree(), _rider.global_position) != null
+		and _dragon.global_position.y < _rider.global_position.y - 12.0
+	)
 
 
 func _city_of_rider() -> SkyCity:
@@ -225,6 +234,9 @@ func _highest_ground_ahead(gap: float) -> float:
 
 
 func _ground(point: Vector3) -> float:
+	var sky := SkyIsle.under(get_tree(), _rider.global_position)
+	if sky:  # za krawędzią wyspy nie ma gdzie usiąść
+		return sky.ground_at(point)
 	for isle: Island in get_tree().get_nodes_in_group("island"):
 		if isle.contains(point):
 			return maxf(isle.height_at(point), -0.7)

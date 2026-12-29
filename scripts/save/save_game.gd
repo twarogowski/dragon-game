@@ -86,6 +86,9 @@ func _collect() -> Dictionary:
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if island.discovered:
 			islands.append(island.name)
+	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
+		if isle.discovered:
+			islands.append(isle.name)
 	var city := SkyCity.of(get_tree())
 	var network := PortalNetwork.of(get_tree())
 	var fleet := Fleet.of(get_tree())
@@ -148,6 +151,8 @@ func _restore(data: Dictionary) -> void:
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if String(island.name) in data.get("islands", []):
 			island.discovered = true
+	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
+		isle.discovered = String(isle.name) in data.get("islands", [])
 	var players: Array = data.get("players", [])
 	for i in mini(players.size(), 2):
 		_restore_player(_rider(i + 1), players[i])
@@ -280,6 +285,9 @@ func _put_at(body: Node3D, place: Array) -> void:
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if island.contains(spot):
 			spot.y = maxf(spot.y, island.height_at(spot) + 0.1)
+	var sky := SkyIsle.under(get_tree(), spot)
+	if sky:
+		spot.y = maxf(spot.y, sky.ground_at(spot) + 0.1)
 	body.global_transform = Transform3D(Basis(Vector3.UP, turn), spot)
 	body.reset_physics_interpolation()
 

@@ -113,14 +113,19 @@ func _ready() -> void:
 
 func _connect_city() -> void:
 	var city := SkyCity.of(get_tree())
-	if city == null:
-		return
-	city.rescue.boarded.connect(
+	if city:
+		_connect_rescue(city.rescue, SkyCity.TITLE)
+	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
+		_connect_rescue(isle.rescue, isle.style.title)
+
+
+func _connect_rescue(rescue: SkyRescue, title: String) -> void:
+	rescue.boarded.connect(
 		func(who: Rider) -> void:
 			if who == rider:
-				_show_toast(SkyCity.TITLE, 3.0)
+				_show_toast(title, 3.0)
 	)
-	city.rescue.rescued.connect(
+	rescue.rescued.connect(
 		func(who: Rider, by_dragon: bool) -> void:
 			if who == rider:
 				_show_toast("Smok cię złapał!" if by_dragon else "Wiatr zaniósł cię z powrotem!")
@@ -488,9 +493,16 @@ func _island_hint() -> String:
 		if not isle.discovered and gap < best:
 			best = gap
 			goal = isle
+	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
+		var gap := isle.global_position.distance_to(rider.global_position)
+		if not isle.discovered and gap < best:
+			best = gap
+			goal = isle
 	if goal == null:
 		return ""
 	var title := "Coś wisi pod balonami" if goal == city else "Nieodkryta wyspa"
+	if goal is SkyIsle:
+		title = "Wyspa w chmurach"
 	return _pointer(title, goal.global_position)
 
 

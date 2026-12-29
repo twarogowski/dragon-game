@@ -142,6 +142,9 @@ func _ground(point: Vector3) -> float:
 	var city := SkyCity.of(get_tree())
 	if city and city.carries(subject().global_position):
 		return city.ground_at(point)
+	var sky := SkyIsle.under(get_tree(), subject().global_position)
+	if sky:
+		return sky.ground_at(point)
 	if _is_aboard:
 		var ray := PhysicsRayQueryParameters3D.create(
 			Vector3(point.x, subject().global_position.y + 3.2, point.z), point + Vector3.DOWN * 4.0

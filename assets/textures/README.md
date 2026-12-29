@@ -17,6 +17,7 @@ Każdy materiał ma plik `_albedo` (kolor) 1024×1024, który łączy się bez s
 | `snow` | śnieg na ziemi, drzewach i dachach | 0,6 |
 | `bark`, `bark_birch`, `bark_palm`, `bark_pine` | pnie: zwykłe, brzoza, palmy, świerki | 0,95 |
 | `leaves`, `needles`, `blade` | korony drzew, igły oraz długie liście palm i traw | 0,9 |
+| `petals` | korony kwitnących wiśni; prawie białe, bo róż nadaje gra | 0,9 |
 | `fur`, `feathers`, `hide`, `shell` | sierść, pióra, gładka skóra i skorupa; szare, bo kolor nadaje gra | 0,85 |
 | `cloth`, `leather` | ubrania i skórzane rzeczy; szare, bo kolor nadaje gra | 0,75 |
 | `sprigs` | gałązki wystające z koron, z przezroczystością: cztery gatunki liści w wierszach (512×1024) | 0,9 |
