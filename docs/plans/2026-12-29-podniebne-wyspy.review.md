@@ -1,4 +1,4 @@
-# Podniebne wyspy: plan do zatwierdzenia
+# Podniebne wyspy: plan zatwierdzony 2026-12-29
 
 ## Podsumowanie
 Wysoko nad morzem wiszą dwie skalne wyspy, na których żyją dzikie smoki i stoją ruiny obcej cywilizacji. Najpierw powstaje i zostaje dopracowana pierwsza, z kwitnącymi wiśniami. Druga, ze świecącymi grzybami i kryształami, korzysta z tych samych części.
