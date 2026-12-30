@@ -113,15 +113,19 @@ func exit_place(entry: Vector3, is_flying: bool, is_dragon: bool) -> Transform3D
 
 ## Fajerwerki po obudzeniu wszystkich kręgów, takie same jak nad zniczami.
 func celebrate() -> void:
+	launch_fireworks(self)
+
+
+static func launch_fireworks(place: Node3D) -> void:
 	var torch := preload("res://scenes/torch.tscn").instantiate()
 	var fireworks: GPUParticles3D = torch.get_node("Fireworks")
 	fireworks.owner = null
 	torch.remove_child(fireworks)
 	torch.free()
-	add_child(fireworks)
+	place.add_child(fireworks)
 	fireworks.emitting = true
 	fireworks.finished.connect(fireworks.queue_free)
-	Sounds.play_on(self, &"firework", 900.0)
+	Sounds.play_on(place, &"firework", 900.0)
 
 
 ## Dodaje do bryły świata krąg, strażników i próg, żeby nie przechodzić przez kamienie.

@@ -20,6 +20,8 @@ var holds_light: bool = false
 ## Faza ruchu wioseł albo INF, gdy nie wiosłuje.
 var stroke: float = INF
 var swimming: bool = false
+## Trzyma się oburącz uchwytu nad głową.
+var hanging: bool = false
 
 var _step: float = 0.0
 var _time: float = 0.0
@@ -74,6 +76,11 @@ func _process(delta: float) -> void:
 			forearm = Vector3(0.3 - pull * 0.25, 0.0, 0.0)
 			thigh.x = -0.5 + pull * 0.35 * side
 			shin = -0.5
+		elif hanging:
+			thigh.x = 0.35 + sin(_time * 2.2 + side) * 0.12
+			shin = -0.6
+			arm = Vector3(3.0, 0.0, side * 0.12)
+			forearm = Vector3(0.1, 0.0, 0.0)
 		elif airborne:
 			thigh.x = 0.7 if side > 0.0 else -0.25
 			shin = -0.9

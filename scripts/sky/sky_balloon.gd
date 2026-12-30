@@ -11,9 +11,16 @@ const SWAY := 0.02  # radiany
 
 var day: DayCycle
 
+## Czy palnik płonie. Zgasły balon nie świeci w nocy.
+var is_lit: bool = true:
+	set(value):
+		is_lit = value
+		_fire.set_lit(value)
+
 var _cloth: Array[StandardMaterial3D] = []
 var _time: float = 0.0
 var _model: Node3D
+var _fire: BurnerFire
 
 
 static func create(paint: Color, size: float) -> SkyBalloon:
@@ -23,11 +30,16 @@ static func create(paint: Color, size: float) -> SkyBalloon:
 	return balloon
 
 
+## Miejsce palnika w świecie.
+func burner() -> Vector3:
+	return _fire.global_position
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	_model.rotation.x = sin(_time * 0.41) * SWAY
 	_model.rotation.z = sin(_time * 0.33 + 1.7) * SWAY
-	var night := day.night_amount() if day else 0.0
+	var night := day.night_amount() if day and is_lit else 0.0
 	var flicker := 0.9 + 0.1 * sin(_time * 7.0) * sin(_time * 3.1)
 	for material in _cloth:
 		material.emission_energy_multiplier = night * GLOW * flicker
@@ -47,6 +59,6 @@ func _dress(paint: Color) -> void:
 		shell.set_surface_override_material(i, material)
 		_cloth.append(material)
 	(_model.find_child("Net", true, false) as MeshInstance3D).visibility_range_end = 420.0
-	var fire: Node3D = FIRE.instantiate()
-	fire.position.y = BURNER
-	_model.add_child(fire)
+	_fire = FIRE.instantiate()
+	_fire.position.y = BURNER
+	_model.add_child(_fire)

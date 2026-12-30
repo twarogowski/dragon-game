@@ -182,6 +182,7 @@ func test_empty_boat_sinks_and_returns() -> void:
 
 
 func test_two_fly_together_and_the_game_is_saved() -> void:
+	forget_save(PATH)
 	await _start(PATH)
 	await _launch_at(Vector3(300, 40, 480))
 	friend.sailor.board(boat)
@@ -197,7 +198,7 @@ func test_two_fly_together_and_the_game_is_saved() -> void:
 		"łódka jest w %s" % boat.global_position
 	)
 	await _stop()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	forget_save(PATH)
 
 
 func test_ship_far_below_is_not_in_reach() -> void:

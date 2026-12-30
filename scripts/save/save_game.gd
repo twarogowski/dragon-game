@@ -49,6 +49,9 @@ func start(path: String) -> void:
 	if not is_new_game:
 		_restore(data)
 	quests.changed.connect(save_soon)
+	var city := SkyCity.of(get_tree())
+	if city:
+		city.plight.changed.connect(save_soon)
 	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
 		isle.colony.changed.connect(save_soon)
 		if isle.ruins:
@@ -286,6 +289,9 @@ func _restore_boat(rider: Rider, data: Dictionary) -> void:
 func _rider_place(rider: Rider) -> Array[float]:
 	if rider.sailor.boat:
 		return rider.sailor.boat.refuge()
+	if rider.carrier:
+		var spot := rider.carrier.refuge()
+		return [spot.x, spot.y, spot.z, rider.global_rotation.y, 1.0]
 	if not rider.fighter.is_underground():
 		return _place_of(rider)
 	var door := dungeon.gate.doorstep(rider.player_id - 1)

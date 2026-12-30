@@ -131,7 +131,17 @@ func _connect_quests() -> void:
 		var traveller: Traveller = get_node("World/Traveller%d" % id)
 		traveller.arrived.connect(_on_island_reached)
 	_portals.woken.connect(func(_portal: Portal) -> void: _quests.advance(&"portals"))
+	var plight := SkyCity.of(get_tree()).plight
+	plight.relit.connect(_quests.advance.bind(&"balloons"))
+	plight.changed.connect(_watch_plight)
+	_watch_plight()
 	_quests.quest_finished.connect(_on_quest_finished)
+
+
+## Gdy miasto opada, jego quest jest najważniejszy.
+func _watch_plight() -> void:
+	var is_sinking := SkyCity.of(get_tree()).plight.mood == SkyPlight.Mood.SINKING
+	_quests.focus = &"balloons" if is_sinking else &""
 
 
 func _connect_sounds() -> void:

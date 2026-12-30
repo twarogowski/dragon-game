@@ -115,6 +115,11 @@ func _connect_city() -> void:
 	var city := SkyCity.of(get_tree())
 	if city:
 		_connect_rescue(city.rescue, SkyCity.TITLE)
+		city.plight.told.connect(
+			func(who: Rider, text: String, seconds: float) -> void:
+				if who == rider:
+					_show_toast(text, seconds)
+		)
 	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
 		_connect_rescue(isle.rescue, isle.style.title)
 		if isle.ruins:
@@ -422,7 +427,23 @@ func _quest_text() -> String:
 	var text := "%s  %s\n%s" % [quest.title, dots, quests.description(quest)]
 	if quest.id == &"torches":
 		text += "\nNajbliższy znicz: %d m" % _nearest_torch()
+	elif quest.id == &"balloons":
+		text += _balloon_hint()
 	return text + _island_hint() + _treasure_hint()
+
+
+## Prowadzi do burmistrza albo do najbliższego zgasłego palnika.
+func _balloon_hint() -> String:
+	var city := SkyCity.of(get_tree())
+	if city.plight.mood == SkyPlight.Mood.CALM:
+		return _pointer("Burmistrz", city.mayor.global_position) if city.is_known else ""
+	var best: SkyBellows = null
+	for one in city.plight.bellows:
+		var gap := one.global_position.distance_to(rider.global_position)
+		if not one.is_lit:
+			if best == null or gap < best.global_position.distance_to(rider.global_position):
+				best = one
+	return _pointer("Zgasły palnik", best.global_position) if best else ""
 
 
 ## Żeglarz widzi, dokąd wieje wiatr względem dziobu.
@@ -531,6 +552,8 @@ func _on_wrong_power(torch: Torch) -> void:
 
 func _prompt_text() -> String:
 	var text := ""
+	if rider.carrier:
+		return "%s  puść linę" % jump_key if rider.carrier.is_hanging() else ""
 	if rider.fighter.active or Usable.nearest(rider):
 		return _place_text()
 	if rider.sailor.boat:

@@ -84,6 +84,7 @@ func test_isle_is_far_from_the_city_way() -> void:
 
 
 func test_visit_is_noticed_and_saved() -> void:
+	forget_save(PATH)
 	await _start(PATH)
 	check(not isle.discovered, "wyspa jest odkryta od początku")
 	_stand(MEADOW)
@@ -98,7 +99,7 @@ func test_visit_is_noticed_and_saved() -> void:
 	check(isle.discovered, "po wczytaniu wyspa jest nieodkryta")
 	check(isle.carries(rider.global_position), "gracz nie wrócił na wyspę")
 	await _stop()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	forget_save(PATH)
 
 
 func test_dragon_comes_to_the_meadow() -> void:

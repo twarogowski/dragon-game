@@ -350,6 +350,24 @@ def goggles(p, y, z, lift=0.0):
     p.tube([(-0.012, y + 0.02, z, 0.012, 0.012), (0.012, y + 0.02, z, 0.012, 0.012)], sides=5, steps=1, mat="gold")
 
 
+def hat_captain(p):
+    """Czapka kapitana: otok ze złotą taśmą, szerokie denko, daszek i odznaka."""
+    p.tube([(0, 0, 0.2, 0.182, 0.19), (0, 0, 0.3, 0.184, 0.192), (0, 0, 0.36, 0.225, 0.232), (0, 0.0, 0.39, 0.222, 0.228), (0, 0, 0.415, 0.015, 0.015)],
+           sides=16, steps=1, mat="paint", around=1)
+    p.tube([(0, 0, 0.215, 0.187, 0.195), (0, 0, 0.26, 0.187, 0.195)], sides=16, steps=1, mat="gold", around=1)
+    rim = len(p.verts)
+    for k in range(9):  # daszek nad czołem
+        a = -1.0 + 0.25 * k
+        p.verts.append(Vector((0.184 * sin(a), 0.192 * cos(a), 0.22)))
+        p.verts.append(Vector((0.21 * sin(a), 0.192 * cos(a) + 0.11 * cos(a * 1.4), 0.185)))
+    for k in range(8):
+        i = rim + 2 * k
+        uv = [(0, 0), (0, 1), (1, 1), (1, 0)]
+        p.face([i, i + 1, i + 3, i + 2], uv, "dark")
+        p.face([i + 2, i + 3, i + 1, i], uv, "dark")
+    p.ball((0, 0.2, 0.305), 0.035, "gold")
+
+
 def hat_pilot(p):
     """Skórzana pilotka z klapkami na uszy i goglami na czole."""
     p.tube([(0, -0.012, 0.2, 0.17, 0.18), (0, -0.012, 0.28, 0.172, 0.184), (0, -0.01, 0.37, 0.13, 0.142), (0, -0.01, 0.415, 0.012, 0.012)],
@@ -369,7 +387,7 @@ def gear(name, build):
 
 
 BUILDERS = [skyballoon, skyboathouse, skytallhouse, skyhanging, skymayor, skymill, skyblades, skyfountain, skygarden,
-            skycrates, skycrane, skytelescope, skybench, skyflagpole, hat_pilot]
+            skycrates, skycrane, skytelescope, skybench, skyflagpole, hat_pilot, hat_captain]
 if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [build.__name__ for build in BUILDERS]
     for build in BUILDERS:
@@ -377,7 +395,7 @@ if __name__ == "__main__":
             continue
         if build is skyballoon:
             skyballoon()
-        elif build in (hat_pilot, skyblades):
+        elif build in (hat_pilot, hat_captain, skyblades):
             gear(build.__name__, build)
         else:
             make(build.__name__, build, ALL_SLOTS)

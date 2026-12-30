@@ -29,6 +29,7 @@
 [ext_resource type="Resource" path="res://resources/quests/torches.tres" id="40"]
 [ext_resource type="Resource" path="res://resources/quests/explorers.tres" id="41"]
 [ext_resource type="Resource" path="res://resources/quests/portals.tres" id="quest_portals"]
+[ext_resource type="Resource" path="res://resources/quests/balloons.tres" id="quest_balloons"]
 [ext_resource type="Resource" path="res://resources/world/volcano_island.tres" id="42"]
 [ext_resource type="Resource" path="res://resources/world/ice_island.tres" id="43"]
 [ext_resource type="Resource" path="res://resources/world/tropical.tres" id="44"]
@@ -144,7 +145,7 @@ rules = ExtResource("23")
 
 [node name="Quests" type="Node" parent="." node_paths=PackedStringArray("profiles")]
 script = ExtResource("37")
-quests = Array[ExtResource("38")]([ExtResource("39"), ExtResource("40"), ExtResource("41"), ExtResource("quest_portals")])
+quests = Array[ExtResource("38")]([ExtResource("39"), ExtResource("40"), ExtResource("41"), ExtResource("quest_portals"), ExtResource("quest_balloons")])
 profiles = [NodePath("../Profile1"), NodePath("../Profile2")]
 
 [node name="SaveGame" type="Node" parent="." node_paths=PackedStringArray("world", "quests", "day", "dungeon")]

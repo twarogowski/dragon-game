@@ -101,6 +101,8 @@ func test_whole_story_ends_with_victory() -> void:
 		quests.advance(&"explorers")
 	for i in 7:
 		quests.advance(&"portals")
+	for i in 5:
+		quests.advance(&"balloons")
 	check(wins[0] == 1 and quests.current() == null, "brak zwycięstwa")
 	await steps(5)
 	await _stop()

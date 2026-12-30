@@ -31,12 +31,15 @@ var drift: Vector3 = Vector3.ZERO
 ## Ktoś już tu był, więc miasto widać na mapie z każdej odległości.
 var is_known: bool = false
 var rescue := SkyRescue.new()
+var plight := SkyPlight.new()
+var mayor: SkyMayor
 
 
 func _init() -> void:
 	sync_to_physics = false
 	add_to_group("sky_city")
 	add_child(rescue)
+	add_child(plight)
 
 
 ## Mieszkańcy są gotowi przed miastem, więc platformy i domy muszą stanąć jeszcze wcześniej.
@@ -50,7 +53,7 @@ func _enter_tree() -> void:
 func _physics_process(delta: float) -> void:
 	var before := global_position
 	route.advance(delta)
-	global_position = route.place() + Vector3.UP * HEIGHT
+	global_position = _place()
 	drift = global_position - before
 
 
@@ -59,14 +62,19 @@ func discover() -> void:
 
 
 func to_save() -> Dictionary:
-	return {"route": route.to_save(), "known": is_known}
+	return {"route": route.to_save(), "known": is_known, "plight": plight.to_save()}
 
 
 func restore(data: Dictionary) -> void:
 	route.restore(data.get("route", []))
 	is_known = bool(data.get("known", false))
-	global_position = route.place() + Vector3.UP * HEIGHT
+	plight.restore(data.get("plight", {}))
+	global_position = _place()
 	reset_physics_interpolation()
+
+
+func _place() -> Vector3:
+	return route.place() + Vector3.UP * (HEIGHT - plight.depth)
 
 
 ## Miasto w tym świecie albo null, na przykład w testach samych komnat.

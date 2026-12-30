@@ -15,11 +15,17 @@ var is_solo: bool = false:
 		is_solo = value
 		changed.emit()
 
+## Quest, który właśnie się dzieje, więc widać go przed pozostałymi.
+var focus: StringName = &""
+
 var _progress: Dictionary[StringName, int] = {}
 
 
 ## Pierwszy nieukończony quest albo null, gdy wszystkie są gotowe.
 func current() -> Quest:
+	for quest in quests:
+		if quest.id == focus and not is_finished(quest):
+			return quest
 	for quest in quests:
 		if not is_finished(quest):
 			return quest

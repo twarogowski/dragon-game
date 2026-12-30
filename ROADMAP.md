@@ -11,7 +11,7 @@ Założenia przyjęte 2026-12-27:
 - **Rasy:** ludzie, elfy i krasnoludy. Różnią się wyglądem i małą premią, a żadna nie jest wyraźnie lepsza. Elfy mieszkają w dżungli, krasnoludy na Jesiennej Wyspie.
 - **Magia:** czarodzieje i czary. Czarować może każdy jeździec, który nauczy się tego od czarodzieja.
 - **Lochy:** po jednym na każdej z sześciu wysp, zwiedzane pieszo: walka, zagadki, pułapki, skarby i strażnik. Komnaty projektujemy ręcznie, a gra układa je za każdym razem inaczej. Zadania dla dwóch pojawiają się tylko, gdy gra dwóch graczy. [Plan](docs/plans/2026-12-28-lochy.review.md).
-- **Powietrzne miasto:** Podniebna Przystań pod balonami krąży między wyspami. Mieszkają w niej podniebni żeglarze. Dojdą windy, zjazdy na linach i quest burmistrza. [Plan](docs/plans/2026-12-28-powietrzne-miasto.review.md).
+- **Powietrzne miasto:** Podniebna Przystań pod balonami krąży między wyspami. Mieszkają w niej podniebni żeglarze. Wożą po nim kosze i zjazdy na linach, a burmistrz ma własny quest. [Plan](docs/plans/2026-12-28-powietrzne-miasto.review.md), gotowe.
 - **Portale:** kręgi z runami na każdej wyspie i w mieście, także dla lecących smoków. [Plan](docs/plans/2026-12-29-portale.review.md), gotowe.
 - **Łódki:** wiosłówki i żaglówki przy pomostach, wiatr, fale i głęboka woda. [Plan](docs/plans/2026-12-29-lodki.review.md), gotowe razem z przygodami: łowieniem, skrzyniami, butelkami z mapą i skarbami.
 - **Duże statki i piraci:** pięć statków z załogami krąży między wyspami, a piracki goni graczy i strzela. [Plan](docs/plans/2026-12-29-statki.review.md), gotowe.
