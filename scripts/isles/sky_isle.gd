@@ -22,6 +22,7 @@ var plants: Dictionary[String, PackedVector3Array] = {}
 ## Miejsca z pniem, w który można uderzyć.
 var trees: Array[Vector2] = []
 var colony: DragonColony
+var ruins: SkyRuins
 
 var _solid := StaticBody3D.new()
 var _trunks := StaticBody3D.new()
@@ -62,6 +63,9 @@ func _ready() -> void:
 	_add_rock(ground.top_mesh(), Transform3D.IDENTITY, paint)
 	_add_rock(ground.root_mesh(), Transform3D.IDENTITY, paint)
 	_add_crumbs(paint)
+	if style.ruins:  # przed roślinami i smokami, bo zostawiają im miejsce
+		ruins = SkyRuins.new(self)
+		add_child(ruins)
 	_plant_all()
 	_hang_vines()
 	var water := _waterfall()
@@ -187,6 +191,10 @@ func _may_grow(item: ScatterItem, spot: Vector2) -> bool:
 		return false
 	if not item.in_village:
 		for gap in style.clearings:
+			if spot.distance_to(Vector2(gap.x, gap.y)) < gap.z:
+				return false
+	if ruins:
+		for gap in ruins.footprints:
 			if spot.distance_to(Vector2(gap.x, gap.y)) < gap.z:
 				return false
 	if item.trunk > 0.0:

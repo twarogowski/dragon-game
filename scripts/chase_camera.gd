@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 	_zoom = move_toward(_zoom, _wanted_zoom(), delta * 1.8)
 	var follow := 1.0 - exp(-lerpf(follow_speed * 1.6, follow_speed, _zoom) * delta)
 	global_position = global_position.lerp(_wanted_position(), follow)
-	if rider.fighter.active:
+	if rider.fighter.is_underground():
 		_stay_inside()
 	else:
 		var floor_here := _ground(global_position) + WALL_GAP
@@ -80,7 +80,7 @@ func _circle(delta: float) -> void:
 func snap() -> void:
 	_zoom = _wanted_zoom()
 	global_position = _wanted_position()
-	if rider.fighter.active:
+	if rider.fighter.is_underground():
 		_stay_inside()
 	look_at(_look_point())
 	reset_physics_interpolation()
@@ -120,7 +120,7 @@ func _wanted_position() -> Vector3:
 		height = lerpf(rider_height, airship_height, _zoom)
 	var body := subject()
 	var spot := body.global_position + body.global_basis.z * distance + Vector3.UP * height
-	if rider.fighter.active or (rider.mount and rider.mount.is_flying()):
+	if rider.fighter.is_underground() or (rider.mount and rider.mount.is_flying()):
 		return spot
 	spot.y = maxf(spot.y, _clear_height(body.global_position + Vector3.UP * KNEES, spot))
 	return spot

@@ -88,7 +88,7 @@ func _craft_near(point: Vector3) -> CharacterBody3D:
 
 ## Czym gracz leci albo płynie; null, gdy idzie pieszo albo jego smok stoi.
 static func craft_of(rider: Rider) -> CharacterBody3D:
-	if not rider.playing or rider.fighter.active:
+	if not rider.playing or rider.fighter.is_underground():
 		return null
 	if rider.sailor.boat:
 		return rider.sailor.boat

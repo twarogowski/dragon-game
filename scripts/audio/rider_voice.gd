@@ -31,7 +31,7 @@ func _physics_process(delta: float) -> void:
 ## Po czym idzie jeździec: po wodzie, śniegu czy trawie.
 func ground_sound() -> StringName:
 	var spot := rider.global_position
-	if rider.fighter.active:
+	if rider.fighter.is_underground():
 		return rider.fighter.step_sound
 	var city := SkyCity.of(get_tree())
 	if city and city.carries(spot):

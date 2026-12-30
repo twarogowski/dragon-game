@@ -180,4 +180,8 @@ func _is_open(spot: Vector2, dry: float) -> bool:
 	for gap in isle.style.clearings:
 		if spot.distance_to(Vector2(gap.x, gap.y)) < gap.z * 0.55:
 			return false
+	if isle.ruins:
+		for tablet in isle.ruins.tablets:
+			if Vector2(tablet.position.x, tablet.position.z).distance_to(spot) < TREE_ROOM:
+				return false
 	return isle.trees.all(func(tree: Vector2) -> bool: return tree.distance_to(spot) > TREE_ROOM)

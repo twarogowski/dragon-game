@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/hat_builder.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+id = &"hat_builder"
+title = "Korona Budowniczych"
+hint = "Nosili ją ci, którzy przylecieli z gwiazd."
+price = 300
+slot = 1
+bonuses = Dictionary[StringName, int]({
+&"wisdom": 3,
+&"dexterity": 2
+})
+model = ExtResource("model")

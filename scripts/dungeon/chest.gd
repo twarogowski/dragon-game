@@ -39,4 +39,8 @@ func use(_rider: Rider) -> void:
 	Sounds.play_on(self, &"chest", 40.0, -2.0)
 	Sounds.play_on(self, &"coins", 40.0, -4.0)
 	DustBurst.at(self, global_position + Vector3.UP * 0.9, 0.7, Color("ffd76a"))
+	_give()
+
+
+func _give() -> void:
 	dungeon.open_loot(loot)

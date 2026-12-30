@@ -36,7 +36,7 @@ static func of(tree: SceneTree) -> PortalNetwork:
 
 func _physics_process(_delta: float) -> void:
 	for rider: Rider in get_tree().get_nodes_in_group("rider"):
-		if rider.playing and not rider.fighter.active and rider.sailor.boat == null:
+		if rider.playing and not rider.fighter.is_underground() and rider.sailor.boat == null:
 			_watch(rider)
 		else:
 			_forget(rider)
@@ -49,7 +49,11 @@ static func beside(rider: Rider) -> Portal:
 
 
 func near(rider: Rider) -> Portal:
-	if rider.fighter.active or rider.sailor.boat or (rider.mount and not rider.mount.is_flying()):
+	if (
+		rider.fighter.is_underground()
+		or rider.sailor.boat
+		or (rider.mount and not rider.mount.is_flying())
+	):
 		return null
 	var portal := _nearest(rider.global_position)
 	if portal == null or portal.state != Portal.State.OPEN:

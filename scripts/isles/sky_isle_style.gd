@@ -20,5 +20,7 @@ extends Resource
 ## Miejsca bez drzew i krzaków: x, z i promień.
 @export var clearings: Array[Vector3] = []
 @export var climate: ClimateZone
+## Ruiny obcej cywilizacji albo null. Druga polana to łąka, na której budzi się przegrany.
+@export var ruins: RuinsStyle
 ## Dzikie smoki tej wyspy.
 @export var dragons: Array[DragonLook] = []

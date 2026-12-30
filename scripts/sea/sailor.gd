@@ -128,7 +128,7 @@ func arm_stroke() -> float:
 ## Sprawdza, czy jeździec stracił grunt pod nogami. Wywołuje to ruch jeźdźca w każdym kroku.
 func check_water() -> void:
 	var sea := Sea.of(get_tree())
-	if sea == null or rider.fighter.active:
+	if sea == null or rider.fighter.is_underground():
 		is_swimming = false
 		return
 	var here := rider.global_position

@@ -52,7 +52,7 @@ func listen() -> void:
 	for traveller in travellers:
 		if not traveller.rider.playing:
 			continue
-		if traveller.rider.fighter.active:
+		if traveller.rider.fighter.is_underground():
 			if dungeon.is_active():
 				_hear(dungeon.kind.ambience, 0.8)
 			continue
