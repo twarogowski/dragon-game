@@ -40,6 +40,8 @@ var _rival: Villager
 var _met: Array[Rider] = []
 var _speech_time: float = 0.0
 var _story: int = 0
+var _ticks: int = 0
+var _waiting: float = 0.0  # czas od ostatniego kroku
 var _dancer: Node3D  # smok, na którego patrzy zahipnotyzowany
 
 
@@ -82,6 +84,15 @@ func _physics_process(delta: float) -> void:
 	_goal += village.drift()
 	if not awake:
 		return
+	_ticks += 1
+	_waiting += delta
+	if model.rhythm != 1 and _ticks % RiderModel.SLOW != 0:
+		return  # z daleka nie widać, że idzie rzadszym krokiem
+	_live(_waiting)
+	_waiting = 0.0
+
+
+func _live(delta: float) -> void:
 	_time_left -= delta
 	_calm = maxf(_calm - delta, 0.0)
 	_safe = maxf(_safe - delta, 0.0)

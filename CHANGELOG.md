@@ -131,6 +131,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Wyszukiwanie i pobieranie nagrań CC0 (`tools/sounds/find_sounds.py`). Dźwięki można teraz przetwarzać pojedynczo.
 
 ### Zmienione
+- Płynniejsza gra, najbardziej w powietrznym mieście: dalekie postacie ruszają się rzadziej, niewidoczne wcale, a smok czekający na ziemi nie liczy zderzeń.
 - Dalekie wyspy rysują się jako jedna uproszczona siatka, więc gra działa płynniej, gdy widać kilka wysp naraz.
 - Bardziej naturalne modele bez zwiększania liczby trójkątów: nieregularne korony z gałązkami na wietrze, krzywe pnie, do trzech wariantów jednego gatunku, inny odcień i kształt każdej rośliny i każdego zwierzęcia, krzywe ściany domów.
 - Smoki i postacie z jednej ciągłej skóry zamiast segmentów: gładkie stawy, łokcie, twarze z powiekami, dłonie z palcami, mięśnie i pazury smoków. Trójkątów jest mniej niż przedtem.

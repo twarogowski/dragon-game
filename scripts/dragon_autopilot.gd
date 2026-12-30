@@ -35,6 +35,11 @@ var _catch_lift: float = 0.0
 @onready var _dragon: Dragon = get_parent()
 
 
+## Czy smok siedzi na wyspie, która się nie rusza, i nigdzie się nie wybiera.
+func is_settled() -> bool:
+	return false
+
+
 func call_to(rider: Rider) -> void:
 	_rider = rider
 	_time = 0.0

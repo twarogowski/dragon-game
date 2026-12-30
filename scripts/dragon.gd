@@ -43,6 +43,7 @@ var _wants_fire: bool = false
 var _turn: float = 0.0
 var _air_time: float = 0.0
 var _show_off: float = 0.0
+var _parked_at := Vector3.INF  # miejsce po ostatnim szukaniu zderzeń
 
 @onready var model: DragonModel = $Model
 @onready var taming: Taming = $Taming
@@ -247,10 +248,34 @@ func _walk(move: Vector2, climb: float, delta: float) -> void:
 	velocity = forward() * speed + Vector3.UP * (velocity.y - flight.gravity * delta) + _wind()
 	if climb > 0.0:
 		_take_off(TAKE_OFF_SPEED)
+	elif _is_parked():
+		velocity = Vector3.ZERO
+		return
 	move_and_slide()
+	_parked_at = global_position
 	_air_time = 0.0 if is_on_floor() else _air_time + delta
 	if state == State.GROUNDED and _air_time > FALL_TIME:
 		_take_off(velocity.y)
+
+
+## Stoi na nieruchomej ziemi i nikt nim nie kieruje, więc nie trzeba szukać zderzeń.
+func _is_parked() -> bool:
+	if speed != 0.0 or not is_on_floor() or global_position != _parked_at:
+		return false
+	if autopilot.is_settled():
+		return true
+	return pilot == null and not autopilot.is_active and _is_on_land()
+
+
+## Czy pod łapami jest ląd wyspy. Miasto i statki płyną, więc na nich smok nie odpoczywa.
+func _is_on_land() -> bool:
+	var touch := get_last_slide_collision()
+	var thing := touch.get_collider() as Node if touch else null
+	while thing:
+		if thing is Island:
+			return true
+		thing = thing.get_parent()
+	return false
 
 
 func _take_off(vertical: float) -> void:
