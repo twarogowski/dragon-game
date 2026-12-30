@@ -160,6 +160,9 @@ func _is_open(deck: SkyLayout.Deck, spot: Vector2, half: float) -> bool:
 	for other: SkyLayout.Deck in _layout.decks.values():
 		if other != deck and other.contains(spot, -half * 0.6) and other.at.y == deck.at.y:
 			return true
+	for opening in _layout.openings:
+		if spot.distance_to(opening) < half + 0.7:
+			return true
 	for link in _layout.links:
 		if link.is_seam or (link.one != deck and link.two != deck):
 			continue

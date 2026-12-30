@@ -233,6 +233,7 @@ func test_tablets_tell_the_story() -> void:
 
 
 func test_progress_is_saved() -> void:
+	forget_save(PATH)
 	await _start(PATH)
 	ruins.are_guards_beaten = true
 	for i in 4:
@@ -246,4 +247,4 @@ func test_progress_is_saved() -> void:
 	check(ruins.vault.chest.is_open and ruins.guards.is_empty(), "skarb albo strażnicy wrócili")
 	check(ruins.tablets[3].is_read and not ruins.tablets[2].is_read, "zapomniane tablice")
 	await _stop()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	forget_save(PATH)

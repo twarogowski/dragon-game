@@ -163,6 +163,7 @@ func test_far_dragon_moves_to_the_isle() -> void:
 
 
 func test_swap_survives_saving() -> void:
+	forget_save(PATH)
 	await _start(PATH)
 	var wild := isle.colony.dragons[1]
 	await _visit(one, wild)
@@ -180,7 +181,7 @@ func test_swap_survives_saving() -> void:
 	check(wild.friend == 1 and wild.dragon.taming.is_tame(), "zostawiony smok zapomniał gracza")
 	check(isle.colony.dragons[0].friend == 0, "dziki smok jest już czyjś")
 	await _stop()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	forget_save(PATH)
 
 
 func test_broken_save_leaves_dragons_wild() -> void:

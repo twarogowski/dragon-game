@@ -42,6 +42,8 @@ var race: Race:
 		return profile.race if profile else null
 ## Smok, na którym siedzi jeździec, albo null.
 var mount: Dragon
+## Lina albo kosz, który niesie teraz jeźdźca, albo null.
+var carrier: SkyCarrier
 ## Jeździec stoi, gdy gracz ogląda kartę postaci.
 var resting: bool = false
 ## Siły do biegu, od 0 do 1.
@@ -89,7 +91,7 @@ func _physics_process(delta: float) -> void:
 		boosts[id] -= delta
 		if boosts[id] <= 0.0:
 			boosts.erase(id)
-	var is_free := not resting and _dizzy == 0.0 and not fighter.is_down
+	var is_free := not resting and _dizzy == 0.0 and not fighter.is_down and carrier == null
 	if controls.just_pressed(&"interact") and is_free:
 		var thing := Usable.nearest(self)
 		var portal := PortalNetwork.beside(self)
@@ -127,7 +129,7 @@ func _physics_process(delta: float) -> void:
 	if sailor.boat:
 		velocity = Vector3.ZERO
 		is_sprinting = false
-	elif mount == null:
+	elif mount == null and carrier == null:
 		_move(delta)
 		_scare_wary_dragon()
 	_safe = maxf(_safe - delta, 0.0)
@@ -136,9 +138,14 @@ func _physics_process(delta: float) -> void:
 	model.sitting = mount != null or sailor.boat != null
 	model.stroke = sailor.arm_stroke()
 	model.swimming = sailor.is_swimming and mount == null
+	model.hanging = carrier != null and carrier.is_hanging()
 	model.speed = 0.0 if mount else Vector2(velocity.x, velocity.z).length()
 	model.airborne = (
-		mount == null and sailor.boat == null and not sailor.is_swimming and not is_on_floor()
+		mount == null
+		and sailor.boat == null
+		and carrier == null
+		and not sailor.is_swimming
+		and not is_on_floor()
 	)
 
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Quest" format=3]
+
+[ext_resource type="Script" path="res://scripts/quests/quest.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"balloons"
+title = "Zanim miasto opadnie"
+description = "Porozmawiajcie z burmistrzem podniebnego miasta, a potem rozpalcie pięć palników pod balonami."
+solo_description = "Porozmawiaj z burmistrzem podniebnego miasta, a potem rozpal pięć palników pod balonami."
+goal = 5
+step_xp = 30
+step_coins = 15
+reward_xp = 200
+reward_coins = 100
+finish_text = "Miasto uratowane!"

@@ -44,6 +44,8 @@ func forget(rider: Rider) -> void:
 
 
 func _watch(rider: Rider) -> void:
+	if rider.carrier:  # trzyma się liny albo jedzie koszem
+		return
 	var body: CharacterBody3D = rider.mount if rider.mount else rider
 	var here := rider.global_position
 	if body.is_on_floor():

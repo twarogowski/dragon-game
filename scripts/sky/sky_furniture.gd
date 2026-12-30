@@ -42,7 +42,7 @@ const THINGS: Array[Array] = [
 	[&"market", &"skybench", 330.0, 6.0],
 	[&"market", &"skybench", 150.0, 6.0],
 	[&"market", &"skybench", 240.0, 6.0],
-	[&"market", &"skyflagpole", 102.0, 17.4],
+	[&"market", &"skyflagpole", 144.0, 17.6],
 	[&"market", &"skyflagpole", 64.0, 17.4],
 	[&"market", &"skycrates", 256.0, 16.4],
 	[&"market", &"skyhanging", 340.0, 9.5],
@@ -64,18 +64,25 @@ const THINGS: Array[Array] = [
 	[&"mayor", &"skyflagpole", 122.0, 12.6],
 	[&"mayor", &"skyflagpole", 76.0, 12.6],
 	[&"tower", &"skymill", 25.0, 2.6],
-	[&"tower", &"skycrates", 110.0, 5.6],
 	[&"harbour", &"skycrane", 62.0, 11.5],
 	[&"harbour", &"skycrane", 118.0, 11.5],
 	[&"harbour", &"skycrates", 145.0, 11.0],
 	[&"harbour", &"skycrates", 300.0, 11.0],
-	[&"harbour", &"skycrates", 225.0, 11.0],
 	[&"harbour", &"skyflagpole", 45.0, 13.0],
 	[&"harbour", &"skyflagpole", 135.0, 13.0],
 	[&"harbour", &"skybench", 330.0, 8.0]
 ]
 const SHOP: Array = [&"market", 45.0, 12.5]
 const ROPE_THICK := 0.16
+## Miech każdego balonu: kąt i odległość od środka platformy.
+const BELLOWS: Dictionary[StringName, Vector2] = {
+	&"market": Vector2(200, 8.0),
+	&"homes": Vector2(45, 5.0),
+	&"mayor": Vector2(345, 7.0),
+	&"tower": Vector2(290, 5.0),
+	&"harbour": Vector2(110, 5.0)
+}
+const MAYOR: Array = [&"mayor", 60.0, 4.0]
 
 ## Zajęte miejsca względem rynku: x i y to miejsce, z to promień.
 var blocks: Array[Vector3] = []
@@ -93,6 +100,27 @@ func build(day: DayCycle) -> void:
 	for i in THINGS.size():
 		var thing := THINGS[i]
 		_put(thing[1], place_of(thing[0], thing[2], thing[3]), PAINTS[i % PAINTS.size()])
+	for line in _city.layout.zips:
+		_city.add_child(SkyZip.new(line))
+		for post: Vector3 in [line.start, line.end]:
+			_block_post(post + Vector3.DOWN * line.height_of(post))
+	for line in _city.layout.lifts:
+		_city.add_child(SkyLift.new(line))
+		for stand in line.stands:
+			block(stand, 1.3)
+	var mayor := SkyMayor.new(_city.plight)
+	mayor.transform = place_of(MAYOR[0], MAYOR[1], MAYOR[2]).rotated_local(Vector3.UP, PI)
+	_city.mayor = mayor
+	_city.add_child(mayor)
+	block(mayor.position, 1.5)
+
+
+## Słup liny, o który można się oprzeć.
+func _block_post(foot: Vector3) -> void:
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.3, 3.0, 0.3)
+	_add_shape(box, Transform3D(Basis.IDENTITY, foot + Vector3.UP * 1.5))
+	block(foot, 1.3)
 
 
 ## Miejsce na platformie, przodem do jej środka.
@@ -132,6 +160,12 @@ func _hang_balloon(
 	balloon.day = day
 	balloon.position = deck.at + Vector3.UP * up
 	_city.add_child(balloon)
+	var spot: Vector2 = BELLOWS[deck.id]
+	var bellows := SkyBellows.new(_city.plight, balloon, deck.id)
+	bellows.transform = place_of(deck.id, spot.x, spot.y)
+	_city.plight.bellows.append(bellows)
+	_city.add_child(bellows)
+	block(bellows.position, 1.4)
 	var ball := SphereShape3D.new()
 	ball.radius = SkyBalloon.RADIUS * size
 	_add_shape(ball, Transform3D(Basis.IDENTITY, balloon.position))

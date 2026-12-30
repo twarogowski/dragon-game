@@ -54,7 +54,41 @@ class Link:
 		return lerpf(start.y, end.y, clampf(measure(point).x, 0.0, 1.0))
 
 
+## Lina do zjazdu: od słupa na wyższej platformie do słupa na niższej.
+class Zip:
+	var title: String
+	var start: Vector3
+	var end: Vector3
+	var sag: float = 1.6
+
+	func length() -> float:
+		return start.distance_to(end)
+
+	## Punkt na linie po tylu metrach.
+	func at(metres: float) -> Vector3:
+		var t := clampf(metres / length(), 0.0, 1.0)
+		return start.lerp(end, t) + Vector3.DOWN * sag * 4.0 * t * (1.0 - t)
+
+	func height_of(post: Vector3) -> float:
+		return ZIP_START if post == start else ZIP_END
+
+
+## Kosz na linie. Oba przystanki wiszą tuż za krawędzią platform; pierwszy jest niżej.
+class Lift:
+	var titles: Array[String]
+	var docks: Array[Vector3] = []  # podłoga kosza
+	var rims: Array[Vector3] = []  # krawędź platformy
+	var stands: Array[Vector3] = []  # stąd się wsiada
+
+
+const ZIP_START := 3.7
+const ZIP_END := 3.0
+
 var decks: Dictionary[StringName, Deck] = {}
+var zips: Array[Zip] = []
+var lifts: Array[Lift] = []
+## Przerwy w poręczach na kosze i liny.
+var openings: Array[Vector2] = []
 var links: Array[Link] = []
 
 
@@ -74,6 +108,17 @@ func _init() -> void:
 	_seam(&"harbour", &"pier_west", Vector3(-6, -10, 53), Vector3(-10, -10, 55))
 	_seam(&"harbour", &"gate", Vector3(6, -10, 61), Vector3(6, -10, 65))
 	_seam(&"harbour", &"pier_east", Vector3(18, -10, 53), Vector3(22, -10, 55))
+	_zip("Przystań", spot(&"tower", 85.0, 5.5), spot(&"harbour", 288.0, 6.0))
+	_zip("Osiedle", spot(&"mayor", 141.0, 10.5), spot(&"homes", 335.0, 7.0))
+	_zip("Przystań", spot(&"homes", 35.0, 10.5), spot(&"harbour", 200.0, 9.0))
+	_lift(["Przystań", "Rynek"], &"harbour", 240.0, &"market", 104.0)
+	_lift(["Rynek", "Wieża wiatrowa"], &"market", 298.0, &"tower", 140.0)
+
+
+## Miejsce na platformie: kąt w stopniach (0 to wschód, 90 południe) i odległość od środka.
+func spot(id: StringName, degrees: float, far: float) -> Vector3:
+	var turn := deg_to_rad(degrees)
+	return decks[id].at + Vector3(cos(turn), 0, sin(turn)) * far
 
 
 ## Wysokość desek pod punktem albo VOID, gdy pod nim jest tylko powietrze.
@@ -189,6 +234,40 @@ func _seam(one: StringName, two: StringName, start: Vector3, end: Vector3) -> vo
 	link.width = 8.0
 	link.is_seam = true
 	links.append(link)
+
+
+func _zip(title: String, from: Vector3, to: Vector3) -> void:
+	var line := Zip.new()
+	line.title = title
+	line.start = from + Vector3.UP * ZIP_START
+	line.end = to + Vector3.UP * ZIP_END
+	zips.append(line)
+	for deck: Deck in [deck_at(from), deck_at(to)]:
+		for i in deck.outline.size():
+			var hit: Variant = Geometry2D.segment_intersects_segment(
+				Vector2(from.x, from.z),
+				Vector2(to.x, to.z),
+				deck.outline[i],
+				deck.outline[(i + 1) % deck.outline.size()]
+			)
+			if hit != null:
+				openings.append(hit)
+
+
+func _lift(
+	titles: Array[String], low: StringName, low_turn: float, high: StringName, high_turn: float
+) -> void:
+	var line := Lift.new()
+	line.titles = titles
+	for end: Array in [[decks[low], low_turn], [decks[high], high_turn]]:
+		var turn := deg_to_rad(end[1])
+		var way := Vector3(cos(turn), 0, sin(turn))
+		var rim := _edge(end[0], end[0].at + way) + way * 0.4
+		line.rims.append(rim)
+		line.docks.append(rim + way * 1.5)
+		line.stands.append(rim - way * 1.3)
+		openings.append(Vector2(rim.x, rim.z))
+	lifts.append(line)
 
 
 ## Miejsce tuż przed brzegiem platformy, w stronę celu.

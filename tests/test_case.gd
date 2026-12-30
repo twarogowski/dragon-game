@@ -26,6 +26,13 @@ func set_key(key: Key, pressed: bool) -> void:
 	Input.flush_buffered_events()
 
 
+## Usuwa zapis testowy razem z kopią, którą gra wczytałaby przy następnym uruchomieniu.
+func forget_save(path: String) -> void:
+	for ending: String in ["", SaveFile.BACKUP, ".nowy", ".stary"]:
+		if FileAccess.file_exists(path + ending):
+			DirAccess.remove_absolute(path + ending)
+
+
 ## Opisy wszystkich lochów z resources/dungeons/.
 static func dungeon_kinds() -> Array[DungeonKind]:
 	var found: Array[DungeonKind] = []

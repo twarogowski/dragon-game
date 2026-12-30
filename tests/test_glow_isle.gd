@@ -166,6 +166,7 @@ func test_losing_the_fight_starts_the_melody_over() -> void:
 
 
 func test_saddle_is_the_reward_and_is_saved() -> void:
+	forget_save(PATH)
 	await _start(PATH)
 	ruins.are_guards_beaten = true
 	ruins._solve()
@@ -181,4 +182,4 @@ func test_saddle_is_the_reward_and_is_saved() -> void:
 	for sky: SkyIsle in tree.get_nodes_in_group("sky_isle"):
 		check(sky == isle or not sky.ruins.is_solved, "pierwsza wyspa też jest rozwiązana")
 	await _stop()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	forget_save(PATH)

@@ -76,6 +76,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 
 #### Powietrzne miasto
 - Podniebna Przystań: drewniane miasto pod pięcioma balonami, które krąży między wyspami i zatrzymuje się przy każdej. Ma rynek, osiedle, taras burmistrza, wieżę i przystań z lądowiskami, a każda platforma ma własne deski.
+- Kosze na linach wożą jedną albo dwie osoby z przystani na rynek i z rynku na wieżę wiatrową. Pusty kosz przyjeżdża na wezwanie.
+- Trzy zjazdy na linach z górnych platform na niższe. Kto puści linę w powietrzu, tego łapie oswojony smok.
+- Burmistrz i jego quest „Zanim miasto opadnie”: palniki gasną, a miasto powoli opada. Rozpala je ogień smoka albo miech pod balonem. Nagrodą są monety, fajerwerki i czapka kapitana, której nie ma w sklepach.
 - Podniebni żeglarze: 13 mieszkańców w pilotkach i goglach, którzy chodzą po schodach i mostach, oraz sklep Kapitanki Zefiry z czapką pilota i peleryną wiatru.
 - Przywołany do miasta smok ląduje na pomoście. Miasto ma znaczek na mapce, strzałkę w locie i zapisuje się razem z grą.
 
