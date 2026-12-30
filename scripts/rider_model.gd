@@ -4,6 +4,9 @@ extends Node3D
 
 const ARM_OUT := 0.9  # w modelu ręce są odchylone w bok; to samo co ARM_OUT w generate_rider.py
 const SADDLE_HIP := 0.84  # na tej wysokości siodło spodziewa się bioder
+const NEAR := 45.0  # do tylu metrów od gracza ruch jest w pełni płynny
+const SLOW := 3  # dalej postać rusza się co tyle klatek
+const LOOK_AROUND := 15  # co tyle klatek sprawdza, jak daleko jest gracz
 const SIDES: Dictionary[StringName, float] = {&"R": 1.0, &"L": -1.0}
 
 var speed: float = 0.0
@@ -23,12 +26,17 @@ var swimming: bool = false
 ## Trzyma się oburącz uchwytu nad głową.
 var hanging: bool = false
 
+## Co ile klatek postać się rusza; zero, gdy nikt jej nie widzi.
+var rhythm: int = 1
+
 var _step: float = 0.0
 var _time: float = 0.0
 var _rig: ModelRig
 var _angles: Dictionary[StringName, Vector3] = {}
 ## Kostur lub włócznia: prawa ręka trzyma je pionowo.
 var _holds_upright: bool = false
+var _frame: int = randi() % LOOK_AROUND  # żeby wszyscy nie liczyli w tej samej klatce
+var _waiting: float = 0.0  # czas od ostatniego ruchu
 
 @onready var _root: Node3D = $Rider
 
@@ -52,6 +60,26 @@ func seat_lift() -> float:
 
 
 func _process(delta: float) -> void:
+	_frame += 1
+	if _frame % LOOK_AROUND == 0:
+		rhythm = _wanted_rhythm()
+	_waiting += delta
+	if rhythm == 0 or _frame % rhythm != 0:
+		return
+	_move(_waiting)
+	_waiting = 0.0
+
+
+func _wanted_rhythm() -> int:
+	var gap := INF
+	for rider: Node3D in get_tree().get_nodes_in_group("rider"):
+		gap = minf(gap, rider.global_position.distance_to(global_position))
+	if gap == INF or gap < NEAR:  # bez graczy (np. w menu) też się rusza
+		return 1
+	return SLOW if gap < FarBody.FAR + 10.0 else 0
+
+
+func _move(delta: float) -> void:
 	_time += delta
 	_step += delta * (3.0 + speed * 1.15) if speed > 0.2 else 0.0
 	var stride := clampf(speed / 6.0, 0.0, 1.0)

@@ -30,6 +30,8 @@ const SIGHT_STEPS := 10
 var showcase: Dragon
 
 var _is_aboard: bool = false
+var _city: SkyCity  # miasto, na którym stoi gracz, albo null
+var _sky: SkyIsle  # podniebna wyspa, na której stoi gracz, albo null
 var _orbit: float = 0.0
 var _zoom: float = 0.0  # 0 widok jeźdźca, 1 widok smoka
 
@@ -46,6 +48,7 @@ func _physics_process(delta: float) -> void:
 		_circle(delta)
 		return
 	v_offset = 0.0
+	_find_floor()
 	_is_aboard = Ship.under(get_tree(), subject().global_position) != null
 	_zoom = move_toward(_zoom, _wanted_zoom(), delta * 1.8)
 	var follow := 1.0 - exp(-lerpf(follow_speed * 1.6, follow_speed, _zoom) * delta)
@@ -78,6 +81,7 @@ func _circle(delta: float) -> void:
 
 ## Od razu staje za graczem, zamiast do niego dolatywać.
 func snap() -> void:
+	_find_floor()
 	_zoom = _wanted_zoom()
 	global_position = _wanted_position()
 	if rider.fighter.is_underground():
@@ -139,12 +143,10 @@ func _clear_height(knees: Vector3, spot: Vector3) -> float:
 
 ## Wysokość podłogi pod punktem: deski miasta, gdy gracz na nim stoi, albo ziemia wyspy.
 func _ground(point: Vector3) -> float:
-	var city := SkyCity.of(get_tree())
-	if city and city.carries(subject().global_position):
-		return city.ground_at(point)
-	var sky := SkyIsle.under(get_tree(), subject().global_position)
-	if sky:
-		return sky.ground_at(point)
+	if _city:
+		return _city.ground_at(point)
+	if _sky:
+		return _sky.ground_at(point)
 	if _is_aboard:
 		var ray := PhysicsRayQueryParameters3D.create(
 			Vector3(point.x, subject().global_position.y + 3.2, point.z), point + Vector3.DOWN * 4.0
@@ -156,6 +158,15 @@ func _ground(point: Vector3) -> float:
 		if isle.contains(point):
 			return isle.height_at(point)
 	return -INF
+
+
+## Raz na krok sprawdza, czy gracz stoi na mieście albo na podniebnej wyspie.
+func _find_floor() -> void:
+	var here := subject().global_position
+	_city = SkyCity.of(get_tree())
+	if _city and not _city.carries(here):
+		_city = null
+	_sky = null if _city else SkyIsle.under(get_tree(), here)
 
 
 func _look_point() -> Vector3:

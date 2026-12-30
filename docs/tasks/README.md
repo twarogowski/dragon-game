@@ -55,3 +55,4 @@ Status „Zrobione” ustawiamy w PR, który kończy zadanie. Obowiązuje po sca
 | T-048 | Duże statki i piraci: rejsy, pokład, załogi i armaty ([plan](../plans/2026-12-29-statki.review.md)) | 4 | T-046 | Zrobione |
 | T-049 | Latające łódki z balonem i działkiem ([plan](../plans/2026-12-29-latajace-lodki.review.md)) | 4 | T-043, T-046 | Zrobione |
 | T-050 | Podniebne wyspy z dzikimi smokami i ruinami obcej cywilizacji: najpierw pierwsza, potem druga ([plan](../plans/2026-12-29-podniebne-wyspy.review.md)) | 4 | T-008, T-049 | Zrobione |
+| T-051 | Płynność w powietrznym mieście: co najmniej 50 FPS na dwóch widokach | 4 | T-044 | Zrobione |

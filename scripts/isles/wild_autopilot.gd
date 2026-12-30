@@ -64,6 +64,10 @@ func cancel() -> void:
 	pass
 
 
+func is_settled() -> bool:
+	return is_active and mood != Mood.FLY and not _dragon.is_flying()
+
+
 func steer(delta: float) -> void:
 	_left -= delta
 	_time += delta
