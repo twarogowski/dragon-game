@@ -27,7 +27,7 @@ var _guests: Dictionary[Rider, Guest] = {}
 
 func _physics_process(_delta: float) -> void:
 	for rider: Rider in get_tree().get_nodes_in_group("rider"):
-		if rider.playing and not rider.fighter.active and rider.sailor.boat == null:
+		if rider.playing and not rider.fighter.is_underground() and rider.sailor.boat == null:
 			_watch(rider)
 		else:
 			_guests.erase(rider)

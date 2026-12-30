@@ -46,7 +46,7 @@ func test_ground_matches_what_you_stand_on() -> void:
 			PhysicsRayQueryParameters3D.create(high, high + Vector3.DOWN * 90.0, 1)
 		)
 		check(not hit.is_empty(), "dziura w wyspie: %s" % spot)
-		if not hit.is_empty():
+		if not hit.is_empty() and not isle.ruins.is_ancestor_of(hit.collider):
 			worst = maxf(worst, absf(hit.position.y - isle.ground_at(high)))
 			check(hit.normal.y > 0.0, "ziemia jest do góry nogami: %s" % spot)
 	check(worst < 0.05, "ziemia różni się od wyliczonej o %.2f m" % worst)

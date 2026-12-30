@@ -5,6 +5,9 @@
 [ext_resource type="Script" path="res://scripts/world/scatter_item.gd" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/petal_fall.tscn" id="4"]
 [ext_resource type="Script" path="res://scripts/dragon_look.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/isles/ruins_style.gd" id="6"]
+[ext_resource type="Resource" path="res://resources/monsters/stone_guard.tres" id="7"]
+[ext_resource type="Resource" path="res://resources/items/hat_builder.tres" id="8"]
 
 [sub_resource type="Resource" id="i0"]
 script = ExtResource("3")
@@ -196,6 +199,14 @@ tail = &"arrow"
 power = &"fire"
 second_power = &"gas"
 
+[sub_resource type="Resource" id="ruins"]
+script = ExtResource("6")
+place = Vector2(-22, -24)
+story = PackedStringArray("Przylecieliśmy z gwiazdy tak dalekiej, że nie widać jej nawet z najwyższej góry.", "Tutaj spotkaliśmy smoki. Nie bały się nas, a my nie baliśmy się ich.", "Smoki lubią wysoko latać, więc podnieśliśmy dla nich kawałek ziemi aż do chmur.", "Kryształy trzymają wyspę w powietrzu. Dopóki jeden z nich pamięta światło, wyspa nie spadnie.", "Dwaj strażnicy śpią przy bramie. Obudzą się, gdy ktoś dotknie światła.", "Czas wracać do domu. Kto przyjaźni się ze smokami, ten jest naszym przyjacielem. Skarb jest dla niego.")
+story_end = "Znasz już całą opowieść Budowniczych!"
+guardian = ExtResource("7")
+reward = ExtResource("8")
+
 [resource]
 script = ExtResource("1")
 title = "Wyspa Kwitnących Wiśni"
@@ -210,3 +221,4 @@ fall_angle = 14.0
 clearings = Array[Vector3]([Vector3(-22, -24, 20), Vector3(-14, 27, 19), Vector3(33, -22, 7), Vector3(17, -40, 7)])
 climate = SubResource("climate")
 dragons = Array[ExtResource("5")]([SubResource("d0"), SubResource("d1"), SubResource("d2"), SubResource("d3")])
+ruins = SubResource("ruins")

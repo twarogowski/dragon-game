@@ -91,7 +91,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Statki na mapce i w zapisie gry, mewy nad kutrem oraz dźwięki armat i żagli.
 - Cztery latające łódki pod kolorowymi balonami cumują przy pirsach powietrznego miasta. Są za darmo, mieszczą jedną albo dwie osoby, latają po całym świecie i lądują na ziemi, plaży i wodzie. Pusta łódka sama wraca na przystań.
 - Działko na dziobie latającej łódki z celownikiem. Strzela pasażer, a gdy leci jedna osoba, sternik. Trzy trafienia przeganiają piratów, a drugiego gracza kula tylko spowalnia.
-- Wyspa Kwitnących Wiśni: pierwsza podniebna wyspa, 118 metrów nad morzem, ze stawem, wodospadem i opadającymi płatkami. Ląduje na niej smok i latająca łódka, a kto spadnie, tego łapie smok albo odnosi wiatr. Ruiny dojdą później.
+- Wyspa Kwitnących Wiśni: pierwsza podniebna wyspa, 118 metrów nad morzem, ze stawem, wodospadem i opadającymi płatkami. Ląduje na niej smok i latająca łódka, a kto spadnie, tego łapie smok albo odnosi wiatr.
+- Ruiny Budowniczych na Wyspie Kwitnących Wiśni: cztery kryształy trzeba zapalić w kolejności, którą pokazują kropki na kamieniach. Pierwszy budzi dwóch kamiennych strażników, a ostatni otwiera skarbiec z monetami i Koroną Budowniczych, której nie ma w sklepach.
+- Walka mieczem działa też pod gołym niebem, przy strażnikach z ruin. Przegrany budzi się na łące i nic nie traci.
+- Sześć tablic z obcym pismem na podniebnej wyspie. Każda opowiada kawałek historii, a komplet daje doświadczenie.
 - Łowienie ryb ze stojącej łódki: klawisz biegu zarzuca wędkę, a gdy spławik zanurkuje, wyciąga rybę. Czasem trafia się olbrzym albo stary but.
 - Na morzu pływają skrzynie z monetami i eliksirami. Zawartość dostaje każdy gracz.
 - Butelki z mapą: po wyłowieniu na mapce pojawia się krzyżyk, a na plaży czeka skarb do wykopania z monetami i rzeczą do noszenia. Mapa zostaje w zapisie gry.

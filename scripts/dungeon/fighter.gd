@@ -1,6 +1,7 @@
 class_name Fighter
 extends Node
-## Walka pieszo w lochach: miecz, serca, upadek i podnoszenie kolegi. Na powierzchni śpi.
+## Walka pieszo: miecz, serca, upadek i podnoszenie kolegi.
+## Działa w lochach i w podniebnych ruinach.
 
 signal hearts_changed
 signal fell
@@ -22,8 +23,10 @@ const KNOCK := 5.5
 
 @export var rider: Rider
 
-## Czy jeździec jest teraz w lochu.
+## Czy jeździec teraz walczy: jest w lochu albo budzi strażników w ruinach.
 var active: bool = false
+## Walczy pod gołym niebem, a nie w lochu.
+var is_outside: bool = false
 var hearts: int = HEARTS
 var is_down: bool = false
 ## Jak bardzo kolega już pomógł, od 0 do 1.
@@ -67,8 +70,13 @@ func _physics_process(delta: float) -> void:
 		friend.help(delta)
 
 
-func enter() -> void:
+func is_underground() -> bool:
+	return active and not is_outside
+
+
+func enter(outside: bool = false) -> void:
 	active = true
+	is_outside = outside
 	is_down = false
 	hearts = HEARTS
 	rescue = 0.0
@@ -80,6 +88,7 @@ func enter() -> void:
 
 func leave() -> void:
 	active = false
+	is_outside = false
 	is_down = false
 	_swing = -1.0
 	rider.model.strike = -1.0
@@ -220,13 +229,15 @@ func _hold_gear() -> void:
 		if is_instance_valid(thing):
 			thing.queue_free()
 	_held.clear()
-	rider.model.holds_light = active
+	rider.model.holds_light = is_underground()
 	_sword = rider.profile.bag.worn.get(Item.Slot.SWORD) if rider.profile else null
 	if not active:
 		return
 	var sword: Node3D = (_sword.model if _sword else SWORD).instantiate()
 	Prop.paint_model(sword, _sword.color if _sword else Color.WHITE)
 	rider.model.place(&"ForearmR").add_child(sword)
-	var torch := HandTorch.new()
-	rider.model.place(&"ForearmL").add_child(torch)
-	_held = [sword, torch]
+	_held = [sword]
+	if is_underground():
+		var torch := HandTorch.new()
+		rider.model.place(&"ForearmL").add_child(torch)
+		_held.append(torch)

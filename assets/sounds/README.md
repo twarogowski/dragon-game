@@ -138,6 +138,8 @@ Plików nie edytujemy ręcznie. Przycina je, wyrównuje i skleja w pętle `tools
 | `step_wood_2` | Footsteps On Wood | JordanWoodland | https://freesound.org/s/407450/ | CC0 |
 | `step_wood_3` | Footsteps On Wood | JordanWoodland | https://freesound.org/s/407450/ | CC0 |
 | `stone_door` | Steel_Disk_Scraping_Concrete_2.wav | mickyman5000 | https://freesound.org/s/340608/ | CC0 |
+| `stone_guard_1` | GLEAM-GLOW-SFX-CHIME.wav | newagesoup | https://freesound.org/s/351408/ | CC0 |
+| `stone_guard_2` | Steel_Disk_Scraping_Concrete_2.wav | mickyman5000 | https://freesound.org/s/340608/ | CC0 |
 | `stone_hit_1` | Rock drop (edited).wav | 16coreyn | https://freesound.org/s/381156/ | CC0 |
 | `stone_hit_2` | Rocks in a bucket.wav | Hortilux | https://freesound.org/s/204110/ | CC0 |
 | `swamp` | Frogs Choir.mp3 | vasili081123 | https://freesound.org/s/274216/ | CC0 |

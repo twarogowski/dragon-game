@@ -18,6 +18,21 @@ static func row(signs: Array[int], size: float, bright: int = 99) -> ArrayMesh:
 	return tool.commit()
 
 
+## Rząd białych kropek, które mówią, który to znak po kolei.
+static func dots(count: int, size: float) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_color(Color("f4f0ff"))
+	for i in count:
+		var middle := Vector3((i - (count - 1) / 2.0) * size * 1.5, 0, 0)
+		for k in 10:
+			tool.add_vertex(middle)
+			for step: int in [k, k + 1]:
+				var angle := TAU * step / 10
+				tool.add_vertex(middle + Vector3(sin(angle), cos(angle), 0) * size / 2)
+	return tool.commit()
+
+
 ## Gwiazda dla trzeciego znaku, a dla reszty wielokąt foremny.
 static func _add(
 	tool: SurfaceTool, sign_id: int, middle: Vector3, radius: float, light: float

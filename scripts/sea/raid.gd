@@ -207,7 +207,7 @@ func _find_prey() -> Rider:
 
 ## Czy wolno go gonić: płynie łódką albo nisko leci, i to na głębokiej wodzie.
 func _is_fair(rider: Rider, reach: float) -> bool:
-	if not rider.playing or rider.fighter.active or _gap(rider.global_position) > reach:
+	if not rider.playing or rider.fighter.is_underground() or _gap(rider.global_position) > reach:
 		return false
 	if rider.global_position.y > LOW:
 		return false

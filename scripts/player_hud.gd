@@ -117,6 +117,12 @@ func _connect_city() -> void:
 		_connect_rescue(city.rescue, SkyCity.TITLE)
 	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
 		_connect_rescue(isle.rescue, isle.style.title)
+		if isle.ruins:
+			isle.ruins.told.connect(
+				func(who: Rider, text: String, seconds: float) -> void:
+					if who == rider:
+						_show_toast(text, seconds)
+			)
 
 
 func _connect_rescue(rescue: SkyRescue, title: String) -> void:
@@ -185,7 +191,7 @@ func show_world(map: Texture2D) -> void:
 func _process(_delta: float) -> void:
 	if controls.just_pressed(&"map"):
 		profile.show_map = not profile.show_map
-	var underground := rider.fighter.active
+	var underground := rider.fighter.is_underground()
 	_map.visible = profile.show_map and not underground and not _dragon.visible
 	($Bars as Control).visible = not _dragon.visible
 	if rider.sailor.is_flying():
@@ -197,7 +203,7 @@ func _process(_delta: float) -> void:
 		)
 		if rider.sailor.angler.can_cast():
 			_help.text += "\n%s  zarzuć wędkę" % run_key
-	elif underground:
+	elif rider.fighter.active:
 		_help.text = _dungeon_help()
 	else:
 		_help.text = help_on_dragon if rider.mount else help_on_foot
@@ -405,7 +411,7 @@ func _dungeon_help() -> String:
 
 
 func _quest_text() -> String:
-	if rider.fighter.active:
+	if rider.fighter.is_underground():
 		var here := dungeon.kind
 		return "%s\n%s" % [here.title, dungeon.advice()]
 	var quest := quests.current()
@@ -465,7 +471,7 @@ func _boat_text() -> String:
 ## Prowadzi do krzyżyka z mapy, także pieszo.
 func _treasure_hint() -> String:
 	var spot := get_tree().get_first_node_in_group("treasure") as Treasure
-	if spot == null or rider.fighter.active:
+	if spot == null or rider.fighter.is_underground():
 		return ""
 	return _pointer("Skarb", spot.global_position)
 

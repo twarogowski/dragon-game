@@ -28,9 +28,13 @@ const COLORS: Dictionary[String, Color] = {
 	"basalt": Color("d8d0cc"),
 	"mossy": Color("f4f2e6"),
 	"foliage": Color("8fc46a"),
+	"slab": Color("5a5570"),  # gładki kamień Budowniczych
+	"sigil": Color("b89bff"),
 	"glow": Color.WHITE,  # świeci w kolorze portalu, patrz Portal
 }
-const GLOW: Dictionary[String, float] = {"flame": 1.6, "rune": 0.9, "lava": 0.75, "ice": 0.12}
+const GLOW: Dictionary[String, float] = {
+	"flame": 1.6, "rune": 0.9, "lava": 0.75, "ice": 0.12, "sigil": 1.1
+}
 const TEXTURES: Dictionary[String, String] = {
 	"wood": "bark",
 	"plank": "planks",
@@ -113,7 +117,9 @@ static func _material(slot: String, paint: Color, tapa: bool) -> StandardMateria
 		material.emission_energy_multiplier = GLOW[slot]
 	if slot in ["water", "iron", "gold"]:
 		material.roughness = 0.25
-	if slot not in ["flame", "rune", "lava"]:
+	elif slot == "slab":
+		material.roughness = 0.4
+	if slot not in ["flame", "rune", "lava", "sigil"]:
 		material.albedo_color *= Color(1.15, 1.15, 1.15)  # wyrównuje cienie z wierzchołków
 	_painted[key] = material
 	return material
