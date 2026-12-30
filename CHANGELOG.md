@@ -95,6 +95,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Ruiny Budowniczych na Wyspie Kwitnących Wiśni: cztery kryształy trzeba zapalić w kolejności, którą pokazują kropki na kamieniach. Pierwszy budzi dwóch kamiennych strażników, a ostatni otwiera skarbiec z monetami i Koroną Budowniczych, której nie ma w sklepach.
 - Walka mieczem działa też pod gołym niebem, przy strażnikach z ruin. Przegrany budzi się na łące i nic nie traci.
 - Sześć tablic z obcym pismem na podniebnej wyspie. Każda opowiada kawałek historii, a komplet daje doświadczenie.
+- Wyspa Świecących Grzybów: druga podniebna wyspa, z fioletową trawą, grzybami wielkimi jak drzewa i kryształami, które świecą w nocy. Mieszkają na niej cztery inne dzikie smoki.
+- Śpiewające Ruiny na drugiej wyspie: kryształy grają melodię świateł, a gracz ją powtarza. Każda runda jest dłuższa, a po pierwszej budzą się strażnicy. W skarbcu czeka świecące Siodło Budowniczych, a sześć nowych tablic kończy opowieść.
 - Łowienie ryb ze stojącej łódki: klawisz biegu zarzuca wędkę, a gdy spławik zanurkuje, wyciąga rybę. Czasem trafia się olbrzym albo stary but.
 - Na morzu pływają skrzynie z monetami i eliksirami. Zawartość dostaje każdy gracz.
 - Butelki z mapą: po wyłowieniu na mapce pojawia się krzyżyk, a na plaży czeka skarb do wykopania z monetami i rzeczą do noszenia. Mapa zostaje w zapisie gry.
@@ -126,6 +128,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Wyszukiwanie i pobieranie nagrań CC0 (`tools/sounds/find_sounds.py`). Dźwięki można teraz przetwarzać pojedynczo.
 
 ### Zmienione
+- Dalekie wyspy rysują się jako jedna uproszczona siatka, więc gra działa płynniej, gdy widać kilka wysp naraz.
 - Bardziej naturalne modele bez zwiększania liczby trójkątów: nieregularne korony z gałązkami na wietrze, krzywe pnie, do trzech wariantów jednego gatunku, inny odcień i kształt każdej rośliny i każdego zwierzęcia, krzywe ściany domów.
 - Smoki i postacie z jednej ciągłej skóry zamiast segmentów: gładkie stawy, łokcie, twarze z powiekami, dłonie z palcami, mięśnie i pazury smoków. Trójkątów jest mniej niż przedtem.
 - Wszystkie zwierzęta też z jednej ciągłej skóry: łapy zginają się w stawach, ogony się kołyszą, ptaki łamią skrzydła w locie, a każdy gatunek ma własne umaszczenie.

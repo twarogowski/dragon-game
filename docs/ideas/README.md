@@ -11,7 +11,7 @@ Tu trafia wszystko, co mogłoby się kiedyś znaleźć w grze. Wpis do niczego n
 | ID | Pomysł | Status |
 |---|---|---|
 | P-001 | Bossowie na otwartym świecie, nie tylko w lochach | Pomysł |
-| P-002 | Latające wyspy, na których żyją dzikie smoki: najpierw jedna, potem druga z inną roślinnością. Na obu mogą stać starożytne ruiny obcej cywilizacji. Doleci się smokiem albo latającą łódką | Wybrany: T-050 |
+| P-002 | Latające wyspy, na których żyją dzikie smoki: najpierw jedna, potem druga z inną roślinnością. Na obu mogą stać starożytne ruiny obcej cywilizacji. Doleci się smokiem albo latającą łódką | Zrobiony: T-050 |
 | P-003 | Kolejne wyspy, na przykład pustynna | Pomysł |
 | P-004 | Windy, zjazdy na linach i quest burmistrza w powietrznym mieście. Mały balon zastąpiły latające łódki (T-049) | Wybrany: T-044 |
 | P-005 | Bardziej różnorodne domy w powietrznym mieście | Pomysł |

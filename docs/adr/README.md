@@ -26,3 +26,4 @@ Każdy ADR zawiera status, datę, kontekst, decyzję, odrzucone opcje i konsekwe
 | [0019](0019-latajace-lodki.md) | Latająca łódka jako odmiana zwykłej łódki | Przyjęta |
 | [0020](0020-dzikie-smoki.md) | Zamiana smoków przez wymianę wyglądu, a nie węzła | Przyjęta |
 | [0021](0021-walka-pod-golym-niebem.md) | Walka pod gołym niebem tymi samymi częściami co w lochu | Przyjęta |
+| [0022](0022-dalekie-wyspy-jedna-siatka.md) | Daleka wyspa to jedna siatka lądu i jedna morza | Przyjęta |
