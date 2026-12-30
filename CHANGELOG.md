@@ -14,6 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Kreator smoka: każdy gracz wybiera budowę, skórę, dwa kolory, wzór, rogi, grzbiet i ogon swojego smoka oraz dwie z czterech mocy. Pierwszy wybór jest za darmo, a kolejne zmiany kosztują 60 monet u sprzedawców.
 - Budowa trochę zmienia lot: duży smok jest silniejszy i wolniejszy, a mały szybki i zwinny.
 - Dwie nowe moce: trujący gaz spowalnia i wywołuje kaszel, a hipnoza każe mieszkańcom tańczyć i na chwilę zamienia drugiemu graczowi lewo z prawem.
+- Cztery dzikie smoki na Wyspie Kwitnących Wiśni: latają, śpią, piją ze stawu i siadają na skałach. Trzy ryby wystarczą, żeby smok zaufał, a bieganie go płoszy. Na oswojonego można się przesiąść, a poprzedni smok zostaje na wyspie i czeka. Przy stawie są ryby.
 - Smok ratownik: kto spadnie z miasta, tego oswojony smok łapie w locie. Bez oswojonego smoka wiatr odnosi gracza na platformę.
 - Jeździec, którego smok nie zieje ogniem, zapala znicze ręcznie po wylądowaniu.
 
@@ -90,6 +91,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Wersje: [SemVe
 - Statki na mapce i w zapisie gry, mewy nad kutrem oraz dźwięki armat i żagli.
 - Cztery latające łódki pod kolorowymi balonami cumują przy pirsach powietrznego miasta. Są za darmo, mieszczą jedną albo dwie osoby, latają po całym świecie i lądują na ziemi, plaży i wodzie. Pusta łódka sama wraca na przystań.
 - Działko na dziobie latającej łódki z celownikiem. Strzela pasażer, a gdy leci jedna osoba, sternik. Trzy trafienia przeganiają piratów, a drugiego gracza kula tylko spowalnia.
+- Wyspa Kwitnących Wiśni: pierwsza podniebna wyspa, 118 metrów nad morzem, ze stawem, wodospadem i opadającymi płatkami. Ląduje na niej smok i latająca łódka, a kto spadnie, tego łapie smok albo odnosi wiatr. Ruiny dojdą później.
 - Łowienie ryb ze stojącej łódki: klawisz biegu zarzuca wędkę, a gdy spławik zanurkuje, wyciąga rybę. Czasem trafia się olbrzym albo stary but.
 - Na morzu pływają skrzynie z monetami i eliksirami. Zawartość dostaje każdy gracz.
 - Butelki z mapą: po wyłowieniu na mapce pojawia się krzyżyk, a na plaży czeka skarb do wykopania z monetami i rzeczą do noszenia. Mapa zostaje w zapisie gry.

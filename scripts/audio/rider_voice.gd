@@ -38,6 +38,8 @@ func ground_sound() -> StringName:
 		return &"step_wood"
 	if spot.y < 0.1:
 		return &"step_water"
+	if SkyIsle.under(get_tree(), spot):
+		return &"step_grass"
 	for isle: Island in get_tree().get_nodes_in_group("island"):
 		if isle.contains(spot) and spot.y > isle.climate.snow_height:
 			return &"step_snow"

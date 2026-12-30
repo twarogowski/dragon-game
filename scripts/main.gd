@@ -33,6 +33,7 @@ func _enter_tree() -> void:
 	_sea.name = "Sea"
 	add_child(_sea)
 	SkyBoat.launch($World, $World/SkyCity)
+	SkyIsle.place_all($World)
 	_fleet.name = "Fleet"
 	$World.add_child(_fleet)
 	_finds.name = "SeaFinds"

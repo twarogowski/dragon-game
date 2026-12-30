@@ -45,7 +45,7 @@ func call_to(rider: Rider) -> void:
 			_finish()  # już czeka na właściwym pomoście
 		else:
 			_fly_in_to_pier()
-	elif _flat_distance(_spot) > FAR:
+	elif _flat_distance(_spot) > FAR or _is_below_isle():
 		_fly_in_from_nearby()
 
 
@@ -54,8 +54,9 @@ func cancel() -> void:
 	is_catching = false
 
 
-## Pikuje po gracza i zabiera go na grzbiet: spadającego z miasta albo stojącego na statku.
-func catch(rider: Rider, city: SkyCity) -> void:
+## Pikuje po gracza i zabiera go na grzbiet: spadającego z miasta lub podniebnej wyspy
+## albo stojącego na statku.
+func catch(rider: Rider, city: Node3D) -> void:
 	_rider = rider
 	_time = 0.0
 	_city = null
@@ -97,17 +98,19 @@ func steer(delta: float) -> void:
 		_dragon.global_position = _spot + Vector3.UP * 1.0
 		_finish()
 		return
-	var gap := _flat_distance(_spot)
 	if not _dragon.is_flying():
 		move = Vector2.ZERO
 		climb = 1.0
-		if gap < 6.0:
+		if _flat_distance(_spot) < 6.0:
 			_finish()
 		return
+	_glide()
 
-	var way := _spot - _dragon.global_position
-	var ahead := _dragon.forward()
-	var angle := Vector2(ahead.x, ahead.z).angle_to(Vector2(way.x, way.z))
+
+## Leci do wybranego miejsca, zwalnia nad nim i siada.
+func _glide() -> void:
+	var gap := _flat_distance(_spot)
+	var angle := _angle_to(_spot)
 	var turn := clampf(angle * 2.2, -1.0, 1.0)
 	if gap < 3.5:  # nad celem: zawisa i siada
 		move = Vector2(0.0, 1.0)
@@ -118,12 +121,23 @@ func steer(delta: float) -> void:
 	if absf(angle) > 0.9:
 		push = maxf(push, 0.6)
 	move = Vector2(turn, push)
-	var height := _spot.y + clampf(gap * 0.35, 2.5, 26.0)
+	var height := _approach_height(gap)
 	if gap > 25.0 and _city == null:
 		height = maxf(height, _highest_ground_ahead(gap) + CLEARANCE)
 	climb = clampf((height - _dragon.global_position.y) / 6.0, -0.8, 1.0)
 	if _dragon.is_on_wall():
 		climb = 1.0
+
+
+func _approach_height(gap: float) -> float:
+	return _spot.y + clampf(gap * 0.35, 2.5, 26.0)
+
+
+## O ile radianów trzeba skręcić w prawo, żeby patrzeć na punkt.
+func _angle_to(point: Vector3) -> float:
+	var way := point - _dragon.global_position
+	var ahead := _dragon.forward()
+	return Vector2(ahead.x, ahead.z).angle_to(Vector2(way.x, way.z))
 
 
 func _finish() -> void:
@@ -157,7 +171,7 @@ func _catch_place(part: float) -> Vector3:
 
 
 ## Kierunek lotu, w którym najmniej platform stoi na drodze, najlepiej od środka miasta.
-func _free_way(point: Vector3, city: SkyCity) -> float:
+func _free_way(point: Vector3, city: Node3D) -> float:
 	var out := (point - city.global_position) * Vector3(1, 0, 1)
 	var best := 0.0
 	var best_score := INF
@@ -172,6 +186,14 @@ func _free_way(point: Vector3, city: SkyCity) -> float:
 			best_score = score
 			best = turn
 	return best
+
+
+## Smok spod podniebnej wyspy uderzałby w jej spód, więc nadlatuje z góry.
+func _is_below_isle() -> bool:
+	return (
+		SkyIsle.under(get_tree(), _rider.global_position) != null
+		and _dragon.global_position.y < _rider.global_position.y - 12.0
+	)
 
 
 func _city_of_rider() -> SkyCity:
@@ -225,6 +247,9 @@ func _highest_ground_ahead(gap: float) -> float:
 
 
 func _ground(point: Vector3) -> float:
+	var sky := SkyIsle.under(get_tree(), _rider.global_position)
+	if sky:  # za krawędzią wyspy nie ma gdzie usiąść
+		return sky.ground_at(point)
 	for isle: Island in get_tree().get_nodes_in_group("island"):
 		if isle.contains(point):
 			return maxf(isle.height_at(point), -0.7)

@@ -338,14 +338,23 @@ def bark() -> str:
 
 
 def leaves() -> str:
-    rng = np.random.default_rng(61)
-    canvas = Canvas(np.zeros((N, N)), np.broadcast_to(rgb("16301f"), (N, N, 3)))
+    return _foliage("leaves", 61, "16301f", ("2b5c33", "4a8a3f", "7dad4a", "b2c963"), 0.4)
+
+
+def petals() -> str:
+    """Korona kwitnącej wiśni; prawie biała, bo róż nadaje gra."""
+    return _foliage("petals", 67, "8a7078", ("b9a0a8", "d9c6cc", "efe4e7", "ffffff"), 0.72)
+
+
+def _foliage(name: str, seed: int, ground: str, body_colors: tuple, slim: float) -> str:
+    rng = np.random.default_rng(seed)
+    canvas = Canvas(np.zeros((N, N)), np.broadcast_to(rgb(ground), (N, N, 3)))
     count = 2600
     for i in range(count):
         x, y = rng.random(2)
         z = i / count
         hue = np.clip(z * 0.65 + rng.random() * 0.4, 0, 1)
-        body = ramp(np.array(hue), "2b5c33", "4a8a3f", "7dad4a", "b2c963")
+        body = ramp(np.array(hue), *body_colors)
 
         def leaf(s, t, z=z, body=body):
             w = np.clip(1 - s**2, 0, 1) ** 0.75 * (1 - 0.3 * s)
@@ -357,8 +366,8 @@ def leaves() -> str:
             return (np.abs(s) < 1) & (q < 1), height, body * tone[..., None]
 
         length = rng.uniform(0.022, 0.04)
-        canvas.stamp(x, y, rng.random() * 6.283, length, length * rng.uniform(0.4, 0.52), leaf)
-    return finish("leaves", canvas.c, canvas.h, 0.022, only="albedo")
+        canvas.stamp(x, y, rng.random() * 6.283, length, length * rng.uniform(slim, slim * 1.3), leaf)
+    return finish(name, canvas.c, canvas.h, 0.022, only="albedo")
 
 
 def sprigs() -> str:
@@ -976,7 +985,7 @@ def mark_landing() -> str:
 MATERIALS = {
     f.__name__: f
     for f in (grass, meadow, rock, cliff, basalt, sand, snow, litter, water, ocean, foam, thatch, planks, tapa, cloth, leather,
-              bark, bark_birch, bark_palm, bark_pine, leaves, needles, blade, sprigs, masonry, flagstone, icewall, rootwall, fur, feathers, shell, hide,
+              bark, bark_birch, bark_palm, bark_pine, leaves, petals, needles, blade, sprigs, masonry, flagstone, icewall, rootwall, fur, feathers, shell, hide,
               dragon_scales, deck_market, deck_homes, deck_mayor, deck_tower, deck_harbour, deck_pier, timber, rope,
               mark_compass, mark_landing)
 }

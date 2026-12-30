@@ -5,10 +5,10 @@ const FOLDER := "res://assets/textures/%s_albedo.webp"
 
 
 func test_every_species_texture_exists() -> void:
-	var titles: Array = Island.SLOT_TEXTURES.values() + Prop.TEXTURES.values()
+	var titles: Array = PlantMesh.SLOT_TEXTURES.values() + Prop.TEXTURES.values()
 	titles += RiderLook.TEXTURES.values() + Wildlife.COAT_SCALE.keys()
-	for model in Island.SPECIES:
-		titles += Island.SPECIES[model].values()
+	for model in PlantMesh.SPECIES:
+		titles += PlantMesh.SPECIES[model].values()
 	for title: String in titles:
 		check(ResourceLoader.exists(FOLDER % title), "brakuje tekstury %s" % title)
 

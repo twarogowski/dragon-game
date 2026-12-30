@@ -143,6 +143,8 @@ func _send(rider: Rider, from: Portal, before: Vector3, spot: Vector3) -> void:
 	var city := SkyCity.of(get_tree())
 	if city:
 		city.rescue.forget(rider)
+	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
+		isle.rescue.forget(rider)
 	_forget(rider)
 	if not _is_someone_else_at(to, rider):
 		to.point_at(from)  # żeby łatwo było wrócić

@@ -8,6 +8,7 @@ uniform vec3 tint = vec3(1.0);
 uniform float kind = 0.0;  // wiersz atlasu: gatunek liści
 const float KINDS = 4.0;
 uniform float wind = 0.04;
+uniform float pale = 0.0;  // 1 usuwa zieleń, żeby kolor nadał sam odcień
 const float FAR = 80.0;  // dalej gałązek i tak nie widać
 
 void vertex() {
@@ -30,6 +31,7 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;  // gałązka świeci tak samo z obu stron
 	}
-	ALBEDO = sprig.rgb * tint * COLOR.rgb;
+	vec3 gray = vec3(0.55 + 0.75 * dot(sprig.rgb, vec3(0.3, 0.6, 0.1)));
+	ALBEDO = mix(sprig.rgb, gray, pale) * tint * COLOR.rgb;
 	ROUGHNESS = 0.9;
 }

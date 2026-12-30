@@ -93,6 +93,19 @@ def appletree(p, rng):
         bud(p, on_blob(rng, at, r * 1.0), 0.13, "fruit")
 
 
+@plant("cherry", 3, big=0.5, small={"leaves": 0.25, "bark": 0.05}, lean=0.05)
+def cherry(p, rng):
+    """Wiśnia: krótki, powykręcany pień i szeroka, płaska korona kwiatów."""
+    trunk(p, [(0, 0, -0.6, 0.42), (0.1, 0, 0.5, 0.26), (-0.12, 0.08, 1.4, 0.21), (0.1, 0, 2.3, 0.17)], sides=7)
+    for k, a in around(5):
+        a += rng.uniform(-0.3, 0.3)
+        out = rng.uniform(1.2, 2.2)
+        tip = (out * cos(a), out * sin(a), rng.uniform(2.9, 3.7))
+        trunk(p, [(0.05, 0, 1.9, 0.14), (0.5 * out * cos(a + 0.35), 0.5 * out * sin(a + 0.35), 2.6, 0.1), (*tip, 0.05)], sides=5, steps=1)
+        blob(p, tip, rng.uniform(0.95, 1.4), "leaves", rng, 0.6)
+    blob(p, (0, 0, 4.0), 1.5, "leaves", rng, 0.6)
+
+
 @plant("poplar", 2, big=0.35, small={"leaves": 0.24, "bark": 0.03})
 def poplar(p, rng):
     trunk(p, [(0, 0, -0.5, 0.26), (0, 0, 1.4, 0.17)])

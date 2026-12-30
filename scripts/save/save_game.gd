@@ -49,6 +49,8 @@ func start(path: String) -> void:
 	if not is_new_game:
 		_restore(data)
 	quests.changed.connect(save_soon)
+	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
+		isle.colony.changed.connect(save_soon)
 	for profile in quests.profiles:
 		profile.rider.leveled_up.connect(func(_level: int) -> void: save_soon())
 		profile.dragon.leveled_up.connect(func(_level: int) -> void: save_soon())
@@ -86,6 +88,9 @@ func _collect() -> Dictionary:
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if island.discovered:
 			islands.append(island.name)
+	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
+		if isle.discovered:
+			islands.append(isle.name)
 	var city := SkyCity.of(get_tree())
 	var network := PortalNetwork.of(get_tree())
 	var fleet := Fleet.of(get_tree())
@@ -99,9 +104,18 @@ func _collect() -> Dictionary:
 		"quests": quests.to_save(),
 		"torches": torches,
 		"islands": islands,
+		"wild_dragons": _collect_colonies(),
 		"player_count": player_count,
 		"players": [_collect_player(1), _collect_player(2)],
 	}
+
+
+## Dzikie smoki każdej podniebnej wyspy, także te, które gracze na niej zostawili.
+func _collect_colonies() -> Dictionary:
+	var data := {}
+	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
+		data[String(isle.name)] = isle.colony.to_save()
+	return data
 
 
 func _collect_player(id: int) -> Dictionary:
@@ -148,6 +162,9 @@ func _restore(data: Dictionary) -> void:
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if String(island.name) in data.get("islands", []):
 			island.discovered = true
+	for isle: SkyIsle in get_tree().get_nodes_in_group("sky_isle"):
+		isle.discovered = String(isle.name) in data.get("islands", [])
+		isle.colony.restore(data.get("wild_dragons", {}).get(String(isle.name), []))
 	var players: Array = data.get("players", [])
 	for i in mini(players.size(), 2):
 		_restore_player(_rider(i + 1), players[i])
@@ -280,6 +297,9 @@ func _put_at(body: Node3D, place: Array) -> void:
 	for island: Island in get_tree().get_nodes_in_group("island"):
 		if island.contains(spot):
 			spot.y = maxf(spot.y, island.height_at(spot) + 0.1)
+	var sky := SkyIsle.under(get_tree(), spot)
+	if sky:
+		spot.y = maxf(spot.y, sky.ground_at(spot) + 0.1)
 	body.global_transform = Transform3D(Basis(Vector3.UP, turn), spot)
 	body.reset_physics_interpolation()
 

@@ -29,6 +29,9 @@ func _physics_process(_delta: float) -> void:
 
 func _update_particles() -> void:
 	var climate := island.climate if island else null
+	var sky := SkyIsle.under(get_tree(), rider.global_position)
+	if sky:
+		climate = sky.style.climate
 	var wanted: Dictionary[PackedScene, float] = {}
 	if climate and climate.air:
 		wanted[climate.air] = 1.0
