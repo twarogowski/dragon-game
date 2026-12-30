@@ -6,7 +6,7 @@ Filary gry: otwarty świat, sandbox, przygody, questy, latanie na smokach, rozw�
 Założenia przyjęte 2026-12-27:
 
 - **Strefy klimatyczne:** różne krainy, każda z własnym wyglądem i pogodą.
-- **Latające wyspy:** siedliska dzikich smoków, z ruinami obcej cywilizacji. Najpierw jedna, potem druga z inną roślinnością (T-050, następne w kolejce).
+- **Latające wyspy:** siedliska dzikich smoków, z ruinami obcej cywilizacji: Wyspa Kwitnących Wiśni i Wyspa Świecących Grzybów. [Plan](docs/plans/2026-12-29-podniebne-wyspy.review.md), gotowe.
 - **Więcej wysp:** jest ich sześć: startowa, wulkaniczna, lodowa, jesienna, dżungla i bagienna. Kolejne mogą leżeć dalej. Kształt każdej można wylosować z seeda.
 - **Rasy:** ludzie, elfy i krasnoludy. Różnią się wyglądem i małą premią, a żadna nie jest wyraźnie lepsza. Elfy mieszkają w dżungli, krasnoludy na Jesiennej Wyspie.
 - **Magia:** czarodzieje i czary. Czarować może każdy jeździec, który nauczy się tego od czarodzieja.

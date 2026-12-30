@@ -65,8 +65,8 @@ func test_sea_surrounds_island_but_not_its_middle() -> void:
 	var pieces := 0
 	for node in island.find_children("*", "MeshInstance3D", true, false):
 		var plane := (node as MeshInstance3D).mesh as PlaneMesh
-		if plane == null:
-			continue
+		if plane == null or node.visibility_range_begin == Island.FAR:
+			continue  # daleki płat morza leży pod całą wyspą, ale z bliska go nie widać
 		pieces += 1
 		var middle := Vector2(plane.center_offset.x, plane.center_offset.z)
 		if Rect2(middle - plane.size / 2, plane.size).has_point(Vector2(1, 36)):

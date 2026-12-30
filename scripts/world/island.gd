@@ -15,6 +15,8 @@ const WATER_LAYER := 16  # po wodzie brodzą smoki; jeźdźcy pływają, a łód
 const SEA_TILES := 8
 const SEA_CELL := 2.5
 const SEA_DETAIL := 230.0
+const FAR := 650.0  # od środka; dalej cała wyspa to jedna rzadka siatka lądu i jedna morza
+const FAR_STRIDE := 4
 const PLANT_DISTANCE := 260.0
 const MAX_LEAN := 0.09  # radiany
 const TREE_ROOM := 3.2
@@ -196,6 +198,12 @@ func _build_terrain() -> void:
 	material.set_shader_parameter("map_size", SIZE)
 	material.set_shader_parameter("river_color", climate.river_color)
 	material.set_shader_parameter("river_speed", climate.river_speed)
+	var far := MeshInstance3D.new()
+	far.mesh = _terrain_chunk(0, 0, CELLS, FAR_STRIDE)
+	far.material_override = material
+	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	far.visibility_range_begin = FAR
+	_parts.add_child(far)
 	# Osobne kawałki, żeby karta graficzna pomijała te poza kadrem.
 	var step := CELLS / CHUNKS
 	for cz in CHUNKS:
@@ -206,6 +214,7 @@ func _build_terrain() -> void:
 			# Cienie to najdroższa część obrazu, a cień samego terenu prawie nie jest widoczny.
 			chunk.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_parts.add_child(chunk)
+			chunk.visibility_parent = chunk.get_path_to(far)
 
 
 ## Bieg wody od źródła: zawsze w dół, a z zagłębień na zewnątrz wyspy.
@@ -271,19 +280,20 @@ func _is_in_flow(x: float, z: float) -> bool:
 	return color.r + color.g > 0.02
 
 
-func _terrain_chunk(from_x: int, from_z: int, step: int) -> ArrayMesh:
+func _terrain_chunk(from_x: int, from_z: int, step: int, stride: int = 1) -> ArrayMesh:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
-	var indices := PackedInt32Array()
-	for iz in range(from_z, from_z + step + 1):
-		for ix in range(from_x, from_x + step + 1):
+	for iz in range(from_z, from_z + step + 1, stride):
+		for ix in range(from_x, from_x + step + 1, stride):
 			vertices.append(
 				Vector3(ix * CELL_SIZE - SIZE / 2, _height(ix, iz), iz * CELL_SIZE - SIZE / 2)
 			)
 			normals.append(_normal(ix, iz))
-	var row := step + 1
-	for z in step:
-		for x in step:
+	var indices := PackedInt32Array()
+	var cells := step / stride
+	var row := cells + 1
+	for z in cells:
+		for x in cells:
 			var i := z * row + x
 			indices.append_array([i, i + 1, i + row, i + 1, i + row + 1, i + row])
 	var arrays := []
@@ -341,14 +351,21 @@ func _build_sea() -> void:
 	material.set_shader_parameter("shallow_color", sea.shallow_color)
 
 	# Gęsta siatka z bliska, rzadka z daleka. Otwarte morze między wyspami rysuje Ocean.
+	var whole := Rect2(-Vector2.ONE * SIZE / 2, Vector2.ONE * SIZE)
+	var far := _add_sea(whole, SEA_TILES * 8, material)
+	far.visibility_range_begin = FAR
 	var tile := SIZE / SEA_TILES
 	for tz in SEA_TILES:
 		for tx in SEA_TILES:
 			var from := Vector2(tx, tz) * tile - Vector2.ONE * SIZE / 2
 			if not _is_all_land(Rect2(from, Vector2.ONE * tile)):
 				var area := Rect2(from, Vector2.ONE * tile)
-				_add_sea(area, int(tile / SEA_CELL), material).visibility_range_end = SEA_DETAIL
-				_add_sea(area, 8, material).visibility_range_begin = SEA_DETAIL
+				var dense := _add_sea(area, int(tile / SEA_CELL), material)
+				var sparse := _add_sea(area, 8, material)
+				dense.visibility_range_end = SEA_DETAIL
+				sparse.visibility_range_begin = SEA_DETAIL
+				for part: MeshInstance3D in [dense, sparse]:
+					part.visibility_parent = part.get_path_to(far)
 
 
 func _add_sea(area: Rect2, cells: int, material: Material) -> MeshInstance3D:

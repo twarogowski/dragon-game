@@ -18,6 +18,7 @@ var _gem: Node3D
 var _sign := MeshInstance3D.new()
 var _glow := StandardMaterial3D.new()
 var _time: float = randf() * 10.0
+var _flash: float = 0.0
 
 
 func _init(new_ruins: SkyRuins, new_sign: int) -> void:
@@ -44,20 +45,30 @@ func _ready() -> void:
 	_paint_gem()
 
 
+## Rozbłyska na chwilę i gaśnie, chyba że zagadka jest już rozwiązana.
+func flash(seconds: float) -> void:
+	is_lit = true
+	_flash = seconds
+
+
 func _process(delta: float) -> void:
+	if _flash > 0.0:
+		_flash -= delta
+		if _flash <= 0.0 and not ruins.is_solved:
+			is_lit = false
 	_time += delta * (2.0 if is_lit else 0.6)
 	_gem.position.y = 1.55 + sin(_time) * 0.07
 	_gem.rotation.y = _time * 0.8
 
 
 func prompt_for(_rider: Rider) -> String:
-	if is_lit or ruins.is_solved:
+	if ruins.is_solved or (is_lit and _flash <= 0.0):
 		return ""
-	return "Najpierw pokonaj strażników!" if ruins.is_fighting else "zapal kryształ"
+	return "Najpierw pokonaj strażników!" if ruins.is_fighting else ruins.prompt(self)
 
 
 func can_use(_rider: Rider) -> bool:
-	return not ruins.is_fighting
+	return ruins.may_touch()
 
 
 func use(_rider: Rider) -> void:

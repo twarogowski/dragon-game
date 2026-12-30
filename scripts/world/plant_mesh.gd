@@ -58,6 +58,8 @@ const THIN_LEAVES: Array[String] = [
 	"waterlily",
 	"pumpkin"
 ]
+## Które materiały świecą i jak mocno; najlepiej widać to nocą.
+const GLOWING: Dictionary[String, float] = {"glowcap": 0.42, "glowling": 0.8, "gemcluster": 0.45}
 ## Gałązki bez zieleni: kolor nadaje sam odcień, na przykład różowym kwiatom.
 const PALE_SPRIGS: Array[String] = ["cherry"]
 
@@ -94,6 +96,11 @@ static func create(
 		if model == "icecrystals":
 			material.emission_enabled = true
 			material.emission = Color(0.12, 0.32, 0.45)
+		if slot == "flower" and GLOWING.has(model):
+			material.emission_enabled = true
+			material.emission = blooms
+			material.emission_energy_multiplier = GLOWING[model]
+			material.roughness = 0.3
 		if model in THIN_LEAVES:
 			material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mesh.surface_set_material(i, material)

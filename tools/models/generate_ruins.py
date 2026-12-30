@@ -210,6 +210,19 @@ def hat_builder():
     finish(p, "korona")
 
 
+def saddle_builder():
+    """Siodło Budowniczych: ten sam kształt co zwykłe, ale z ciemnego kamienia i ze świecącymi żebrami."""
+    p = Part("Saddle", empty("Saddleroot"))
+    p.tube([(0, 0.42, 1.52, 0.815, 0.835), (0, 0.8, 1.59, 0.79, 0.81), (0, 1.22, 1.69, 0.68, 0.72)], sides=20, steps=3, mat="slab", around=3)
+    for y, z, r in ((0.44, 1.525, 0.83), (0.82, 1.6, 0.805), (1.2, 1.685, 0.7)):
+        p.tube([(0, y - 0.03, z, r, r + 0.02), (0, y + 0.03, z, r, r + 0.02)], sides=20, steps=1, mat="sigil", around=3)
+    p.tube([(0, 0.5, 2.42, 0.3, 0.1), (0, 0.7, 2.38, 0.27, 0.07), (0, 1.0, 2.36, 0.22, 0.06), (0, 1.2, 2.44, 0.14, 0.09)], sides=12, steps=2, mat="slab", around=1)
+    for s in (-1, 0, 1):  # trzy świecące odłamki przed jeźdźcem
+        x, y = 0.16 * s, 1.26 - 0.05 * abs(s)
+        p.tube([(x, y, 2.5, 0.01, 0.01), (x * 1.3, y + 0.03, 2.64, 0.045, 0.03), (x * 1.6, y + 0.06, 2.92 - 0.1 * abs(s), 0.005, 0.005)], sides=4, steps=1, mat="sigil", around=1)
+    finish(p, "siodlo")
+
+
 def stoneguard():
     """Kamienny strażnik: gładka, wysmukła postać bez twarzy, z jednym okiem i ostrzami zamiast dłoni."""
     skin = Skin("Rider", bones())
@@ -236,7 +249,7 @@ def stoneguard():
     skin.build()
 
 
-BUILDERS = [ruin_arch, ruin_arch_b, ruin_spire, ruin_plinth, ruin_crystal, ruin_stone, ruin_tablet, ruin_petal, ruin_dais, hat_builder, stoneguard]
+BUILDERS = [ruin_arch, ruin_arch_b, ruin_spire, ruin_plinth, ruin_crystal, ruin_stone, ruin_tablet, ruin_petal, ruin_dais, hat_builder, saddle_builder, stoneguard]
 if __name__ == "__main__":
     only = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [build.__name__ for build in BUILDERS]
     for build in BUILDERS:

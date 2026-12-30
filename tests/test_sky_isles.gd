@@ -33,6 +33,11 @@ func _stand(local: Vector3) -> void:
 	rider.velocity = Vector3.ZERO
 
 
+## Ruiny i dzikie smoki stoją na ziemi, ale nią nie są.
+func _is_thing(body: Node) -> bool:
+	return isle.ruins.is_ancestor_of(body) or isle.colony.is_ancestor_of(body)
+
+
 func test_ground_matches_what_you_stand_on() -> void:
 	await _start()
 	var space := isle.get_world_3d().direct_space_state
@@ -46,7 +51,7 @@ func test_ground_matches_what_you_stand_on() -> void:
 			PhysicsRayQueryParameters3D.create(high, high + Vector3.DOWN * 90.0, 1)
 		)
 		check(not hit.is_empty(), "dziura w wyspie: %s" % spot)
-		if not hit.is_empty() and not isle.ruins.is_ancestor_of(hit.collider):
+		if not hit.is_empty() and not _is_thing(hit.collider):
 			worst = maxf(worst, absf(hit.position.y - isle.ground_at(high)))
 			check(hit.normal.y > 0.0, "ziemia jest do góry nogami: %s" % spot)
 	check(worst < 0.05, "ziemia różni się od wyliczonej o %.2f m" % worst)

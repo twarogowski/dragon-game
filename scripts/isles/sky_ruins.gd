@@ -40,6 +40,8 @@ var _lit: int = 0
 var _alone: float = 0.0
 var _down: Dictionary[Rider, float] = {}
 var _greeted: Array[Rider] = []
+## Kto walczy w tych ruinach. Na drugiej wyspie mogą walczyć inni.
+var _fighters: Array[Rider] = []
 var _hoops: Array[Node3D] = []
 
 
@@ -88,8 +90,7 @@ func _physics_process(delta: float) -> void:
 		_greet(rider)
 		_watch_fighter(rider, delta)
 	if is_fighting:
-		var is_anyone := riders.any(func(rider: Rider) -> bool: return rider.fighter.is_outside)
-		_alone = 0.0 if is_anyone else _alone + delta
+		_alone = _alone + delta if _fighters.is_empty() else 0.0
 		if _alone > GIVE_UP:
 			_reset_fight()
 
@@ -110,6 +111,15 @@ func light(crystal: RuinCrystal) -> void:
 		_solve()
 	elif not are_guards_beaten:
 		_wake_guards()
+
+
+## Co gracz może zrobić z tym kryształem.
+func prompt(_crystal: RuinCrystal) -> String:
+	return "zapal kryształ"
+
+
+func may_touch() -> bool:
+	return not is_fighting
 
 
 func read(tablet: RuinTablet) -> void:
@@ -170,11 +180,15 @@ func _greet(rider: Rider) -> void:
 		return
 	if _gap(rider) < NEAR:
 		_greeted.append(rider)
-		told.emit(
-			rider,
-			"%s\nZapal kryształy po kolei. Kolejność znajdziesz na kamieniach." % style.title,
-			5.0
-		)
+		told.emit(rider, "%s\n%s" % [style.title, _advice()], 5.0)
+
+
+func _advice() -> String:
+	return "Zapal kryształy po kolei. Kolejność znajdziesz na kamieniach."
+
+
+func _after_fight() -> void:
+	_tell_all("Strażnicy pokonani! Zapal pozostałe kryształy.", 4.0)
 
 
 func _wake_guards() -> void:
@@ -192,17 +206,19 @@ func _wake_guards() -> void:
 ## Kto jest blisko i pieszo, ten walczy. Kto odszedł, odleciał albo wygrał, chowa miecz.
 func _watch_fighter(rider: Rider, delta: float) -> void:
 	var fighter := rider.fighter
+	if not fighter.is_outside:
+		_fighters.erase(rider)
 	var is_here := (
 		is_fighting
 		and rider.mount == null
 		and rider.sailor.boat == null
 		and _gap(rider) < FIGHT_REACH
 	)
-	if fighter.is_down and fighter.is_outside:
+	if fighter.is_down and rider in _fighters:
 		_down[rider] = _down.get(rider, 0.0) + delta
 		var has_friend := _riders().any(
 			func(other: Rider) -> bool:
-				return other != rider and other.fighter.is_outside and not other.fighter.is_down
+				return other != rider and other in _fighters and not other.fighter.is_down
 		)
 		if _down[rider] > (WAKE_WITH_FRIEND if has_friend else WAKE_ALONE):
 			_carry_to_meadow(rider)
@@ -210,14 +226,20 @@ func _watch_fighter(rider: Rider, delta: float) -> void:
 	_down.erase(rider)
 	if is_here and not fighter.active:
 		fighter.enter(true)
-	elif not is_here and fighter.is_outside:
-		fighter.leave()
+		_fighters.append(rider)
+	elif not is_here and rider in _fighters:
+		_dismiss(rider)
+
+
+func _dismiss(rider: Rider) -> void:
+	_fighters.erase(rider)
+	rider.fighter.leave()
 
 
 ## Przegrany budzi się na łące i nic nie traci.
 func _carry_to_meadow(rider: Rider) -> void:
 	_down.erase(rider)
-	rider.fighter.leave()
+	_dismiss(rider)
 	var meadow := isle.style.clearings[1]
 	var side := 1.5 * rider.player_id
 	var spot := Vector3(meadow.x + side, 0.0, meadow.y)
@@ -249,11 +271,10 @@ func _on_guard_died(guard: Monster) -> void:
 	if guards.is_empty():
 		is_fighting = false
 		are_guards_beaten = true
-		for rider in _riders():  # leżący wstaje, bo jest już bezpiecznie
-			if rider.fighter.is_outside:
-				rider.fighter.leave()
+		for rider: Rider in _fighters.duplicate():  # leżący wstaje, bo jest już bezpiecznie
+			_dismiss(rider)
 		_down.clear()
-		_tell_all("Strażnicy pokonani! Zapal pozostałe kryształy.", 4.0)
+		_after_fight()
 		changed.emit()
 
 
@@ -274,7 +295,7 @@ func _share_treasure() -> void:
 		if bag.count(style.reward) == 0:
 			bag.put(style.reward, 1)
 	Sounds.announce(self, &"quest_done", -4.0)
-	_tell_all("%s i %d monet! Załóż ją w plecaku." % [style.reward.title, style.coins], 6.0)
+	_tell_all("%s i %d monet! Skarb czeka w plecaku." % [style.reward.title, style.coins], 6.0)
 	changed.emit()
 
 

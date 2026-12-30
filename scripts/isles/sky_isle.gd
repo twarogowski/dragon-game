@@ -2,7 +2,9 @@ class_name SkyIsle
 extends Node3D
 ## Podniebna wyspa: wisi w miejscu, ma łąkę, drzewa, staw i wodospad spadający w chmury.
 
-const STYLES: Array[String] = ["res://resources/isles/blossom.tres"]
+const STYLES: Array[String] = [
+	"res://resources/isles/blossom.tres", "res://resources/isles/glow.tres"
+]
 const CELL := 34.0  # rośliny rysujemy w kwadratach tej wielkości
 const TREE_VIEW := 330.0
 const TRIES := 30
@@ -64,7 +66,7 @@ func _ready() -> void:
 	_add_rock(ground.root_mesh(), Transform3D.IDENTITY, paint)
 	_add_crumbs(paint)
 	if style.ruins:  # przed roślinami i smokami, bo zostawiają im miejsce
-		ruins = SkyRuins.new(self)
+		ruins = EchoRuins.new(self) if style.ruins.puzzle == 1 else SkyRuins.new(self)
 		add_child(ruins)
 	_plant_all()
 	_hang_vines()
@@ -219,7 +221,8 @@ func _plant(item: ScatterItem, places: Array[Transform3D]) -> void:
 		var path := "res://assets/models/%s%s.glb" % [item.model, variant]
 		if ResourceLoader.exists(path):
 			meshes.append(PlantMesh.create(path, item.model, item.tint, "", blooms))
-	plants[item.model] = PackedVector3Array()
+	if not plants.has(item.model):
+		plants[item.model] = PackedVector3Array()
 	var groups: Dictionary[Vector3i, Array] = {}
 	for i in places.size():
 		var spot := places[i].origin

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Item" format=3]
+
+[ext_resource type="Script" path="res://scripts/items/item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/saddle_builder.glb" id="model"]
+
+[resource]
+script = ExtResource("1")
+id = &"saddle_builder"
+title = "Siodło Budowniczych"
+hint = "Świeci, żeby smok trafił do domu nawet nocą."
+price = 400
+slot = 4
+bonuses = Dictionary[StringName, int]({
+&"speed": 3,
+&"agility": 2
+})
+model = ExtResource("model")
